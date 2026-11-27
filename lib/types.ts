@@ -1,0 +1,75 @@
+export type Difficulty = 1 | 2 | 3;
+export type Mode = 'mcq' | 'type';
+export type RoundKind = 'solo' | 'daily';
+export type ThemeId = 'sea';
+
+export interface Question {
+  d: Difficulty;
+  q: string;
+  a: string;
+  alt?: string[];
+  w: string[];
+  p: string;
+  f?: string;
+  t?: 0;
+}
+
+export interface Rank {
+  title: string;
+  line: string;
+}
+
+/** Everything the scripted host can say. {answer}, {streak}, {name}, {score}, {correct}, {total} are filled in. */
+export interface HostPack {
+  name: string;
+  greet: { morning: string[]; afternoon: string[]; evening: string[]; night: string[] };
+  start: { solo: string[]; daily: string[]; battle: string[] };
+  lead: { easy: string[]; tricky: string[]; expert: string[]; halfway: string[]; last: string[] };
+  correct: {
+    normal: string[];
+    fast: string[];
+    buzzer: string[];
+    streak3: string[];
+    streak5: string[];
+    streak7: string[];
+    comeback: string[];
+    lifeline: string[];
+  };
+  wrong: { normal: string[]; close: string[]; timeout: string[]; skipped: string[]; streakBroken: string[] };
+  lifeline: { fifty: string[]; crowd: string[]; crowdEmpty: string[]; hint: string[] };
+  results: { perfect: string[]; zero: string[]; ranks: [string[], string[], string[], string[]] };
+  battle: { lobby: string[]; first: string[]; nobody: string[]; everyone: string[]; win: string[]; tie: string[] };
+}
+
+export interface ShowConfig {
+  id: string;
+  name: string;
+  kind: string;
+  place: string;
+  theme: ThemeId;
+  questions: Question[];
+  host: HostPack;
+  /** Best to worst. */
+  ranks: [Rank, Rank, Rank, Rank];
+}
+
+export interface LogEntry {
+  qi: number;
+  given: string;
+  ok: boolean;
+  pts: number;
+  secs: number;
+  lifeline: boolean;
+}
+
+export interface RoundResult {
+  show: string;
+  mode: Mode;
+  kind: RoundKind;
+  day?: string;
+  score: number;
+  correct: number;
+  total: number;
+  bestStreak: number;
+  log: LogEntry[];
+}

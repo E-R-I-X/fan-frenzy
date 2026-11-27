@@ -1,0 +1,155 @@
+# Fan Frenzy
+
+Trivia for cartoon, movie and TV fans. It starts with **SpongeBob SquarePants**: 339 questions, all from the main TV series.
+
+- **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Each round has 10 questions, going from easy to tricky to expert.
+- **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
+- **Daily challenge:** everyone gets the same 10 questions each day, with one try and a leaderboard.
+- **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
+- **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
+- **Voice:**
+  - Questions are read aloud, and the clock waits until reading finishes.
+  - You can say your answer, or just the letter.
+  - A hands-free mode opens the mic by itself.
+- **Lumi:** a scripted anglerfish quiz host who reacts to streaks, near misses, buzzer-beaters and comebacks.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world (SpongeBob's is underwater).
+
+Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
+
+---
+
+## 1. Push the code to GitHub from your phone (Termux)
+
+1. Install **Termux**. F-Droid or Termux's GitHub releases are the recommended sources.
+2. Open Termux and run these commands one line at a time:
+
+```bash
+pkg update -y && pkg upgrade -y
+pkg install -y git gh unzip
+termux-setup-storage          # tap "Allow" so Termux can see your Downloads
+cd ~
+unzip ~/storage/downloads/fan-frenzy.zip
+cd fan-frenzy
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+gh auth login
+```
+
+3. `gh auth login` asks you some questions. Choose **GitHub.com**, then **HTTPS**, then **Yes** to authenticate Git, then **Login with a web browser**. It shows a code. Open https://github.com/login/device, paste the code and approve.
+4. Create the repo and push:
+
+```bash
+git init -b main
+git add .
+git commit -m "First version of Fan Frenzy"
+gh repo create fan-frenzy --public --source=. --remote=origin --push
+```
+
+**Already made an empty repo on GitHub?** Use these two lines instead of `gh repo create`:
+
+```bash
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+**Pushing changes later:**
+
+```bash
+cd ~/fan-frenzy
+git add .
+git commit -m "Describe what changed"
+git push
+```
+
+## 2. Set up Supabase (free). This turns on battles, leaderboards and Ask the crowd
+
+1. Go to https://supabase.com and create a new project. Pick the region closest to your players.
+2. Open **SQL Editor → New query**.
+3. Paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
+   - Tip: on GitHub, open the file and use the "Copy raw file" button.
+4. Open the project's **Connect** / **API keys** page and copy two things:
+   - the **Project URL**
+   - the **publishable** key (older projects call it the **anon** key)
+   - Never use the secret / service_role key in this app.
+
+Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
+
+Without Supabase the game still works: solo, daily, voice and 50:50 all run on the device. The online features just hide themselves.
+
+## 3. Deploy on Vercel
+
+1. Go to https://vercel.com and sign in with GitHub.
+2. Choose **Add New → Project** and import your `fan-frenzy` repo. It's detected as Next.js automatically.
+3. Under **Environment Variables**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | your Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | your publishable / anon key |
+
+4. Press **Deploy**. Every `git push` redeploys automatically.
+5. If you add or change the variables after deploying, open **Deployments**, then the **⋯** menu on the latest deployment, then **Redeploy**. The keys are built into the site, so a redeploy is needed.
+
+## Running it on a computer (optional)
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in your Supabase values
+npm run dev                  # http://localhost:3000
+npm test                     # answer checking, no-repeat decks, daily seeding, scoring, question bank checks
+npm run typecheck
+```
+
+This project was written without being able to run `next build` first, so `next.config.ts` has `typescript.ignoreBuildErrors: true`. That way a stray type error can't block your first deploy. Once `npm run typecheck` passes on your machine, set it to `false`.
+
+## How it's organised
+
+```
+app/
+  page.tsx              home page (ticket booth theme)
+  [show]/page.tsx       one page per show, e.g. /spongebob
+  globals.css           all styles, including each show's theme
+components/
+  ShowApp.tsx           switches between menu, game, battle, results, leaderboard
+  ShowMenu.tsx          the show's home: modes, daily challenge, battles, voice settings
+  Game.tsx              solo and daily rounds (timer, lifelines, voice answers, host)
+  Battle.tsx            live battles over Supabase Realtime
+  Results.tsx, Leaderboard.tsx, Porthole.tsx (timer), Lumi.tsx (host), ...
+lib/
+  shows/                show configs; SpongeBob's questions and host lines live here
+  answer.ts             typo-tolerant answer checking and spoken-answer matching
+  deck.ts               no-repeat question dealing
+  daily.ts              the daily challenge (same seed for everyone each day)
+  speech.ts             read aloud (device voice, or a retro robot voice) and listening
+  host.ts               picks the host's lines
+  online.ts, supabase.ts  leaderboards and crowd stats
+supabase/schema.sql     database tables, security rules and functions
+tests/                  npm test
+```
+
+### Adding a show
+
+1. Copy `lib/shows/spongebob/` to `lib/shows/<id>/`.
+2. Write the questions (`d`, `q`, `a`, `alt`, `w`, `p`). See the comment at the top of `questions.ts`.
+3. Write a host pack (`host.ts`) and fill in the config (`index.ts`).
+4. Add it to `SHOWS` in `lib/shows/index.ts`. It appears on the home page and at `/<id>`.
+5. For a new look, add a theme:
+   - a `[data-theme='…']` block in `globals.css`
+   - a backdrop in `components/Backdrop.tsx`
+   - a timer frame like `Porthole.tsx`
+
+### How battles work
+
+The player who creates a battle is its host:
+- Their device deals the questions, collects answers and broadcasts the results.
+- Everyone else's device just shows them.
+
+If the host leaves, the battle ends.
+
+### Good to know
+
+- **Voice:**
+  - Reading aloud uses the device's own voice. Some in-app browsers have none; there, a small retro speech engine (SAM) loads from jsDelivr instead.
+  - Answering out loud works in Chrome, Edge and Safari.
+- **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
+- **SpongeBob SquarePants** is a trademark of its owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.

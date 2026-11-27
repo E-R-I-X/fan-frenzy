@@ -1,0 +1,96 @@
+'use client';
+// Everything that happens inside one show: menu, solo and daily rounds, battles, results, leaderboard.
+import { useEffect, useState } from 'react';
+import Backdrop from './Backdrop';
+import Battle from './Battle';
+import Game from './Game';
+import Leaderboard from './Leaderboard';
+import Results from './Results';
+import ShowMenu from './ShowMenu';
+import SiteHeader from './SiteHeader';
+import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
+import { drawRound } from '@/lib/deck';
+import { getShow } from '@/lib/shows';
+import { sfx } from '@/lib/sfx';
+import type { Mode, RoundResult } from '@/lib/types';
+
+type Screen =
+  | { name: 'menu' }
+  | { name: 'play'; mode: Mode; ids: number[]; key: number }
+  | { name: 'daily'; ids: number[]; opts: string[][]; day: string; key: number }
+  | { name: 'results'; result: RoundResult }
+  | { name: 'battle'; code?: string }
+  | { name: 'board' };
+
+export default function ShowApp({ showId }: { showId: string }) {
+  const show = getShow(showId)!;
+  const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+
+  // invite links look like /spongebob?battle=ABCD
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('battle');
+    if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4) });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
+
+  const play = (mode: Mode) => {
+    sfx.go();
+    setScreen({ name: 'play', mode, ids: drawRound(show.id, show.questions, mode), key: Date.now() });
+  };
+
+  const daily = () => {
+    const day = dayKey();
+    if (dailyResult(show.id, day)) return setScreen({ name: 'board' });
+    const { ids, opts } = dailyRound(show.id, show.questions, day);
+    sfx.go();
+    setScreen({ name: 'daily', ids, opts, day, key: Date.now() });
+  };
+
+  const menu = () => {
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    setScreen({ name: 'menu' });
+  };
+
+  return (
+    <div className="app" data-theme={show.theme}>
+      <Backdrop theme={show.theme} />
+      <SiteHeader />
+      <main>
+        {screen.name === 'menu' ? (
+          <ShowMenu show={show} onPlay={play} onDaily={daily} onBattle={() => setScreen({ name: 'battle' })} onBoard={() => setScreen({ name: 'board' })} />
+        ) : null}
+        {screen.name === 'play' ? (
+          <Game key={screen.key} show={show} mode={screen.mode} kind="solo" ids={screen.ids} onFinish={(result) => setScreen({ name: 'results', result })} onQuit={menu} />
+        ) : null}
+        {screen.name === 'daily' ? (
+          <Game
+            key={screen.key}
+            show={show}
+            mode="mcq"
+            kind="daily"
+            ids={screen.ids}
+            fixedOpts={screen.opts}
+            day={screen.day}
+            onFinish={(result) => setScreen({ name: 'results', result })}
+            onQuit={menu}
+          />
+        ) : null}
+        {screen.name === 'results' ? (
+          <Results
+            show={show}
+            result={screen.result}
+            onAgain={() => play(screen.result.mode)}
+            onSwitch={() => play(screen.result.mode === 'mcq' ? 'type' : 'mcq')}
+            onMenu={menu}
+            onBoard={() => setScreen({ name: 'board' })}
+          />
+        ) : null}
+        {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} onExit={menu} /> : null}
+        {screen.name === 'board' ? <Leaderboard show={show} onBack={menu} /> : null}
+      </main>
+    </div>
+  );
+}
