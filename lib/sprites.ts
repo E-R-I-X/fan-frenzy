@@ -128,7 +128,51 @@ const MORE: Record<string, string> = {
     '<path d="M16 106h92c-2 5-6 8-11 8H24c-4 0-8-3-8-8z" fill="#b9c3cd"/><path d="M34 92v14M96 92v14" fill="none" style="stroke-width:4"/><path d="M30 14h30v46l34 12c8 3 12 8 12 14v8H24V20c0-3 3-6 6-6z" fill="#fff"/><path d="M38 26h14M38 36h14M38 46h14" fill="none" style="stroke:#c86bd6;stroke-width:3"/>',
 };
 
+
+// Drawings for the Nickelodeon-era shows and Miraculous: generic objects only, nothing from the shows' own artwork.
+const TV: Record<string, string> = {
+  banana:
+    '<path d="M28 18l8-2 2 12-8 2z" fill="#8b5a2b"/><path d="M30 28c-4 40 26 70 74 64-8 12-24 18-42 16-30-4-48-38-40-80z" fill="#ffe14d"/><path d="M34 34c0 30 22 54 60 56" fill="none" style="stroke:#e0b21a;stroke-width:3"/><path class="h" d="M30 50c2 20 12 36 28 46"/>',
+  bucket:
+    '<path d="M26 42q34-40 68 0" fill="none" style="stroke-width:5"/><path d="M22 42h76l-10 60H32z" fill="#8fd3ff"/><ellipse cx="60" cy="42" rx="38" ry="9" fill="#2f7fc4"/><path d="M27 64h66" fill="none" style="stroke:#fff;stroke-width:4"/><path class="h" d="M36 56l5 38"/>',
+  cape:
+    '<path d="M40 24h40l22 78q-10 8-21 0-10 8-21 0-10 8-21 0-10 8-21 0z" fill="#e23b2e"/><path d="M60 32v64" fill="none" style="stroke:#a8231a;stroke-width:3"/><path class="h" d="M50 38l-12 52"/><path d="M34 20q26 14 52 0l-4 12q-22 9-44 0z" fill="#ffd23f"/>',
+  cheese:
+    '<path d="M12 70L96 30l12 40z" fill="#ffe680"/><rect x="12" y="70" width="96" height="30" fill="#ffd23f"/><g class="n" fill="#e0a800"><circle cx="34" cy="84" r="6"/><circle cx="62" cy="91" r="4"/><circle cx="86" cy="81" r="5"/><ellipse cx="72" cy="56" rx="7" ry="3"/><ellipse cx="50" cy="64" rx="5" ry="2.2"/></g>',
+  coconut:
+    '<path d="M70 52L96 8" fill="none" style="stroke-width:9"/><path d="M70 52L96 8" fill="none" style="stroke:#ff6b5b;stroke-width:4"/><path d="M18 56a42 42 0 0 0 84 0z" fill="#8b5a2b"/><path d="M30 74q10 10 24 12M66 88q14-4 22-14" fill="none" style="stroke:#5e3a1a;stroke-width:3"/><ellipse cx="60" cy="56" rx="42" ry="12" fill="#fffaf0"/><ellipse class="n" cx="60" cy="56" rx="32" ry="7" fill="#efe9d8"/>',
+  cupcake:
+    '<path d="M30 68h60l-8 36H38z" fill="#ff8fc0"/><path d="M44 68l3 36M56 68l1 36M68 68l-1 36M80 68l-3 36" fill="none" style="stroke-width:2.5"/><path d="M26 70c-10-14 4-28 16-24 0-14 14-22 26-16 10-8 26 0 24 14 12 2 14 18 2 26z" fill="#fff4f8"/><g fill="#2fd8a6"><rect class="n" x="38" y="56" width="8" height="3" rx="1.5" transform="rotate(25 42 57)"/><rect class="n" x="70" y="50" width="8" height="3" rx="1.5" transform="rotate(-20 74 51)"/></g><g fill="#ffd23f"><rect class="n" x="54" y="60" width="8" height="3" rx="1.5" transform="rotate(-35 58 61)"/><rect class="n" x="80" y="62" width="8" height="3" rx="1.5" transform="rotate(30 84 63)"/></g><path d="M62 22q4-10 12-12" fill="none"/><circle cx="62" cy="28" r="8" fill="#e23b2e"/>',
+  feather:
+    '<path d="M60 116V70" fill="none" style="stroke-width:4"/><path d="M60 8c24 18 32 48 18 72-6 10-12 16-18 24-6-8-12-14-18-24-14-24-6-54 18-72z" fill="#2fb5a8"/><path d="M60 20v62M60 36l-14-8M60 36l14-8M60 70l-14 6M60 70l14 6" fill="none" style="stroke:#1f7f76;stroke-width:2.5"/><ellipse cx="60" cy="52" rx="13" ry="16" fill="#2f5fb3"/><ellipse class="n" cx="60" cy="54" rx="6" ry="8" fill="#ffd23f"/>',
+  flute:
+    '<g transform="rotate(-35 60 60)"><rect x="6" y="52" width="108" height="16" rx="8" fill="#ff8a3c"/><rect x="20" y="52" width="7" height="16" fill="#fff4e6"/><rect x="96" y="52" width="7" height="16" fill="#fff4e6"/><g class="n" fill="#2b1630"><circle cx="42" cy="60" r="3"/><circle cx="55" cy="60" r="3"/><circle cx="68" cy="60" r="3"/><circle cx="81" cy="60" r="3"/></g><path class="h" d="M32 56h58"/></g>',
+  gamepad:
+    '<path d="M32 40h56c14 0 22 12 24 30 2 16-6 26-16 26-8 0-12-6-18-14H42c-6 8-10 14-18 14-10 0-18-10-16-26 2-18 10-30 24-30z" fill="#7b5cff"/><path d="M30 58h8v-8h8v8h8v8h-8v8h-8v-8h-8z" fill="#2b1f4f" style="stroke-width:2"/><g style="stroke-width:2.5"><circle cx="84" cy="52" r="5" fill="#ff6b5b"/><circle cx="94" cy="62" r="5" fill="#ffd23f"/><circle cx="74" cy="62" r="5" fill="#2fd8a6"/><circle cx="84" cy="72" r="5" fill="#8fd3ff"/></g><path class="h" d="M24 52c2-4 5-6 9-7"/>',
+  heart:
+    '<path d="M60 104C20 76 8 54 12 38c4-16 22-24 36-16 5 3 9 7 12 12 3-5 7-9 12-12 14-8 32 0 36 16 4 16-8 38-48 66z" fill="#ff5c8a"/><path class="h" d="M26 42c2-8 10-12 18-10"/>',
+  macaron:
+    '<ellipse cx="60" cy="80" rx="42" ry="16" fill="#ff8fb8"/><rect x="22" y="58" width="76" height="18" rx="9" fill="#fff4e6"/><ellipse cx="60" cy="52" rx="42" ry="18" fill="#ffb3d1"/><path class="h" d="M36 46c6-6 16-9 26-9"/>',
+  mask:
+    '<path d="M8 50c16-12 36-12 52 2 16-14 36-14 52-2-2 24-14 34-28 34-10 0-17-8-24-14-7 6-14 14-24 14-14 0-26-10-28-34z" fill="#5b3fd0"/><ellipse cx="36" cy="60" rx="11" ry="8" fill="#fff"/><ellipse cx="84" cy="60" rx="11" ry="8" fill="#fff"/><path class="h" d="M18 52c6-4 12-6 18-6"/><path d="M8 50L2 42M112 50l6-8" fill="none"/>',
+  pizza:
+    '<path d="M60 108L18 30q42-18 84 0z" fill="#ffd36b"/><path d="M18 30q42-18 84 0l-6 12q-36-14-72 0z" fill="#d9893a"/><g style="stroke-width:2.5" fill="#e23b2e"><circle cx="50" cy="54" r="8"/><circle cx="73" cy="60" r="7"/><circle cx="60" cy="82" r="6"/></g><path d="M44 72q-2 8 2 12M82 50q2 6 0 10" fill="none" style="stroke:#fff4d6;stroke-width:3"/>',
+  plane:
+    '<path d="M52 56L32 20h13l30 36z" fill="#c9d6df"/><path d="M52 64L32 100h13l30-36z" fill="#c9d6df"/><path d="M18 56L8 36h9l14 20z" fill="#ff6b5b"/><rect x="12" y="52" width="98" height="16" rx="8" fill="#fff"/><g class="n" fill="#2f7fc4"><circle cx="70" cy="60" r="2.6"/><circle cx="80" cy="60" r="2.6"/><circle cx="90" cy="60" r="2.6"/><path d="M98 55h6a5 5 0 0 1 0 10h-6z"/></g>',
+  scissors:
+    '<path d="M56 62L100 14l8 6-46 46z" fill="#dfe6ee"/><path d="M56 66L108 44l3 9-50 20z" fill="#c9d6df"/><g fill="none"><circle cx="32" cy="80" r="15" style="stroke-width:12"/><circle cx="32" cy="80" r="15" style="stroke:#ff6b5b;stroke-width:5.5"/><circle cx="58" cy="98" r="13" style="stroke-width:12"/><circle cx="58" cy="98" r="13" style="stroke:#ff6b5b;stroke-width:5.5"/><path d="M43 70l15-6M60 85l2-15" style="stroke-width:8"/></g><circle cx="60" cy="66" r="4.5" fill="#8f97a3"/>',
+  star:
+    '<path d="M60 8l15 31 34 5-25 23 6 34-30-16-30 16 6-34-25-23 34-5z" fill="#ffd23f"/><path class="h" d="M50 40l9-18"/>',
+  tower:
+    '<path d="M57 4h6l3 28h4v6h-3l6 26h5v6h-4l16 42H72q-2-18-12-18t-12 18H26l16-42h-4v-6h5l6-26h-3v-6h4z" fill="#b08a6a"/><path d="M52 44l16 14M68 44l-16 14M46 78l28 14M74 78l-28 14" fill="none" style="stroke-width:2"/><path d="M10 106h100" fill="none" style="stroke-width:4"/>',
+  train:
+    '<g class="n" fill="#fff" opacity=".9"><circle cx="28" cy="16" r="7"/><circle cx="40" cy="10" r="5"/></g><rect x="22" y="24" width="12" height="20" fill="#22313f"/><rect x="14" y="44" width="62" height="40" rx="6" fill="#ff6b5b"/><rect x="74" y="28" width="34" height="56" rx="6" fill="#ff6b5b"/><rect x="81" y="36" width="20" height="16" rx="3" fill="#bfefff"/><path d="M14 60h62" fill="none" style="stroke:#ffd23f;stroke-width:4"/><path d="M6 86h108" fill="none" style="stroke-width:5"/><g fill="#22313f"><circle cx="32" cy="90" r="10"/><circle cx="58" cy="90" r="10"/><circle cx="92" cy="90" r="10"/></g><g class="n" fill="#c9d6df"><circle cx="32" cy="90" r="4"/><circle cx="58" cy="90" r="4"/><circle cx="92" cy="90" r="4"/></g>',
+  yoyo:
+    '<path d="M60 4v32" fill="none" style="stroke-width:3"/><circle cx="60" cy="6" r="5" fill="#fff"/><circle cx="60" cy="72" r="38" fill="#2fb5e8"/><circle cx="60" cy="72" r="25" fill="#ffd23f"/><circle cx="60" cy="72" r="8" fill="#fff"/><path class="h" d="M32 58a30 30 0 0 1 14-14"/>',
+};
+
 export const SPRITES: Record<string, string> = {
+  ...TV,
   ...ELEMENTS,
   ...MORE,
   snail: '<path d="M12 96c0-9 10-13 24-13h58c9 0 14 6 12 13z" fill="#f4c27a"/><circle cx="56" cy="60" r="27" fill="#ff8a5b"/><path d="M56 60m-5 0a5 5 0 1 1 10 0a11 11 0 1 1-21 1a17 17 0 1 1 33 3" fill="none"/><path class="h" d="M36 46a24 24 0 0 1 14-10"/><path d="M92 84l-6-26M102 84l4-26" fill="none"/><circle cx="85" cy="55" r="6" fill="#fff"/><circle cx="107" cy="55" r="6" fill="#fff"/><circle class="n" cx="86" cy="56" r="2.6" fill="#0e2a47"/><circle class="n" cx="106" cy="56" r="2.6" fill="#0e2a47"/>',

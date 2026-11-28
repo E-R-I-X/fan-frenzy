@@ -1,18 +1,18 @@
 # Fan Frenzy
 
-Trivia for cartoon, movie and TV fans. Five shows so far: **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies and **The Vampire Diaries**. Each has hundreds of questions, all from the shows and films themselves (no spin-offs).
+Trivia for cartoon, movie and TV fans. Ten shows so far: **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has around a hundred questions or more, all from the shows and films themselves (no spin-offs).
 
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Each round has 10 questions, going from easy to tricky to expert.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
 - **Daily challenge:** everyone gets the same 10 questions each day, with one try and a leaderboard.
-- **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
+- **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus. The host calls out players by name.
 - **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
 - **Voice:**
   - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
-- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie and Corvin the crow hosts The Vampire Diaries.
-- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie) and a moonlit forest (The Vampire Diaries).
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous).
 
 Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
 
@@ -73,11 +73,30 @@ You don't run anything yourself. When you push changes to questions or host line
 2. records them (`scripts/voice/speak.py`),
 3. commits the MP3s, which makes Vercel redeploy.
 
-The first run records every line and takes about half an hour. Later runs only record what's new. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
+The first run records every line and takes about half an hour. Later runs only record what's new. Adding five shows at once (as in this version) takes roughly 45 to 60 minutes. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
 
-- Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`). Changing it records everything again in the new voice.
+- Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`, Bitsy `am_puck`, Zap `am_fenrir`, Encore `af_sarah`, Gadget `af_kore`, Mimi `bf_isabella`). Changing it records everything again in the new voice.
 - If a name comes out wrong, add a respelling to `pronounce` in the show's `index.ts`, e.g. `Aang: 'Ahng'`. It only changes the recordings.
-- Anything with no recording, like a player's name in a battle, is read by the phone's own voice if it has one, or skipped.
+- Anything else with no recording is read by the phone's own voice if it has one, or skipped.
+
+### Players' names in battles
+
+The hosts say players' names in their own recorded voice:
+- **Common names** (about 380 Nigerian and international names, listed in `scripts/voice/names.ts`) are recorded in every host's voice.
+- **Any other name** typed in a battle or on a leaderboard is saved in Supabase (the `player_names` table). Every hour the Action fetches new names and records them.
+- **Until a name is recorded**, the host says "Player 1", "Player 2" and so on (in the order players joined) instead. The speech bubble always shows the real name.
+- Rude names are never recorded. To block more words, add them to `voice-data/blocked-names.txt`, one per line.
+
+For the hourly name pickup, add two **repository secrets** on GitHub (**Settings → Secrets and variables → Actions → New repository secret**):
+
+| Name | Value |
+| --- | --- |
+| `SUPABASE_URL` | your Project URL |
+| `SUPABASE_ANON_KEY` | your publishable / anon key (the same one the site uses, never the secret key) |
+
+Without them, the common names still work and everything else is read as "Player 2" and so on.
+
+`voice-data/player-names.json` is kept up to date by the Action, so don't edit it by hand. The hourly check takes under a minute when there's nothing new.
 
 ## 2. Set up Supabase (free). This turns on battles, leaderboards and Ask the crowd
 
@@ -132,7 +151,7 @@ components/
   ShowMenu.tsx          the show's home: modes, daily challenge, battles, voice settings
   Game.tsx              solo and daily rounds (timer, lifelines, voice answers, host)
   Battle.tsx            live battles over Supabase Realtime
-  TimerFrame.tsx        picks the timer for the theme: Porthole (sea), Medallion (scroll), or Gauge, Locket, PocketWatch in Dial.tsx
+  TimerFrame.tsx        picks the timer for the theme: Porthole (sea), Medallion (scroll), or the dials in Dial.tsx
   ShowScene.tsx         picks the ticket/menu picture: SeaScene, ScrollScene, or the scenes in Scenes.tsx
   HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx, Ember.tsx, Hosts.tsx)
   Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
@@ -143,10 +162,11 @@ lib/
   daily.ts              the daily challenge (same seed for everyone each day)
   speech.ts             read aloud (recorded host voice) and listening
   voice-keys.ts         how lines are matched to their recordings
-scripts/voice/          lists and records the host lines (run by GitHub Actions)
-public/voice/           the recordings (added by GitHub Actions)
   host.ts               picks the host's lines
-  online.ts, supabase.ts  leaderboards and crowd stats
+  online.ts, supabase.ts  leaderboards, crowd stats and saved player names
+scripts/voice/          lists and records the host lines and players' names (run by GitHub Actions)
+public/voice/           the recordings (added by GitHub Actions)
+voice-data/             players' names to record (kept up to date by GitHub Actions) and the blocked-names list
 supabase/schema.sql     database tables, security rules and functions
 tests/                  npm test
 ```
@@ -179,4 +199,4 @@ If the host leaves, the battle ends.
   - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
-- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie** and **The Vampire Diaries** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.
+- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.

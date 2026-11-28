@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { linesFor } from '../scripts/voice/lines';
 import { line } from '../lib/host';
 import { SHOWS } from '../lib/shows';
-import { keyOf, segment, spokenQuestion, tokens } from '../lib/voice-keys';
+import { keyOf, segment, spokenQuestion, swapNames, tokens } from '../lib/voice-keys';
+import { cleanName, SEED_NAMES } from '../scripts/voice/names';
 
 const fill = (t: string, vars: Record<string, string | number>) => line([t], vars);
 
@@ -38,7 +39,36 @@ for (const show of SHOWS) {
     assert.ok(battle.some((p) => 'text' in p && p.text === 'zxqv'));
     assert.ok(battle.some((p) => 'key' in p));
   });
+
+  test(`${show.name}: players' names are recorded, and unknown names become "Player N"`, () => {
+    const t = show.host.battle.first[0];
+    assert.ok(recorded(fill(t, { name: 'Toyosi' })), 'Toyosi');
+    assert.ok(recorded(fill(show.host.battle.win[0], { name: 'Chidinma' })), 'Chidinma');
+    const names = ['Toyosi', 'Zxqvbn'];
+    const said = swapNames(fill(t, { name: 'Zxqvbn' }), names, has, max);
+    assert.ok(said.includes('Player 2'), said);
+    assert.ok(recorded(said), said);
+    assert.equal(swapNames(fill(t, { name: 'Toyosi' }), names, has, max), fill(t, { name: 'Toyosi' }));
+  });
 }
+
+test('typed names are tidied, and rude or odd ones are refused', () => {
+  assert.equal(cleanName('  Mary   Jane '), 'Mary Jane');
+  assert.equal(cleanName("O'Neil"), "O'Neil");
+  assert.equal(cleanName('Chloé'), 'Chloé');
+  assert.equal(cleanName('Fagbemi'), 'Fagbemi');
+  assert.equal(cleanName('Dickson'), 'Dickson');
+  assert.equal(cleanName('<b>hi</b>'), '');
+  assert.equal(cleanName('ThisNameIsWayTooLongToKeep'), '');
+  assert.equal(cleanName('shithead'), '');
+  assert.ok(SEED_NAMES.includes('Toyosi'));
+  assert.ok(SEED_NAMES.length >= 300, String(SEED_NAMES.length));
+});
+
+test('accents are ignored when matching recordings', () => {
+  assert.equal(keyOf('Chloé'), keyOf('chloe'));
+  assert.equal(keyOf('André'), keyOf('Andre'));
+});
 
 test('recording names ignore case and punctuation', () => {
   assert.equal(keyOf('Correct!'), keyOf('correct'));

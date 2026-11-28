@@ -8,6 +8,11 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'wall') return <Walls />;
   if (theme === 'dream') return <Dreamy />;
   if (theme === 'night') return <Nightfall />;
+  if (theme === 'arcade') return <Arcade />;
+  if (theme === 'hero') return <Comic />;
+  if (theme === 'stage') return <Theater />;
+  if (theme === 'lair') return <Lair />;
+  if (theme === 'paris') return <ParisSky />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
     const size = 6 + ((i * 37) % 18);
     return (
@@ -167,3 +172,147 @@ function Nightfall() {
     </div>
   );
 }
+
+/** Arcade theme: a neon sky over a glowing grid, with pixels floating up. */
+function Arcade() {
+  const colors = ['#ff5cc8', '#5ef0ff', '#b8ff5e', '#ffe14d'];
+  const pixels = Array.from({ length: 14 }, (_, i) => {
+    const size = 8 + ((i * 5) % 10);
+    return (
+      <span
+        key={i}
+        style={{
+          left: `${(i * 67 + 5) % 97}%`,
+          width: size,
+          height: size,
+          background: colors[i % 4],
+          animationDuration: `${12 + ((i * 7) % 10)}s`,
+          animationDelay: `-${(i * 17) % 20}s`,
+        }}
+      />
+    );
+  });
+  const lines = [];
+  for (let i = -10; i <= 10; i++) lines.push(<path key={`v${i}`} d={`M${600 + i * 30} 0L${600 + i * 150} 300`} />);
+  for (let j = 1; j < 8; j++) lines.push(<path key={`h${j}`} d={`M0 ${Math.pow(j, 1.8) * 7}H1200`} />);
+  return (
+    <div className="arcade" aria-hidden="true">
+      <div className="pixels">{pixels}</div>
+      <svg className="grid" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+        <rect width="1200" height="300" fill="#1b1046" />
+        <g fill="none" stroke="#ff5cc8" strokeWidth="2.5" opacity=".75">
+          {lines}
+        </g>
+        <path d="M0 1.5H1200" stroke="#5ef0ff" strokeWidth="3" />
+      </svg>
+    </div>
+  );
+}
+
+/** Hero theme: a halftone comic sky over a city skyline, with lightning flashing. */
+function Comic() {
+  const bolts = Array.from({ length: 5 }, (_, i) => (
+    <span key={i} style={{ left: `${8 + i * 21}%`, top: `${8 + ((i * 23) % 30)}%`, animationDelay: `-${i * 1.3}s` }} />
+  ));
+  return (
+    <div className="comic" aria-hidden="true">
+      <div className="bolts">{bolts}</div>
+      <svg className="city" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+        <path d={CITY} fill="#24457a" stroke="#13203a" strokeWidth="5" strokeLinejoin="round" />
+        <rect y="280" width="1200" height="20" fill="#13203a" />
+      </svg>
+    </div>
+  );
+}
+
+const CITY = (() => {
+  let d = 'M0 300';
+  let x = 0;
+  let i = 0;
+  while (x < 1200) {
+    const w = 50 + ((i * 37) % 60);
+    const h = 90 + ((i * 53) % 150);
+    d += `V${300 - h}H${x + w}`;
+    x += w;
+    i++;
+  }
+  return `${d}V300Z`;
+})();
+
+/** Stage theme: velvet curtains and spotlights sweeping across the stage. */
+function Theater() {
+  return (
+    <div className="theater" aria-hidden="true">
+      <div className="beams">
+        <span />
+        <span />
+      </div>
+      <svg className="curtain cl" viewBox="0 0 200 800" preserveAspectRatio="none">
+        <path d="M0 0h200c-30 200-40 500 20 800H0z" fill="#a3123f" />
+        <path d="M60 0c-10 260 0 520 30 800M130 0c-12 260 0 520 50 800" fill="none" stroke="#6e0b2b" strokeWidth="10" />
+      </svg>
+      <svg className="curtain cr" viewBox="0 0 200 800" preserveAspectRatio="none">
+        <path d="M0 0h200c-30 200-40 500 20 800H0z" fill="#a3123f" />
+        <path d="M60 0c-10 260 0 520 30 800M130 0c-12 260 0 520 50 800" fill="none" stroke="#6e0b2b" strokeWidth="10" />
+      </svg>
+      <div className="floor" />
+    </div>
+  );
+}
+
+/** Lair theme: a secret base wall with circuit lines, a radar sweep and blinking alarm lights. */
+function Lair() {
+  const lights = Array.from({ length: 6 }, (_, i) => (
+    <span key={i} style={{ left: `${6 + i * 17}%`, animationDelay: `-${(i * 0.37).toFixed(2)}s` }} />
+  ));
+  return (
+    <div className="lair" aria-hidden="true">
+      <div className="radar" />
+      <div className="lights">{lights}</div>
+    </div>
+  );
+}
+
+/** Paris theme: a pink sunset over rooftops and an iron tower, with hearts floating up. */
+function ParisSky() {
+  const hearts = Array.from({ length: 12 }, (_, i) => {
+    const size = 12 + ((i * 7) % 14);
+    return (
+      <span
+        key={i}
+        style={{
+          left: `${(i * 59 + 9) % 96}%`,
+          width: size,
+          height: size,
+          animationDuration: `${14 + ((i * 5) % 10)}s`,
+          animationDelay: `-${(i * 13) % 22}s`,
+        }}
+      />
+    );
+  });
+  return (
+    <div className="paris" aria-hidden="true">
+      <div className="hearts">{hearts}</div>
+      <svg className="roofs" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+        <path d="M810 300V250l10-50h8l8-60h6l6-70h4l2-40 2 40h4l6 70h6l8 60h8l10 50v50z" fill="#4b3366" />
+        <path d={ROOFS} fill="#6b4c8a" stroke="#2b1630" strokeWidth="5" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
+const ROOFS = (() => {
+  let d = 'M0 300';
+  let x = 0;
+  let i = 0;
+  while (x < 1200) {
+    const w = 70 + ((i * 29) % 50);
+    const h = 70 + ((i * 41) % 60);
+    const peak = 16 + ((i * 7) % 16);
+    d += `V${300 - h}L${x + w / 2} ${300 - h - peak}L${x + w} ${300 - h}`;
+    if (i % 2 === 0) d += `V${300 - h - 4}h-10v-16h-8v20`;
+    x += w;
+    i++;
+  }
+  return `${d}V300Z`;
+})();

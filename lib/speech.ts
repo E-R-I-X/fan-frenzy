@@ -1,11 +1,12 @@
 // Read aloud and answer by voice.
 // Speaking: every host has a recorded voice. Each line of the quiz is recorded ahead of time
 // (see scripts/voice and .github/workflows/voice.yml) and played back in pieces, so it sounds
-// natural and starts straight away on any phone. Anything without a recording, like a player's
-// name, is read by the device's own voice when it has one, or skipped.
+// natural and starts straight away on any phone. Players' names in battles are recorded too; a name
+// that isn't recorded yet is read as "Player 2" (see swapNames). Any other word without a recording
+// is read by the device's own voice when it has one, or skipped.
 // Listening uses the browser's speech recognition (Chrome, Edge, Safari).
 import { audio } from './sfx';
-import { segment, type Piece } from './voice-keys';
+import { segment, swapNames, type Piece } from './voice-keys';
 
 type Pack = { voice: string; keys: Set<string>; max: number };
 export type VoiceKind = 'recorded' | 'device' | 'none';
@@ -266,8 +267,13 @@ export async function voiceKind(): Promise<VoiceKind> {
   return deviceUsable() ? 'device' : 'none';
 }
 
+export interface SayOptions {
+  /** Battle players in joining order, so unrecorded names can be read as "Player 1", "Player 2"... */
+  names?: string[];
+}
+
 /** Speaks text; `done` runs once it has finished, been stopped, or failed. */
-export function say(text: string, done?: () => void): void {
+export function say(text: string, done?: () => void, opts: SayOptions = {}): void {
   if (typeof window === 'undefined') return;
   const tok = ++token;
   stopAudio();
@@ -285,7 +291,9 @@ export function say(text: string, done?: () => void): void {
       if (tok !== token) return;
       const c = p ? audio() : null;
       if (p && c) {
-        const pieces = segment(text, (k) => p.keys.has(k), p.max);
+        const has = (k: string) => p.keys.has(k);
+        const spoken = opts.names?.length ? swapNames(text, opts.names, has, p.max) : text;
+        const pieces = segment(spoken, has, p.max);
         if (pieces.some((x) => 'key' in x)) {
           await playPieces(pieces, p.voice, c, tok);
           return;

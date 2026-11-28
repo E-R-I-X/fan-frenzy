@@ -25,6 +25,8 @@ export function tokens(text: string): { words: string[]; stops: boolean[] } {
   const stops: boolean[] = [];
   for (const raw of text.replace(/&/g, ' and ').split(/\s+/)) {
     const clean = raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/['’]/g, '')
       .replace(/[^a-z0-9]+/g, ' ')
@@ -91,3 +93,37 @@ export function segment(text: string, has: (key: string) => boolean, maxWords: n
   }
   return out;
 }
+
+/** Escapes text for use inside a regular expression. */
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Finds a whole word or phrase (not part of a longer word), ignoring case. Works with accented letters. */
+export function wordPattern(phrase: string, flags = 'gi'): RegExp {
+  const p = escapeRe(phrase);
+  try {
+    return new RegExp(`(?<![\\p{L}\\p{N}])${p}(?![\\p{L}\\p{N}])`, `${flags}u`);
+  } catch {
+    // very old browsers without lookbehind
+    return new RegExp(`\\b${p}\\b`, flags);
+  }
+}
+
+/**
+ * In battles, a player's name may not have a recording yet. Rather than mixing in a different voice,
+ * the host says "Player 2" (recorded in every voice) until GitHub has recorded the name.
+ * `names` is the battle's player list in joining order.
+ */
+export function swapNames(text: string, names: string[], has: (key: string) => boolean, maxWords: number): string {
+  let out = text;
+  names.forEach((raw, i) => {
+    const name = raw.trim();
+    if (!name) return;
+    const words = tokens(name).words;
+    const recorded = words.length > 0 && segment(name, has, maxWords).every((p) => 'key' in p);
+    if (!recorded) out = out.replace(wordPattern(name), i < PLAYER_SLOTS ? `Player ${i + 1}` : 'Someone');
+  });
+  return out;
+}
+
+/** How many "Player N" stand-ins are recorded. */
+export const PLAYER_SLOTS = 12;

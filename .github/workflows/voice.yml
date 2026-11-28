@@ -1,6 +1,10 @@
 # Records the hosts' voices. Runs by itself when you push changes to questions or host lines,
 # and you can also start it from the Actions tab ("Record host voices" > Run workflow).
 # It only records lines that are new, commits the MP3s to public/voice, and Vercel redeploys.
+# Every hour it also picks up players' names typed in battles (from Supabase) and records those.
+# For that, add two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL       your project URL, like https://abcd.supabase.co
+#   SUPABASE_ANON_KEY  the publishable (anon) key, the same one the site uses. Never the service role key.
 name: Record host voices
 
 on:
@@ -11,6 +15,9 @@ on:
       - 'lib/voice-keys.ts'
       - 'scripts/voice/**'
       - '.github/workflows/voice.yml'
+      - 'voice-data/blocked-names.txt'
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +37,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Fetch players' names
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: npx --yes tsx@4 scripts/voice/names.ts fetch
 
       - name: Find lines that need recording
         id: plan
@@ -66,6 +79,7 @@ jobs:
       - name: Save recordings
         run: |
           git add -A public/voice
+          if [ -d voice-data ]; then git add -A voice-data; fi
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0

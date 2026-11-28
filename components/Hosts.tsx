@@ -1,4 +1,5 @@
-// Original host characters for the Attack on Titan, Barbie and Vampire Diaries quizzes.
+// Original host characters for the Attack on Titan, Barbie, Vampire Diaries, Game Shakers, Thundermans,
+// Victorious, Henry Danger and Miraculous quizzes. None of them comes from the shows.
 // Each has a `mouth` that moves while the host is talking (see .lumi.talking in globals.css).
 
 /** Kestrel: a scout falcon in a red scarf. */
@@ -73,6 +74,121 @@ export function Corvin({ talking = false }: { talking?: boolean }) {
         <path className="mouth" d="M53 52h14l-7 6z" fill="#5d6470" strokeWidth="2" />
         <path d="M46 70l14 6-14 6zM74 70l-14 6 14 6z" fill="#8b1e2f" />
         <circle cx="60" cy="76" r="3.5" fill="#b8263b" />
+      </g>
+    </svg>
+  );
+}
+
+/** Bitsy: a little pixel robot with a screen for a face. */
+export function Bitsy({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi bitsy${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#1b1233" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M60 22V10" fill="none" />
+        <circle cx="60" cy="9" r="6" fill="#ff5cc8" />
+        <path d="M38 98l-14 8M82 98l14 8" fill="none" />
+        <rect x="36" y="86" width="48" height="26" rx="8" fill="#7b5cff" />
+        <circle cx="52" cy="99" r="3.5" fill="#ffe14d" />
+        <circle cx="68" cy="99" r="3.5" fill="#5ef0ff" />
+        <rect x="13" y="44" width="10" height="20" rx="3" fill="#ffe14d" />
+        <rect x="97" y="44" width="10" height="20" rx="3" fill="#ffe14d" />
+        <rect x="22" y="22" width="76" height="64" rx="16" fill="#9a86ff" />
+        <rect x="31" y="31" width="58" height="46" rx="9" fill="#1b1233" />
+        <rect x="41" y="41" width="11" height="11" fill="#5ef0ff" stroke="none" />
+        <rect x="68" y="41" width="11" height="11" fill="#5ef0ff" stroke="none" />
+        <rect className="mouth" x="49" y="60" width="22" height="8" rx="2" fill="#ff5cc8" stroke="none" />
+      </g>
+    </svg>
+  );
+}
+
+/** Zap: a lightning bolt with a tiny red cape. */
+export function Zap({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi zap${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#13203a" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M44 44C24 50 12 70 8 94q10-6 18 2 6-10 16-6l12-30z" fill="#e23b2e" />
+        <path d="M74 4L22 66h30l-12 50 58-70H66L84 4z" fill="#ffd23f" />
+        <path d="M70 12L40 50" fill="none" stroke="#fff" strokeWidth="4" opacity=".7" />
+        <circle cx="50" cy="54" r="6" fill="#fff" />
+        <circle cx="68" cy="54" r="6" fill="#fff" />
+        <circle cx="51" cy="55" r="2.8" fill="#13203a" stroke="none" />
+        <circle cx="69" cy="55" r="2.8" fill="#13203a" stroke="none" />
+        <path d="M43 45l10 3M75 45l-10 3" fill="none" />
+        <path className="mouth" d="M53 64q6 7 12 0z" fill="#13203a" strokeWidth="2.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Encore: a stage spotlight in a little top hat. */
+export function Encore({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi encore${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#2a0f1a" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M60 98v12M42 112h36" fill="none" />
+        <path d="M20 58v18q0 22 40 22t40-22V58" fill="none" strokeWidth="11" />
+        <path d="M20 58v18q0 22 40 22t40-22V58" fill="none" stroke="#c9b37a" strokeWidth="5" />
+        <circle cx="60" cy="58" r="38" fill="#3a2430" />
+        <circle cx="60" cy="58" r="28" fill="#fff1c4" />
+        <path d="M98 26l12-8M102 38l14-2M94 16l6-12" fill="none" stroke="#ffcf5a" strokeWidth="4" />
+        <circle cx="50" cy="54" r="4" fill="#2a0f1a" stroke="none" />
+        <circle cx="70" cy="54" r="4" fill="#2a0f1a" stroke="none" />
+        <circle cx="51.4" cy="52.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="71.4" cy="52.6" r="1.4" fill="#fff" stroke="none" />
+        <ellipse cx="44" cy="63" rx="4.5" ry="2.5" fill="#ff8fb0" opacity=".6" stroke="none" />
+        <ellipse cx="76" cy="63" rx="4.5" ry="2.5" fill="#ff8fb0" opacity=".6" stroke="none" />
+        <path className="mouth" d="M53 64q7 8 14 0z" fill="#a3123f" strokeWidth="2.5" />
+        <rect x="44" y="4" width="32" height="16" rx="2" fill="#2a0f1a" />
+        <rect x="44" y="14" width="32" height="5" fill="#a3123f" stroke="none" />
+        <path d="M36 22h48" fill="none" strokeWidth="5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Gadget: a round hover drone with two rotors. */
+export function Gadget({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi gadget${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#0d1b24" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M38 44L24 24M82 44l14-20" fill="none" />
+        <ellipse className="rotor" cx="22" cy="20" rx="18" ry="5" fill="#cfe9ee" />
+        <ellipse className="rotor" cx="98" cy="20" rx="18" ry="5" fill="#cfe9ee" />
+        <circle cx="60" cy="66" r="36" fill="#4fe3c1" />
+        <path d="M30 80q30 18 60 0" fill="none" stroke="#2bb39a" strokeWidth="4" />
+        <rect x="32" y="44" width="56" height="26" rx="13" fill="#0d1b24" />
+        <circle cx="48" cy="57" r="6" fill="#bff8ff" stroke="none" />
+        <circle cx="72" cy="57" r="6" fill="#bff8ff" stroke="none" />
+        <circle cx="49.5" cy="55.5" r="2" fill="#fff" stroke="none" />
+        <circle cx="73.5" cy="55.5" r="2" fill="#fff" stroke="none" />
+        <path className="mouth" d="M53 80q7 7 14 0z" fill="#0d1b24" strokeWidth="2.5" />
+        <path d="M60 30V22" fill="none" />
+        <circle className="alarm" cx="60" cy="19" r="5" fill="#ff4b3e" />
+        <path d="M30 96l-6 10M90 96l6 10" fill="none" />
+      </g>
+    </svg>
+  );
+}
+
+/** Mimi: a strawberry macaron in a little beret. */
+export function Mimi({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi mimi${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#2b1630" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <ellipse cx="60" cy="90" rx="44" ry="16" fill="#ff8fb8" />
+        <rect x="20" y="66" width="80" height="20" rx="10" fill="#fff4e6" />
+        <ellipse cx="60" cy="58" rx="44" ry="24" fill="#ffb3d1" />
+        <path d="M30 48c8-8 20-12 32-12" fill="none" stroke="#fff" strokeWidth="4" opacity=".7" />
+        <circle cx="46" cy="60" r="4.2" fill="#2b1630" stroke="none" />
+        <circle cx="74" cy="60" r="4.2" fill="#2b1630" stroke="none" />
+        <circle cx="47.4" cy="58.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="75.4" cy="58.6" r="1.4" fill="#fff" stroke="none" />
+        <ellipse cx="36" cy="68" rx="5" ry="2.6" fill="#ff5c8a" opacity=".55" stroke="none" />
+        <ellipse cx="84" cy="68" rx="5" ry="2.6" fill="#ff5c8a" opacity=".55" stroke="none" />
+        <path className="mouth" d="M53 72q7 8 14 0z" fill="#d6336c" strokeWidth="2.5" />
+        <path d="M34 30c4-14 44-18 54-4 2 6-6 10-28 10s-30-1-26-6z" fill="#3b2a5e" />
+        <path d="M62 20l2-8" fill="none" />
       </g>
     </svg>
   );

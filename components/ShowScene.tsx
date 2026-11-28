@@ -1,5 +1,5 @@
 import type { ThemeId } from '@/lib/types';
-import { DreamScene, NightScene, WallScene } from './Scenes';
+import { ArcadeScene, DreamScene, HeroScene, LairScene, NightScene, ParisScene, StageScene, WallScene } from './Scenes';
 import ScrollScene from './ScrollScene';
 import SeaScene from './SeaScene';
 
@@ -14,6 +14,16 @@ export default function ShowScene({ theme, uid }: { theme: ThemeId; uid: string 
       return <DreamScene uid={uid} />;
     case 'night':
       return <NightScene uid={uid} />;
+    case 'arcade':
+      return <ArcadeScene uid={uid} />;
+    case 'hero':
+      return <HeroScene uid={uid} />;
+    case 'stage':
+      return <StageScene uid={uid} />;
+    case 'lair':
+      return <LairScene uid={uid} />;
+    case 'paris':
+      return <ParisScene uid={uid} />;
     default:
       return <SeaScene uid={uid} />;
   }

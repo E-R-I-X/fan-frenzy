@@ -157,3 +157,131 @@ export function PocketWatch(props: DialProps) {
     />
   );
 }
+
+/** Arcade theme: a neon arcade dial with pixel lights. */
+export function Cabinet(props: DialProps) {
+  const ink = '#1b1233';
+  const pixels = Array.from({ length: 16 }, (_, i) => {
+    const p = at(i * 22.5, 72);
+    const colors = ['#ff5cc8', '#5ef0ff', '#b8ff5e', '#ffe14d'];
+    return <rect key={i} x={p.x - 4.5} y={p.y - 4.5} width="9" height="9" fill={colors[i % 4]} stroke={ink} strokeWidth="2" />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'cabinet',
+        ink,
+        rim: '#3b2a7a',
+        face: ['#f7f3ff', '#d9cdfa'],
+        trim: <>{pixels}</>,
+        top: (
+          <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+            <rect x="80" y="2" width="40" height="16" rx="3" fill="#ff5cc8" />
+            <path d="M88 10h6M106 10h6M100 6v8" stroke="#fff" />
+          </g>
+        ),
+      }}
+    />
+  );
+}
+
+/** Hero theme: a comic-book hero badge with lightning points. */
+export function Emblem(props: DialProps) {
+  const ink = '#13203a';
+  const points = Array.from({ length: 8 }, (_, i) => {
+    const a = at(i * 45 + 22.5, 70);
+    const b = at(i * 45 + 22.5 - 7, 77);
+    const c = at(i * 45 + 22.5 + 7, 77);
+    return <path key={i} d={`M${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}z`} fill="#ffd23f" stroke={ink} strokeWidth="2" strokeLinejoin="round" />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'emblem',
+        ink,
+        rim: '#e23b2e',
+        face: ['#fbfdff', '#d6e6ff'],
+        trim: <>{points}</>,
+        top: <path d="M106 0L88 22h12l-6 16 18-24h-12z" fill="#ffd23f" stroke={ink} strokeWidth="3" strokeLinejoin="round" />,
+      }}
+    />
+  );
+}
+
+/** Stage theme: a theatre marquee ring of light bulbs. */
+export function Marquee(props: DialProps) {
+  const ink = '#2a0f1a';
+  const bulbs = Array.from({ length: 18 }, (_, i) => {
+    const p = at(i * 20, 72);
+    return <circle key={i} className={i % 2 ? 'bulb b2' : 'bulb'} cx={p.x} cy={p.y} r="5" fill="#ffe7a0" stroke={ink} strokeWidth="2" />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'marquee',
+        ink,
+        rim: '#a3123f',
+        face: ['#fffaf2', '#f6e1c8'],
+        trim: <>{bulbs}</>,
+        top: <path d="M100 0l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffcf5a" stroke={ink} strokeWidth="3" strokeLinejoin="round" />,
+      }}
+    />
+  );
+}
+
+/** Lair theme: a high-tech radar screen with an alarm light. */
+export function Radar(props: DialProps) {
+  const ink = '#0d1b24';
+  const ticks = Array.from({ length: 36 }, (_, i) => {
+    const a = at(i * 10, 79);
+    const b = at(i * 10, i % 3 ? 74 : 68);
+    return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'radar',
+        ink,
+        rim: '#1f4b5c',
+        face: ['#f4fffd', '#cfe9ee'],
+        trim: (
+          <g stroke="#4fe3c1" strokeWidth="2" strokeLinecap="round">
+            {ticks}
+          </g>
+        ),
+        top: (
+          <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+            <rect x="86" y="10" width="28" height="10" rx="2" fill="#5a6470" />
+            <path className="alarm" d="M90 10a10 10 0 0 1 20 0z" fill="#ff4b3e" />
+          </g>
+        ),
+      }}
+    />
+  );
+}
+
+/** Paris theme: a pastel macaron dial. */
+export function MacaronDial(props: DialProps) {
+  const ink = '#2b1630';
+  const frills = Array.from({ length: 20 }, (_, i) => {
+    const p = at(i * 18, 73);
+    return <circle key={i} cx={p.x} cy={p.y} r="5.5" fill="#fff4e6" stroke={ink} strokeWidth="2" />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'macaron',
+        ink,
+        rim: '#ff9ec0',
+        face: ['#fffafc', '#ffe0ea'],
+        trim: <>{frills}</>,
+        top: <path d="M88 14c0-8 12-8 12 0 0-8 12-8 12 0 0 8-12 12-12 12s-12-4-12-12z" fill="#ff5c8a" stroke={ink} strokeWidth="3" strokeLinejoin="round" />,
+      }}
+    />
+  );
+}

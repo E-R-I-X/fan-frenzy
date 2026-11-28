@@ -2,7 +2,9 @@
   Fan Frenzy styles.
   The hub has its own look (a cinema ticket booth: sunburst, tickets, plum ink).
   Each show has a theme set with data-theme on .app: SpongeBob uses "sea" (an underwater quiz set),
-  Avatar uses "scroll" (lanterns at dusk, parchment cards, element colours).
+  Avatar uses "scroll" (lanterns at dusk, parchment cards, element colours). The others: wall (Attack on Titan),
+  dream (Barbie), night (Vampire Diaries), arcade (Game Shakers), hero (Thundermans), stage (Victorious),
+  lair (Henry Danger) and paris (Miraculous).
   To add a theme: give it a [data-theme=...] block with the same variables, a backdrop in components/Backdrop.tsx,
   a scene in components/ShowScene.tsx and a timer in components/TimerFrame.tsx.
 */
@@ -103,6 +105,81 @@ body:has(.app[data-theme='scroll']) { background: #2c3470; }
 body:has(.app[data-theme='wall']) { background: #8fb8d4; }
 body:has(.app[data-theme='dream']) { background: #ffc6e4; }
 body:has(.app[data-theme='night']) { background: #0f1020; }
+.app[data-theme='arcade'] {
+  --ink: #1b1233;
+  --soft: #efe9ff;
+  --mute: #5b4e7a;
+  --card: #fff;
+  --hi: #c42a86;
+  --medal: #ffd6f0;
+  --scene: #2a1a5e;
+  --sprink: #1b1233;
+  --k1: #ff9ad5;
+  --k2: #9ef0ff;
+  --k3: #c6ff9e;
+  --k4: #ffe27a;
+}
+.app[data-theme='hero'] {
+  --ink: #13203a;
+  --soft: #e8f1ff;
+  --mute: #48577a;
+  --card: #fff;
+  --hi: #d02e22;
+  --medal: #ffe9a8;
+  --scene: #3b7be0;
+  --sprink: #13203a;
+  --k1: #ffb3a8;
+  --k2: #ffe27a;
+  --k3: #9fd4ff;
+  --k4: #c6b5ff;
+}
+.app[data-theme='stage'] {
+  --ink: #2a0f1a;
+  --soft: #fbeaf0;
+  --mute: #6e3f50;
+  --card: #fffaf5;
+  --hi: #b3124f;
+  --medal: #ffe0ec;
+  --scene: #5c0f2a;
+  --sprink: #2a0f1a;
+  --k1: #ffb0c8;
+  --k2: #ffd98a;
+  --k3: #a8e6d8;
+  --k4: #c9b8ff;
+}
+.app[data-theme='lair'] {
+  --ink: #0d1b24;
+  --soft: #e4f4f6;
+  --mute: #3f5a66;
+  --card: #fbffff;
+  --hi: #d6302a;
+  --medal: #d6f4ff;
+  --scene: #0f3a4a;
+  --sprink: #0d1b24;
+  --k1: #ffb0a6;
+  --k2: #ffe27a;
+  --k3: #8fe8d6;
+  --k4: #a9d4ff;
+}
+.app[data-theme='paris'] {
+  --ink: #2b1630;
+  --soft: #fdeef2;
+  --mute: #6b4c6e;
+  --card: #fffafb;
+  --hi: #c92a62;
+  --medal: #ffd9e6;
+  --scene: #f7a8b8;
+  --sprink: #2b1630;
+  --k1: #ffb3c1;
+  --k2: #b9e4c9;
+  --k3: #c9c3ff;
+  --k4: #ffe0a3;
+}
+body:has(.app[data-theme='arcade']) { background: #1b1046; }
+body:has(.app[data-theme='hero']) { background: #3b7be0; }
+body:has(.app[data-theme='stage']) { background: #3a0a1c; }
+body:has(.app[data-theme='lair']) { background: #0b2430; }
+body:has(.app[data-theme='paris']) { background: #f6b3c0; }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { min-height: 100%; }
@@ -146,6 +223,30 @@ p { margin: 0 0 12px; }
 .pines { position: absolute; left: 0; bottom: 0; width: 100%; height: 34vh; }
 .fog { position: absolute; left: -10%; right: -10%; bottom: 4vh; height: 16vh; background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.14), transparent 70%); animation: fogdrift 18s ease-in-out infinite alternate; }
 @keyframes fogdrift { to { transform: translateX(6%); } }
+.arcade { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 50% 64%, #ffe14d 0 70px, #ff5cc8 120px, rgba(255, 92, 200, 0.35) 150px, transparent 240px), linear-gradient(180deg, #1b1046 0%, #4b1f7a 55%, #e0368a 100%); }
+.arcade::before { content: ''; position: absolute; inset: 0 0 50% 0; opacity: 0.7; background-image: radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 30% 8%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 48% 26%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 70% 10%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 88% 30%, #fff 50%, transparent 51%); }
+.arcade .grid { position: absolute; left: 0; bottom: 0; width: 100%; height: 30vh; }
+.pixels span { position: absolute; bottom: -24px; border: 2.5px solid #1b1233; animation: rise linear infinite; opacity: 0.85; }
+.comic { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 2.2px, transparent 2.6px) 0 0 / 16px 16px, linear-gradient(180deg, #2f6fd6 0%, #3b7be0 50%, #6aa6ff 100%); }
+.comic .city { position: absolute; left: 0; bottom: 0; width: 100%; height: 34vh; }
+.bolts span { position: absolute; width: 44px; height: 64px; background: #ffd23f; clip-path: polygon(60% 0, 10% 58%, 44% 58%, 30% 100%, 92% 38%, 56% 38%, 80% 0); animation: flash 4.2s ease-in-out infinite; opacity: 0; }
+@keyframes flash { 0%, 70%, 100% { opacity: 0; transform: scale(0.8); } 76% { opacity: 1; transform: scale(1.05); } 84% { opacity: 0.4; } 88% { opacity: 1; } }
+.theater { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(ellipse at 50% 100%, rgba(255, 210, 120, 0.35), transparent 60%), linear-gradient(180deg, #2a0f1a 0%, #5c0f2a 100%); }
+.theater .curtain { position: absolute; top: 0; height: 100%; width: clamp(70px, 14vw, 200px); }
+.theater .cl { left: 0; }
+.theater .cr { right: 0; transform: scaleX(-1); }
+.theater .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 12vh; background: repeating-linear-gradient(180deg, #8b4a2b 0 18px, #7a3f24 18px 21px); border-top: 5px solid #2a0f1a; }
+.beams span { position: absolute; top: -10vh; left: 50%; width: 30vw; height: 120vh; transform-origin: 50% 0; background: linear-gradient(180deg, rgba(255, 246, 208, 0.42), rgba(255, 246, 208, 0)); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); animation: sweep 9s ease-in-out infinite alternate; margin-left: -15vw; }
+.beams span + span { animation-delay: -4.5s; animation-direction: alternate-reverse; }
+@keyframes sweep { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.lair { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(90deg, rgba(79, 227, 193, 0.07) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(0deg, rgba(79, 227, 193, 0.07) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(180deg, #0b2430 0%, #123c4c 100%); }
+.lair .radar { position: absolute; right: -8vmin; top: -8vmin; width: 46vmin; height: 46vmin; border-radius: 50%; border: 3px solid rgba(79, 227, 193, 0.35); background: repeating-radial-gradient(circle, transparent 0 22px, rgba(79, 227, 193, 0.18) 23px 24px), conic-gradient(from 0deg, rgba(79, 227, 193, 0.4), transparent 22%); animation: spin 5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lights span { position: absolute; bottom: 3vh; width: 14px; height: 14px; border-radius: 50%; background: #ff4b3e; box-shadow: 0 0 14px 4px rgba(255, 75, 62, 0.6); animation: blink 1.6s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: 0.2; box-shadow: none; } }
+.paris { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 78% 58%, #fff2c4 0 44px, rgba(255, 242, 196, 0.4) 46px, transparent 120px), linear-gradient(180deg, #c9a8ff 0%, #ffb3c8 55%, #ffd9b3 100%); }
+.paris .roofs { position: absolute; left: 0; bottom: 0; width: 100%; height: 32vh; }
+.hearts span { position: absolute; bottom: -30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 90C15 66 4 46 8 32 12 18 28 12 40 18c4 2 8 6 10 10 2-4 6-8 10-10 12-6 28 0 32 14 4 14-7 34-42 58z' fill='%23ff7aa2'/%3E%3C/svg%3E") center / contain no-repeat; animation: rise linear infinite; opacity: 0.8; }
 
 /* ---------- layout ---------- */
 .band { padding: 12px max(4vw, 16px) 32px; }
@@ -249,6 +350,17 @@ a.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .lumi.glimmer.talking .mouth { transform-origin: 60px 58px; }
 .lumi.corvin { filter: drop-shadow(0 0 6px rgba(255, 236, 214, 0.55)); }
 .lumi.corvin.talking .mouth { transform-origin: 60px 53px; }
+.lumi.bitsy { filter: drop-shadow(0 0 8px rgba(94, 240, 255, 0.55)); }
+.lumi.bitsy.talking .mouth { transform-origin: 60px 64px; }
+.lumi.zap { filter: drop-shadow(0 0 8px rgba(255, 210, 63, 0.65)); }
+.lumi.zap.talking .mouth { transform-origin: 59px 64px; }
+.lumi.encore { filter: drop-shadow(0 0 8px rgba(255, 207, 90, 0.6)); }
+.lumi.encore.talking .mouth { transform-origin: 60px 64px; }
+.lumi.gadget .rotor { animation: whirl 0.3s linear infinite; transform-box: fill-box; transform-origin: center; }
+.lumi.gadget .alarm { animation: blink 1.6s steps(2, jump-none) infinite; }
+.lumi.gadget.talking .mouth { transform-origin: 60px 80px; }
+@keyframes whirl { 50% { transform: scaleX(0.35); } }
+.lumi.mimi.talking .mouth { transform-origin: 60px 72px; }
 @keyframes glow { 50% { opacity: 0.75; } }
 @keyframes talk { to { transform: scaleY(0.55); } }
 .bubble { position: relative; margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; font-weight: 800; box-shadow: 0 4px 0 var(--ink); }
@@ -274,6 +386,15 @@ a.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .dial-gauge .ring { stroke: #e0a33a; }
 .dial-locket .ring { stroke: #ff6fa5; }
 .dial-watch .ring { stroke: #c9b37a; }
+.dial-cabinet .ring { stroke: #5ef0ff; }
+.dial-emblem .ring { stroke: #ffd23f; }
+.dial-marquee .ring { stroke: #ffcf5a; }
+.dial-marquee .bulb { animation: bulb 1.2s steps(2, jump-none) infinite; }
+.dial-marquee .bulb.b2 { animation-delay: -0.6s; }
+@keyframes bulb { 50% { fill: #fff8e0; } }
+.dial-radar .ring { stroke: #4fe3c1; }
+.dial-radar .alarm { animation: blink 1.6s steps(2, jump-none) infinite; }
+.dial-macaron .ring { stroke: #ff6f91; }
 .port.hurry .ring { stroke: var(--coral); }
 .badge { position: absolute; right: -2%; bottom: -2%; width: 31%; aspect-ratio: 1; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); display: grid; place-items: center; font: 400 28px/1 var(--display); font-size: 15cqw; font-variant-numeric: tabular-nums; }
 .port.hurry .badge { background: var(--coral); animation: pulse 1s infinite; }

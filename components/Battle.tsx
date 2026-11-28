@@ -11,7 +11,7 @@ import { FlameIcon, SpeechIcon, spokenQuestion } from './Game';
 import { eligible, qid } from '@/lib/deck';
 import { burst } from '@/lib/fx';
 import { line, leadLine } from '@/lib/host';
-import { recordAnswer } from '@/lib/online';
+import { recordAnswer, rememberName } from '@/lib/online';
 import { randomId, shuffle } from '@/lib/random';
 import { battlePoints, PER_ROUND } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
@@ -130,6 +130,8 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
 
   const question = (i: number): Question | undefined => (s.spec ? byId.current!.get(s.spec.qids[i]) : undefined);
   const nameOf = (pid: string) => s.players.find((p) => p.pid === pid)?.name || 'Someone';
+  // for lines with a player's name: a name not recorded yet is read as "Player 2" and so on
+  const speak = (text: string) => say(text, undefined, { names: s.players.map((p) => p.name) });
 
   // ---------- connecting ----------
   function connect(code: string, asHost: boolean) {
@@ -142,6 +144,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       return;
     }
     updateSettings({ name });
+    void rememberName(name);
     s.error = '';
     s.code = code;
     s.isHost = asHost;
@@ -228,7 +231,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
             ? line(show.host.battle.everyone, { name: nameOf(r.fastest || '') })
             : line(show.host.battle.first, { name: nameOf(r.fastest || '') });
       rerender();
-      if (getSettings().read) say(s.host);
+      if (getSettings().read) speak(s.host);
     });
 
     ch.on('broadcast', { event: 'end' }, ({ payload }) => {
@@ -242,7 +245,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       s.host = tie ? line(show.host.battle.tie) : line(show.host.battle.win, { name: nameOf(ranked[0]?.[0] || '') });
       sfx.fanfare();
       rerender();
-      if (getSettings().read) say(s.host);
+      if (getSettings().read) speak(s.host);
     });
 
     ch.on('broadcast', { event: 'lobby' }, () => {

@@ -1,4 +1,4 @@
-// Original scenes for the Attack on Titan, Barbie and Vampire Diaries tickets and menus.
+// Original scenes for the show tickets and menus (every show after SpongeBob and Avatar).
 // Generic landscapes and objects only. `uid` keeps gradient ids unique when a scene appears twice on a page.
 import Sprite from './Sprite';
 
@@ -136,6 +136,237 @@ export function NightScene({ uid }: { uid: string }) {
         <path d="M150 104q7-7 14 0q7-7 14 0" />
         <path d="M250 60q8-8 16 0q8-8 16 0" />
       </g>
+    </svg>
+  );
+}
+
+/** Arcade: a neon sunset over a glowing grid, with an arcade cabinet and floating pixels. */
+export function ArcadeScene({ uid }: { uid: string }) {
+  const sky = `asky-${uid}`;
+  const sun = `asun-${uid}`;
+  const grid = [];
+  for (let i = 0; i <= 12; i++) grid.push(<path key={`v${i}`} d={`M${240 + (i - 6) * 14} 214L${240 + (i - 6) * 90} 320`} />);
+  for (let j = 0; j < 6; j++) {
+    const y = 214 + Math.pow(j + 1, 1.7) * 5;
+    grid.push(<path key={`h${j}`} d={`M0 ${y}H480`} />);
+  }
+  const pixels = [
+    [60, 60, '#ff5cc8'],
+    [110, 120, '#5ef0ff'],
+    [400, 70, '#b8ff5e'],
+    [430, 150, '#ffe14d'],
+    [40, 170, '#5ef0ff'],
+    [350, 40, '#ff5cc8'],
+  ] as const;
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1b1046" />
+          <stop offset=".6" stopColor="#4b1f7a" />
+          <stop offset="1" stopColor="#e0368a" />
+        </linearGradient>
+        <linearGradient id={sun} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe14d" />
+          <stop offset="1" stopColor="#ff5cc8" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${sky})`} />
+      <circle cx="240" cy="190" r="86" fill={`url(#${sun})`} />
+      <g fill="#4b1f7a">
+        <rect x="150" y="150" width="180" height="6" />
+        <rect x="150" y="168" width="180" height="8" />
+        <rect x="150" y="188" width="180" height="10" />
+      </g>
+      <rect y="214" width="480" height="106" fill="#1b1046" />
+      <g fill="none" stroke="#ff5cc8" strokeWidth="2" opacity=".8">
+        {grid}
+      </g>
+      {pixels.map(([x, y, c]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" fill={c} stroke="#1b1233" strokeWidth="2.5" />
+      ))}
+      <g transform="translate(176 96)" stroke="#1b1233" strokeWidth="4" strokeLinejoin="round">
+        <path d="M14 0h100l8 26v172H6V26z" fill="#7b5cff" />
+        <rect x="22" y="34" width="84" height="64" rx="6" fill="#1b1233" />
+        <rect x="30" y="42" width="68" height="48" rx="4" fill="#2fd8a6" />
+        <path d="M6 112h116v24H6z" fill="#9a86ff" />
+        <circle cx="38" cy="124" r="6" fill="#ff5cc8" />
+        <path d="M38 118v-12" fill="none" />
+        <circle cx="38" cy="104" r="6" fill="#ff5cc8" />
+        <circle cx="72" cy="124" r="5" fill="#ffe14d" />
+        <circle cx="90" cy="124" r="5" fill="#5ef0ff" />
+        <rect x="18" y="6" width="92" height="18" rx="4" fill="#ff5cc8" />
+      </g>
+      {place('star', 86, 64, 0.42)}
+      {place('gamepad', 336, 110, 0.6)}
+    </svg>
+  );
+}
+
+/** Hero: a bright comic-book sky over a city, with lightning bolts. */
+export function HeroScene({ uid }: { uid: string }) {
+  const dots = `hdots-${uid}`;
+  const towers = [
+    [0, 200, 60],
+    [56, 170, 50],
+    [100, 214, 44],
+    [140, 150, 56],
+    [300, 160, 54],
+    [350, 196, 46],
+    [392, 140, 52],
+    [440, 186, 48],
+  ];
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <pattern id={dots} width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="7" cy="7" r="2.4" fill="#fff" opacity=".35" />
+        </pattern>
+      </defs>
+      <rect width="480" height="320" fill="#3b7be0" />
+      <rect width="480" height="320" fill={`url(#${dots})`} />
+      <path d="M240 40l22 46 50-14-30 42 44 26-50 8 8 50-42-30-30 40-6-50-50 4 38-34-30-40 50 6z" fill="#ffd23f" stroke="#13203a" strokeWidth="5" strokeLinejoin="round" />
+      <g fill="#24457a" stroke="#13203a" strokeWidth="4">
+        {towers.map(([x, y, w]) => (
+          <rect key={x} x={x} y={y} width={w} height={320 - y} />
+        ))}
+      </g>
+      <g fill="#ffe680">
+        {towers.flatMap(([x, y, w]) =>
+          [0, 1, 2, 3].map((r) => <rect key={`${x}-${r}`} x={x + 10} y={y + 16 + r * 26} width={w - 20} height="8" opacity={r % 2 ? 0.55 : 0.9} />),
+        )}
+      </g>
+      <rect y="292" width="480" height="28" fill="#13203a" />
+      {place('bolt', 40, 30, 0.6)}
+      {place('bolt', 380, 20, 0.5)}
+      {place('cape', 204, 118, 0.6)}
+    </svg>
+  );
+}
+
+/** Stage: red curtains, spotlights and a microphone waiting on stage. */
+export function StageScene({ uid }: { uid: string }) {
+  const back = `stback-${uid}`;
+  const beam = `stbeam-${uid}`;
+  const folds = (x: number, flip: boolean) => (
+    <g key={x} transform={flip ? `translate(480 0) scale(-1 1)` : undefined}>
+      <path d="M0 0h110c-6 80-2 200 26 320H0z" fill="#a3123f" stroke="#2a0f1a" strokeWidth="4" />
+      <path d="M30 20c-4 90 0 200 14 300M66 20c-4 90 2 200 26 300" fill="none" stroke="#6e0b2b" strokeWidth="5" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={back} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a0f1a" />
+          <stop offset="1" stopColor="#5c0f2a" />
+        </linearGradient>
+        <linearGradient id={beam} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff6d0" stopOpacity=".75" />
+          <stop offset="1" stopColor="#fff6d0" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${back})`} />
+      <path d="M150 0h40l70 250h-180z" fill={`url(#${beam})`} />
+      <path d="M290 0h40l70 250h-180z" fill={`url(#${beam})`} />
+      <path d="M0 250h480v70H0z" fill="#8b4a2b" />
+      <path d="M0 250h480" stroke="#2a0f1a" strokeWidth="5" />
+      <g stroke="#5e3218" strokeWidth="3">
+        <path d="M0 274h480M0 298h480" />
+      </g>
+      <ellipse cx="240" cy="256" rx="120" ry="16" fill="#fff6d0" opacity=".35" />
+      {place('mic', 192, 140, 0.8)}
+      {[folds(0, false), folds(1, true)]}
+      <path d="M0 0h480v34q-30 22-60 0-30 22-60 0-30 22-60 0-30 22-60 0-30 22-60 0-30 22-60 0-30 22-60 0-30 22-60 0z" fill="#c2185b" stroke="#2a0f1a" strokeWidth="4" />
+      {place('star', 150, 40, 0.3)}
+      {place('star', 310, 56, 0.24)}
+    </svg>
+  );
+}
+
+/** Lair: a secret base with a wall of screens, a radar and glowing tubes. */
+export function LairScene({ uid }: { uid: string }) {
+  const wall = `lwall-${uid}`;
+  const screens = [
+    [150, 40],
+    [250, 40],
+    [150, 110],
+    [250, 110],
+  ];
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={wall} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0b2430" />
+          <stop offset="1" stopColor="#123c4c" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${wall})`} />
+      <g fill="none" stroke="#1f5a6b" strokeWidth="3">
+        <path d="M0 60h90v-30h40M0 150h60v40h60M480 80h-80v-40h-40M480 200h-60v-30h-40" />
+      </g>
+      <g stroke="#0d1b24" strokeWidth="4">
+        {screens.map(([x, y]) => (
+          <g key={`${x}-${y}`}>
+            <rect x={x} y={y} width="84" height="58" rx="6" fill="#0d1b24" />
+            <rect x={x + 8} y={y + 8} width="68" height="42" rx="3" fill="#1f5a6b" stroke="none" />
+          </g>
+        ))}
+      </g>
+      <g fill="none" stroke="#4fe3c1" strokeWidth="3">
+        <path d="M164 70l12-10 12 6 14-14 14 8" />
+        <circle cx="300" cy="69" r="14" />
+        <path d="M300 69l10-10" />
+        <path d="M164 136h30M164 146h46M164 156h22" />
+        <path d="M264 150q14-24 28 0t28 0" />
+      </g>
+      <g stroke="#0d1b24" strokeWidth="4">
+        <rect x="40" y="120" width="50" height="150" rx="25" fill="#bff8ff" opacity=".55" />
+        <rect x="390" y="120" width="50" height="150" rx="25" fill="#bff8ff" opacity=".55" />
+        <rect x="34" y="262" width="62" height="16" rx="4" fill="#5a6470" />
+        <rect x="384" y="262" width="62" height="16" rx="4" fill="#5a6470" />
+      </g>
+      <path d="M0 276h480v44H0z" fill="#0d1b24" />
+      <path d="M140 276l30-50h140l30 50z" fill="#24505e" stroke="#0d1b24" strokeWidth="4" />
+      <circle cx="240" cy="22" r="12" fill="#ff4b3e" stroke="#0d1b24" strokeWidth="4" />
+      <path d="M226 22a14 14 0 0 1 28 0" fill="none" stroke="#ff4b3e" strokeWidth="3" opacity=".5" />
+      {place('mask', 196, 196, 0.4)}
+      {place('bolt', 264, 192, 0.34)}
+    </svg>
+  );
+}
+
+/** Paris: a pink sunset over rooftops, an iron tower and floating hearts. */
+export function ParisScene({ uid }: { uid: string }) {
+  const sky = `psky-${uid}`;
+  const roofs = 'M0 250v-40h30l16-20 16 20h24v-30h10v10h10l20-24 20 24h30v20l24-18 24 18h20v-26h10v12h12l18-22 18 22h26v-20h30l20-26 20 26h26v-14h10v14h22l14-18 14 18v74z';
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c9a8ff" />
+          <stop offset=".55" stopColor="#ffb3c8" />
+          <stop offset="1" stopColor="#ffd9b3" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${sky})`} />
+      <circle cx="380" cy="150" r="44" fill="#fff2c4" opacity=".9" />
+      <g fill="#fff" opacity=".8">
+        <ellipse cx="90" cy="60" rx="50" ry="12" />
+        <ellipse cx="330" cy="44" rx="60" ry="12" />
+      </g>
+      {place('tower', 168, 26, 1.2)}
+      <path d={roofs} fill="#6b4c8a" stroke="#2b1630" strokeWidth="4" strokeLinejoin="round" transform="translate(0 20)" />
+      <g fill="#ffe08a">
+        <rect x="40" y="252" width="10" height="12" />
+        <rect x="120" y="244" width="10" height="12" />
+        <rect x="300" y="248" width="10" height="12" />
+        <rect x="420" y="250" width="10" height="12" />
+      </g>
+      <path d="M0 290q120-12 240 0t240 0v30H0z" fill="#8fc8e8" stroke="#2b1630" strokeWidth="4" />
+      {place('heart', 50, 100, 0.3)}
+      {place('heart', 420, 70, 0.26)}
+      {place('macaron', 360, 200, 0.4)}
     </svg>
   );
 }

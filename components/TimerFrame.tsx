@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import type { ThemeId } from '@/lib/types';
-import { Gauge, Locket, PocketWatch } from './Dial';
+import { Cabinet, Emblem, Gauge, Locket, MacaronDial, Marquee, PocketWatch, Radar } from './Dial';
 import Medallion from './Medallion';
 import Porthole from './Porthole';
 
@@ -25,6 +25,16 @@ export default function TimerFrame(props: {
       return <Locket {...rest} />;
     case 'night':
       return <PocketWatch {...rest} />;
+    case 'arcade':
+      return <Cabinet {...rest} />;
+    case 'hero':
+      return <Emblem {...rest} />;
+    case 'stage':
+      return <Marquee {...rest} />;
+    case 'lair':
+      return <Radar {...rest} />;
+    case 'paris':
+      return <MacaronDial {...rest} />;
     default:
       return <Porthole {...rest} />;
   }

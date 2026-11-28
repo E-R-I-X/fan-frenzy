@@ -8,7 +8,8 @@ import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'n
 import { join } from 'node:path';
 import { SHOWS } from '../../lib/shows';
 import type { ShowConfig } from '../../lib/types';
-import { hashWords, tokens } from '../../lib/voice-keys';
+import { hashWords, tokens, wordPattern } from '../../lib/voice-keys';
+import { allNames } from './names';
 
 const OUT = join('public', 'voice');
 /** Speaking speed for every recording. 1 is the voice's natural pace. */
@@ -32,10 +33,7 @@ export interface Line {
 
 function respell(text: string, map: Record<string, string> = {}): string {
   let out = text;
-  for (const from of Object.keys(map).sort((a, b) => b.length - a.length)) {
-    const re = new RegExp(`\\b${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g');
-    out = out.replace(re, map[from]);
-  }
+  for (const from of Object.keys(map).sort((a, b) => b.length - a.length)) out = out.replace(wordPattern(from, 'g'), map[from]);
   return out;
 }
 
@@ -81,6 +79,8 @@ export function linesFor(show: ShowConfig): Line[] {
   for (let n = 0; n <= 30; n++) add(String(n));
   show.ranks.forEach((r) => add(r.title));
   add(`Hi, I'm ${show.host.name}. I'll read every question for you.`);
+  // players' names for battles (see names.ts)
+  allNames().forEach(add);
   return [...lines.values()];
 }
 
