@@ -15,10 +15,11 @@ import { shuffle } from '@/lib/random';
 import { DIFFICULTY_NAMES, MODES, multiplier, points } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
-import { canListen, hush, listen, say } from '@/lib/speech';
+import { canListen, hush, listen, preloadSpeech, say } from '@/lib/speech';
 import { onlineReady } from '@/lib/supabase';
 import { useCountdown } from '@/lib/useCountdown';
-import type { LogEntry, Mode, Question, RoundKind, RoundResult, ShowConfig } from '@/lib/types';
+import { spokenQuestion } from '@/lib/voice-keys';
+import type { LogEntry, Mode, RoundKind, RoundResult, ShowConfig } from '@/lib/types';
 
 interface Props {
   show: ShowConfig;
@@ -57,10 +58,7 @@ interface State {
   quitArmed: boolean;
 }
 
-export function spokenQuestion(q: Question, opts: string[], mode: Mode): string {
-  if (mode !== 'mcq') return q.q;
-  return `${q.q} Is it ${opts.slice(0, -1).join(', ')}, or ${opts[opts.length - 1]}?`;
-}
+export { spokenQuestion };
 
 export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, onQuit }: Props) {
   const settings = useSettings();
@@ -128,6 +126,8 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     timer.reset(T);
     rerender();
     const tok = ++token.current;
+    const upcoming = show.questions[ids[i + 1]];
+    if (getSettings().read && upcoming) preloadSpeech([spokenQuestion(upcoming, [upcoming.a, ...upcoming.w], mode)]);
     if (getSettings().read) {
       say(`${lead} ${spokenQuestion(question, s.opts, mode)}`, () => {
         if (tok === token.current && s.phase === 'intro') goLive();

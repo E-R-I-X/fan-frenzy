@@ -12,6 +12,7 @@ import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
 import { drawRound } from '@/lib/deck';
 import { getShow } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
+import { setVoicePack } from '@/lib/speech';
 import type { Mode, RoundResult } from '@/lib/types';
 
 type Screen =
@@ -25,6 +26,11 @@ type Screen =
 export default function ShowApp({ showId }: { showId: string }) {
   const show = getShow(showId)!;
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+
+  // start loading the host's recorded voice straight away
+  useEffect(() => {
+    setVoicePack(show.host.voice);
+  }, [show.host.voice]);
 
   // invite links look like /spongebob?battle=ABCD
   useEffect(() => {

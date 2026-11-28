@@ -17,3 +17,7 @@ next-env.d.ts
 # misc
 .DS_Store
 npm-debug.log*
+
+# temporary list made by scripts/voice/lines.ts
+voice-jobs.json
+__pycache__/

@@ -1,95 +1,248 @@
 // Read aloud and answer by voice.
-// Speaking uses the device's own voice (Web Speech API). Where a browser has none
-// (some in-app browsers), a tiny retro speech synthesiser (SAM) is loaded instead.
+// Speaking: every host has a recorded voice. Each line of the quiz is recorded ahead of time
+// (see scripts/voice and .github/workflows/voice.yml) and played back in pieces, so it sounds
+// natural and starts straight away on any phone. Anything without a recording, like a player's
+// name, is read by the device's own voice when it has one, or skipped.
 // Listening uses the browser's speech recognition (Chrome, Edge, Safari).
 import { audio } from './sfx';
+import { segment, type Piece } from './voice-keys';
 
-const SAM_URL = 'https://cdn.jsdelivr.net/npm/sam-js@0.3.1/dist/samjs.js';
+type Pack = { voice: string; keys: Set<string>; max: number };
+export type VoiceKind = 'recorded' | 'device' | 'none';
 
-type SamInstance = { buf32?: (t: string) => Float32Array | false; buf8?: (t: string) => Uint8Array | false };
-type SamCtor = new (opts: Record<string, number>) => SamInstance;
+let packVoice = '';
+let pack: Pack | null = null;
+let packLoading: Promise<Pack | null> | null = null;
+let packFailedAt = 0;
 
-let voice: SpeechSynthesisVoice | null = null;
-let nativeBroken = false;
 let token = 0;
 let current: AudioBufferSourceNode | null = null;
-let samLoading: Promise<void> | null = null;
+let device: SpeechSynthesisVoice | null = null;
+let deviceBroken = false;
 
-const hasNative = () =>
-  typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+// ---------- recorded voice ----------
 
-function pickVoice() {
-  try {
-    const vs = window.speechSynthesis.getVoices();
-    voice =
-      vs.find((v) => /^en[-_](US|GB)/i.test(v.lang) && /natural|google|samantha|daniel|aria|jenny/i.test(v.name)) ||
-      vs.find((v) => /^en[-_]US/i.test(v.lang)) ||
-      vs.find((v) => /^en/i.test(v.lang)) ||
-      null;
-  } catch {
-    voice = null;
+/** Chooses whose voice reads (the show's host). Call it as soon as the show is known, so the list loads early. */
+export function setVoicePack(voice: string): void {
+  if (voice === packVoice) return;
+  packVoice = voice;
+  pack = null;
+  packLoading = null;
+  packFailedAt = 0;
+  void loadPack();
+}
+
+function loadPack(): Promise<Pack | null> {
+  if (typeof window === 'undefined' || !packVoice) return Promise.resolve(null);
+  if (pack) return Promise.resolve(pack);
+  if (packLoading) return packLoading;
+  if (packFailedAt && Date.now() - packFailedAt < 60000) return Promise.resolve(null);
+  const v = packVoice;
+  packLoading = fetch(`/voice/${v}/index.json`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j: { keys?: string[]; max?: number } | null) => {
+      if (!j || !Array.isArray(j.keys) || !j.keys.length) throw new Error('no recordings');
+      const p: Pack = { voice: v, keys: new Set(j.keys), max: j.max || 40 };
+      if (v === packVoice) pack = p;
+      return p;
+    })
+    .catch(() => {
+      if (v === packVoice) {
+        packFailedAt = Date.now();
+        packLoading = null;
+      }
+      return null;
+    });
+  return packLoading;
+}
+
+function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+}
+
+// Recordings are small MP3s; keep the most recent few hundred in memory (still compressed).
+const clips = new Map<string, Promise<ArrayBuffer | null>>();
+
+function fetchClip(voice: string, key: string): Promise<ArrayBuffer | null> {
+  const url = `/voice/${voice}/${key}.mp3`;
+  const hit = clips.get(url);
+  if (hit) {
+    clips.delete(url);
+    clips.set(url, hit);
+    return hit;
+  }
+  const p = fetch(url)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null)
+    .then((b) => {
+      if (!b) clips.delete(url);
+      return b;
+    });
+  clips.set(url, p);
+  if (clips.size > 400) clips.delete(clips.keys().next().value as string);
+  return p;
+}
+
+function decode(c: AudioContext, bytes: ArrayBuffer): Promise<AudioBuffer | null> {
+  return new Promise((resolve) => {
+    try {
+      const r = c.decodeAudioData(bytes.slice(0), (b) => resolve(b), () => resolve(null));
+      if (r && typeof r.catch === 'function') r.catch(() => resolve(null));
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function playBuffer(c: AudioContext, b: AudioBuffer, tok: number): Promise<void> {
+  return new Promise((resolve) => {
+    if (tok !== token) return resolve();
+    let done = false;
+    const end = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      if (current === src) current = null;
+      resolve();
+    };
+    const src = c.createBufferSource();
+    src.buffer = b;
+    src.connect(c.destination);
+    src.onended = end;
+    // if the phone blocks audio, don't hang the quiz
+    const guard = setTimeout(end, (b.duration + 1.5) * 1000);
+    current = src;
+    try {
+      src.start();
+    } catch {
+      end();
+    }
+  });
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function playPieces(pieces: Piece[], voice: string, c: AudioContext, tok: number): Promise<void> {
+  // fetch and decode everything at once, then play in order
+  const loads = pieces.map((p) =>
+    'key' in p ? fetchClip(voice, p.key).then((b) => (b ? decode(c, b) : null)) : Promise.resolve(null),
+  );
+  for (let i = 0; i < pieces.length; i++) {
+    if (tok !== token) return;
+    const p = pieces[i];
+    if ('key' in p) {
+      const b = await loads[i];
+      if (tok !== token) return;
+      if (b) {
+        await playBuffer(c, b, tok);
+        if (i < pieces.length - 1) await wait(p.pause ? 200 : 70);
+      }
+    } else if (deviceUsable()) {
+      await speakDevice(p.text, tok);
+    }
   }
 }
 
-if (hasNative()) {
-  pickVoice();
+/** Downloads the recordings for lines that are about to be read, so they start instantly. */
+export function preloadSpeech(texts: string[]): void {
+  if (typeof window === 'undefined') return;
+  void loadPack().then((p) => {
+    if (!p) return;
+    for (const t of texts) for (const piece of segment(t, (k) => p.keys.has(k), p.max)) if ('key' in piece) void fetchClip(p.voice, piece.key);
+  });
+}
+
+// ---------- the device's own voice (only for words with no recording) ----------
+
+const hasDevice = () =>
+  typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+
+function pickDeviceVoice() {
   try {
-    window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    const vs = window.speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+    device =
+      vs.find((v) => /natural|neural|online|enhanced|premium/i.test(v.name)) ||
+      vs.find((v) => /google|samantha|daniel|aria|jenny/i.test(v.name)) ||
+      vs.find((v) => /^en[-_]US/i.test(v.lang)) ||
+      vs[0] ||
+      null;
+  } catch {
+    device = null;
+  }
+}
+
+if (hasDevice()) {
+  pickDeviceVoice();
+  try {
+    window.speechSynthesis.addEventListener('voiceschanged', pickDeviceVoice);
   } catch {
     /* old browsers */
   }
 }
 
-export function usesDeviceVoice(): boolean {
-  if (!hasNative() || nativeBroken) return false;
-  if (voice) return true;
-  try {
-    return window.speechSynthesis.getVoices().length > 0;
-  } catch {
-    return false;
-  }
+function deviceUsable(): boolean {
+  return hasDevice() && !deviceBroken;
 }
 
-function loadSam(): Promise<void> {
-  if (samLoading) return samLoading;
-  samLoading = new Promise<void>((resolve, reject) => {
-    if ((window as unknown as { SamJs?: SamCtor }).SamJs) return resolve();
-    const s = document.createElement('script');
-    s.src = SAM_URL;
-    s.async = true;
-    s.onload = () => ((window as unknown as { SamJs?: SamCtor }).SamJs ? resolve() : reject(new Error('SAM missing')));
-    s.onerror = () => reject(new Error('SAM failed to load'));
-    document.head.appendChild(s);
-  }).catch((e) => {
-    samLoading = null;
-    throw e;
-  });
-  return samLoading;
-}
-
-function samChunks(text: string): string[] {
-  const clean = text
-    .replace(/&/g, ' and ')
-    .replace(/['’]/g, '')
-    .replace(/[^A-Za-z0-9 .,?!-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const out: string[] = [];
-  for (let c of clean.match(/[^.?!,]+[.?!,]?/g) || []) {
-    c = c.trim();
-    while (c.length > 110) {
-      let k = c.lastIndexOf(' ', 110);
-      if (k < 20) k = 110;
-      out.push(c.slice(0, k));
-      c = c.slice(k).trim();
+function speakDevice(text: string, tok: number): Promise<void> {
+  return new Promise((resolve) => {
+    if (tok !== token || !deviceUsable()) return resolve();
+    let done = false;
+    let started = false;
+    const end = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(noStart);
+      clearTimeout(guard);
+      resolve();
+    };
+    // some in-app browsers pretend to have a voice but never speak
+    const noStart = setTimeout(() => {
+      if (!started) {
+        deviceBroken = true;
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          /* ignore */
+        }
+        end();
+      }
+    }, 2500);
+    const guard = setTimeout(end, 4000 + text.split(/\s+/).length * 600);
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      if (device) {
+        u.voice = device;
+        u.lang = device.lang;
+      } else u.lang = 'en-US';
+      u.rate = 1.08;
+      u.onstart = () => {
+        started = true;
+      };
+      u.onend = end;
+      u.onerror = (e) => {
+        if (!started && e.error !== 'interrupted' && e.error !== 'canceled') deviceBroken = true;
+        end();
+      };
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      try {
+        synth.resume();
+      } catch {
+        /* ignore */
+      }
+      synth.speak(u);
+    } catch {
+      deviceBroken = true;
+      end();
     }
-    if (c) out.push(c);
-  }
-  return out;
+  });
 }
+
+// ---------- public ----------
 
 function stopAudio() {
-  if (hasNative()) {
+  if (hasDevice()) {
     try {
       window.speechSynthesis.cancel();
     } catch {
@@ -100,7 +253,6 @@ function stopAudio() {
     const s = current;
     current = null;
     try {
-      s.onended = null;
       s.stop();
     } catch {
       /* already stopped */
@@ -108,100 +260,44 @@ function stopAudio() {
   }
 }
 
-function samSay(text: string, finish: () => void, tok: number) {
-  loadSam()
-    .then(() => {
-      if (tok !== token) return;
-      const c = audio();
-      const Sam = (window as unknown as { SamJs?: SamCtor }).SamJs;
-      if (!c || !Sam) return finish();
-      const sam = new Sam({ speed: 72, pitch: 64, mouth: 128, throat: 128 });
-      const bufs: Float32Array[] = [];
-      for (const part of samChunks(text)) {
-        try {
-          let b: Float32Array | null = null;
-          const f = sam.buf32 ? sam.buf32(part) : false;
-          if (f) b = f;
-          else if (sam.buf8) {
-            const u = sam.buf8(part);
-            if (u) {
-              b = new Float32Array(u.length);
-              for (let i = 0; i < u.length; i++) b[i] = (u[i] - 128) / 128;
-            }
-          }
-          if (b && b.length) bufs.push(b);
-        } catch {
-          /* skip words SAM can't say */
-        }
-      }
-      if (!bufs.length) return finish();
-      const gap = 2600;
-      const len = bufs.reduce((n, b) => n + b.length + gap, 0);
-      const buffer = c.createBuffer(1, len, 22050);
-      const ch = buffer.getChannelData(0);
-      let o = 0;
-      for (const b of bufs) {
-        ch.set(b, o);
-        o += b.length + gap;
-      }
-      const src = c.createBufferSource();
-      src.buffer = buffer;
-      src.connect(c.destination);
-      src.onended = () => {
-        if (current === src) current = null;
-        finish();
-      };
-      current = src;
-      src.start();
-    })
-    .catch(() => finish());
+/** Which voice will read: the host's recordings, the device's own voice, or none. */
+export async function voiceKind(): Promise<VoiceKind> {
+  if (await within(loadPack(), 4000, null)) return 'recorded';
+  return deviceUsable() ? 'device' : 'none';
 }
 
-/** Speaks text; `done` runs when it finishes (or after a safety timeout). */
+/** Speaks text; `done` runs once it has finished, been stopped, or failed. */
 export function say(text: string, done?: () => void): void {
   if (typeof window === 'undefined') return;
   const tok = ++token;
+  stopAudio();
+  // wake the sound system now, while we may still be inside the tap that asked for speech (phones require this)
+  audio();
   let fired = false;
   const finish = () => {
     if (fired) return;
     fired = true;
-    clearTimeout(guard);
     done?.();
   };
-  stopAudio();
-  const guard = setTimeout(finish, Math.min(30000, 3500 + text.split(/\s+/).length * 550));
-  if (!usesDeviceVoice()) return samSay(text, finish, tok);
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : 'en-US';
-    u.rate = 1.02;
-    u.pitch = 1.05;
-    let started = false;
-    u.onstart = () => {
-      started = true;
-    };
-    u.onend = finish;
-    u.onerror = (e) => {
-      if (!started && tok === token && e.error !== 'interrupted' && e.error !== 'canceled') {
-        nativeBroken = true;
-        samSay(text, finish, tok);
-      } else finish();
-    };
-    const synth = window.speechSynthesis;
-    const busy = synth.speaking || synth.pending;
-    synth.cancel();
+  void (async () => {
     try {
-      synth.resume();
+      const p = await within(loadPack(), 2500, null);
+      if (tok !== token) return;
+      const c = p ? audio() : null;
+      if (p && c) {
+        const pieces = segment(text, (k) => p.keys.has(k), p.max);
+        if (pieces.some((x) => 'key' in x)) {
+          await playPieces(pieces, p.voice, c, tok);
+          return;
+        }
+      }
+      if (deviceUsable()) await speakDevice(text, tok);
     } catch {
-      /* ignore */
+      /* never let speech break the game */
+    } finally {
+      finish();
     }
-    if (busy) setTimeout(() => tok === token && synth.speak(u), 80);
-    else synth.speak(u);
-  } catch {
-    nativeBroken = true;
-    samSay(text, finish, tok);
-  }
+  })();
 }
 
 /** Stops anything being spoken. */

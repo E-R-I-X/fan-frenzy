@@ -24,6 +24,8 @@ export interface HostPack {
   name: string;
   /** Which drawing appears beside the speech bubble (see components/HostAvatar.tsx). */
   avatar: 'lumi' | 'ember';
+  /** The recorded voice that reads for this host (a Kokoro voice id, see scripts/voice). */
+  voice: string;
   greet: { morning: string[]; afternoon: string[]; evening: string[]; night: string[] };
   start: { solo: string[]; daily: string[]; battle: string[] };
   lead: { easy: string[]; tricky: string[]; expert: string[]; halfway: string[]; last: string[] };
@@ -55,6 +57,8 @@ export interface ShowConfig {
   ranks: [Rank, Rank, Rank, Rank];
   /** Sprites for the results medal: top rank, second rank, everyone else. */
   medals: [string, string, string];
+  /** Respellings that help the recorded voice say names, e.g. { Aang: 'Ahng' }. Only changes the recordings. */
+  pronounce?: Record<string, string>;
 }
 
 export interface LogEntry {

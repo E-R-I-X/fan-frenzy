@@ -168,7 +168,8 @@ a.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .how ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .how li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
 .how li i { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--ink); display: grid; place-items: center; font: 400 16px/1 var(--display); font-style: normal; }
-.prog p b { font-weight: 900; }
+.how.wide { margin-top: 18px; }
+.how.wide ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .meter { height: 22px; border: 3px solid var(--ink); border-radius: 99px; background: var(--soft); overflow: hidden; margin-bottom: 14px; }
 .meter i { display: block; height: 100%; background: var(--mint); border-right: 3px solid var(--ink); transition: width 0.4s; }
 
@@ -343,7 +344,7 @@ section:has(.sheet) { padding-bottom: 220px; }
 @media (max-width: 760px) {
   .show { grid-template-columns: 1fr; }
   .scene { min-height: 210px; border-right: 0; border-bottom: 3px solid var(--ink); }
-  .cards3, .cards2, .split { grid-template-columns: 1fr; }
+  .cards3, .cards2, .split, .how.wide ul { grid-template-columns: 1fr; }
   .stage { grid-template-columns: 1fr; gap: 16px; }
   .side { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; }
   .port { width: 118px; }

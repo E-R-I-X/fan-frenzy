@@ -8,6 +8,7 @@ import type { HostPack } from '../../types';
 export const EMBER: HostPack = {
   name: 'Ember',
   avatar: 'ember',
+  voice: 'af_bella',
   greet: {
     morning: [
       "Good morning, traveler! I'm Ember, your lantern for this quiz. The sun is up and so are the questions.",

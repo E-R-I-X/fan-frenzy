@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
     // cleanly (on a laptop), set this to false so Vercel catches type errors for you.
     ignoreBuildErrors: true,
   },
+  // The hosts' recorded voices (public/voice) rarely change, so phones can keep them for a week.
+  async headers() {
+    return [
+      { source: '/voice/:voice/:file*.mp3', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
+      { source: '/voice/:voice/index.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=300' }] },
+    ];
+  },
 };
 
 export default nextConfig;

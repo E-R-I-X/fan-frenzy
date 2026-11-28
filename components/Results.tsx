@@ -51,7 +51,7 @@ export default function Results({
       }
       setBest({ value: Math.max(prev, result.score), isNew: result.score > prev && result.score > 0 });
     }
-    if (getSettings().read) say(`${r.title}. You scored ${result.score} points. ${hostText}`);
+    if (getSettings().read) say(`${r.title}. ${hostText}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -8,7 +8,7 @@ Trivia for cartoon, movie and TV fans. Two shows so far, **SpongeBob SquarePants
 - **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
 - **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
 - **Voice:**
-  - Questions are read aloud, and the clock waits until reading finishes.
+  - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
 - **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob; Ember the lantern spirit hosts Avatar.
@@ -58,8 +58,26 @@ git push -u origin main
 cd ~/fan-frenzy
 git add .
 git commit -m "Describe what changed"
+git pull --rebase origin main
 git push
 ```
+
+`git pull --rebase origin main` brings down the voice recordings that GitHub adds for you (see "Host voices" below). Without it, `git push` is refused.
+
+## Host voices
+
+The hosts' voices are recorded ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), a free, open-source voice (Apache 2.0). Every line a host can say is saved as a small MP3 in `public/voice/<voice>/`. The app plays these pieces back to back, so reading starts straight away and sounds the same on every phone and browser.
+
+You don't run anything yourself. When you push changes to questions or host lines, the **Record host voices** GitHub Action (`.github/workflows/voice.yml`):
+1. lists the lines that don't have a recording yet (`scripts/voice/lines.ts`),
+2. records them (`scripts/voice/speak.py`),
+3. commits the MP3s, which makes Vercel redeploy.
+
+The first run records every line and takes about half an hour. Later runs only record what's new. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
+
+- Each host picks a voice with `voice` in its host pack (Lumi is `af_heart`, Ember is `af_bella`). Changing it records everything again in the new voice.
+- If a name comes out wrong, add a respelling to `pronounce` in the show's `index.ts`, e.g. `Aang: 'Ahng'`. It only changes the recordings.
+- Anything with no recording, like a player's name in a battle, is read by the phone's own voice if it has one, or skipped.
 
 ## 2. Set up Supabase (free). This turns on battles, leaderboards and Ask the crowd
 
@@ -123,7 +141,10 @@ lib/
   answer.ts             typo-tolerant answer checking and spoken-answer matching
   deck.ts               no-repeat question dealing
   daily.ts              the daily challenge (same seed for everyone each day)
-  speech.ts             read aloud (device voice, or a retro robot voice) and listening
+  speech.ts             read aloud (recorded host voice) and listening
+  voice-keys.ts         how lines are matched to their recordings
+scripts/voice/          lists and records the host lines (run by GitHub Actions)
+public/voice/           the recordings (added by GitHub Actions)
   host.ts               picks the host's lines
   online.ts, supabase.ts  leaderboards and crowd stats
 supabase/schema.sql     database tables, security rules and functions
@@ -155,7 +176,7 @@ If the host leaves, the battle ends.
 ### Good to know
 
 - **Voice:**
-  - Reading aloud uses the device's own voice. Some in-app browsers have none; there, a small retro speech engine (SAM) loads from jsDelivr instead.
+  - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
 - **SpongeBob SquarePants** and **Avatar: The Last Airbender** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.

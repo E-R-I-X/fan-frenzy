@@ -1,0 +1,77 @@
+# Records the hosts' voices. Runs by itself when you push changes to questions or host lines,
+# and you can also start it from the Actions tab ("Record host voices" > Run workflow).
+# It only records lines that are new, commits the MP3s to public/voice, and Vercel redeploys.
+name: Record host voices
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/shows/**'
+      - 'lib/voice-keys.ts'
+      - 'scripts/voice/**'
+      - '.github/workflows/voice.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Find lines that need recording
+        id: plan
+        run: npx --yes tsx@4 scripts/voice/lines.ts plan /tmp/voice-jobs.json >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: steps.plan.outputs.count != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache the voice model
+        if: steps.plan.outputs.count != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-82m-v1
+
+      - name: Install Kokoro
+        if: steps.plan.outputs.count != '0'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q espeak-ng ffmpeg
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro>=0.9.4" numpy
+
+      - name: Record
+        if: steps.plan.outputs.count != '0'
+        run: python scripts/voice/speak.py /tmp/voice-jobs.json
+
+      - name: Update the list of recordings
+        run: npx --yes tsx@4 scripts/voice/lines.ts manifest
+
+      - name: Save recordings
+        run: |
+          git add -A public/voice
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Record host voices"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

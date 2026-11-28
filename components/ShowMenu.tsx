@@ -6,11 +6,10 @@ import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon } from './Battle';
 import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
-import { playedCount, resetSeen } from '@/lib/deck';
 import { greeting } from '@/lib/host';
 import { MODES } from '@/lib/scoring';
 import { updateSettings, useSettings } from '@/lib/settings';
-import { canListen, say, usesDeviceVoice } from '@/lib/speech';
+import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
@@ -32,32 +31,33 @@ export default function ShowMenu({
   // values that only exist in the browser are read after mounting, to keep server and client HTML identical
   const [client, setClient] = useState<{
     hello: string;
-    played: number;
     best: Record<string, number>;
     daily: RoundResult | null;
     listen: boolean;
-    deviceVoice: boolean;
     wait: string;
   } | null>(null);
 
   const refresh = () =>
     setClient({
       hello: greeting(show.host),
-      played: playedCount(show.id, show.questions),
       best: load<Record<string, number>>('ff-best', {}),
       daily: dailyResult(show.id, dayKey()),
       listen: canListen(),
-      deviceVoice: usesDeviceVoice(),
       wait: untilTomorrow(),
     });
 
+  const [voice, setVoice] = useState<VoiceKind | null>(null);
+
   useEffect(() => {
     refresh();
+    let live = true;
+    void voiceKind().then((v) => live && setVoice(v));
+    return () => {
+      live = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const n = show.questions.length;
-  const played = client?.played ?? 0;
   const daily = client?.daily;
 
   return (
@@ -130,9 +130,9 @@ export default function ShowMenu({
               id="read-toggle"
               label="Read questions aloud"
               note={
-                client && !client.deviceVoice
-                  ? 'This browser has no built-in voice, so a retro robot voice reads instead.'
-                  : 'The clock starts once each question has been read out.'
+                voice === 'none'
+                  ? "Voices can't play in this browser. Try opening the site in Chrome."
+                  : `${show.host.name} reads each question, and the clock starts once it's been read out.`
               }
               checked={settings.read}
               onChange={(on) => {
@@ -165,59 +165,28 @@ export default function ShowMenu({
           </div>
         </div>
 
-        <div className="cards2">
-          <div className="card panel how">
-            <h2 className="title">How scoring works</h2>
-            <ul>
-              <li>
-                <i style={{ background: '#ffd23f' }}>1</i>
-                <span>
-                  <b>Beat the clock.</b> Answer fast and your points can double.
-                </span>
-              </li>
-              <li>
-                <i style={{ background: '#ff8f80' }}>2</i>
-                <span>
-                  <b>Build a streak.</b> Three right in a row scores 1.5×, five in a row scores 2×.
-                </span>
-              </li>
-              <li>
-                <i style={{ background: '#7ee8c8' }}>3</i>
-                <span>
-                  <b>Use lifelines wisely.</b> 50:50 and Ask the crowd work once per round. Lifelines and hints halve that question&apos;s points.
-                </span>
-              </li>
-            </ul>
-          </div>
-          <div className="card panel prog">
-            <h2 className="title">No repeats</h2>
-            <p>
-              {played ? (
-                <>
-                  You&apos;ve played <b>{played}</b> so far. You won&apos;t see any of them again until you&apos;ve played the rest.
-                </>
-              ) : (
-                <>
-                  You won&apos;t see the same question twice until you&apos;ve played them all.
-                </>
-              )}
-            </p>
-            <div className="meter" aria-hidden="true">
-              <i style={{ width: `${(played / n) * 100}%` }} />
-            </div>
-            {played ? (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  resetSeen(show.id);
-                  refresh();
-                }}
-              >
-                Start fresh
-              </button>
-            ) : null}
-          </div>
+        <div className="card panel how wide">
+          <h2 className="title">How scoring works</h2>
+          <ul>
+            <li>
+              <i style={{ background: '#ffd23f' }}>1</i>
+              <span>
+                <b>Beat the clock.</b> Answer fast and your points can double.
+              </span>
+            </li>
+            <li>
+              <i style={{ background: '#ff8f80' }}>2</i>
+              <span>
+                <b>Build a streak.</b> Three right in a row scores 1.5×, five in a row scores 2×.
+              </span>
+            </li>
+            <li>
+              <i style={{ background: '#7ee8c8' }}>3</i>
+              <span>
+                <b>Use lifelines wisely.</b> 50:50 and Ask the crowd work once per round. Lifelines and hints halve that question&apos;s points.
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
