@@ -57,6 +57,52 @@
 body:has(.app[data-theme='hub']) { background: #ff5a3c; }
 body:has(.app[data-theme='sea']) { background: #0c7cc4; }
 body:has(.app[data-theme='scroll']) { background: #2c3470; }
+.app[data-theme='wall'] {
+  --ink: #1f2328;
+  --soft: #efe9dc;
+  --mute: #585c64;
+  --card: #fbf8f1;
+  --hi: #3f6b3a;
+  --medal: #e6d9b8;
+  --scene: #8fb8d4;
+  --sprink: #1f2328;
+  /* stone, field, rust, steel */
+  --k1: #ddc9a4;
+  --k2: #a9cc98;
+  --k3: #eaa996;
+  --k4: #a9c6dc;
+}
+.app[data-theme='dream'] {
+  --ink: #4a2350;
+  --soft: #fde8f3;
+  --mute: #7a5a80;
+  --card: #fffafd;
+  --hi: #c2338a;
+  --medal: #ffd6ec;
+  --scene: #ffc6e4;
+  --sprink: #4a2350;
+  --k1: #ffb3d4;
+  --k2: #d9c0ff;
+  --k3: #a8e2ff;
+  --k4: #ffe08a;
+}
+.app[data-theme='night'] {
+  --ink: #16121c;
+  --soft: #efe6ea;
+  --mute: #5c5060;
+  --card: #fbf7f2;
+  --hi: #9b1d33;
+  --medal: #f1d9dd;
+  --scene: #2b1838;
+  --sprink: #16121c;
+  --k1: #eeaab4;
+  --k2: #cdbbe8;
+  --k3: #bccbdb;
+  --k4: #f2d48a;
+}
+body:has(.app[data-theme='wall']) { background: #8fb8d4; }
+body:has(.app[data-theme='dream']) { background: #ffc6e4; }
+body:has(.app[data-theme='night']) { background: #0f1020; }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { min-height: 100%; }
@@ -83,6 +129,23 @@ p { margin: 0 0 12px; }
 .peaks { position: absolute; left: 0; bottom: 0; width: 100%; height: 40vh; }
 .lanterns span { position: absolute; bottom: -40px; border-radius: 42% 42% 46% 46%; background: radial-gradient(circle at 50% 58%, #ffe08a 0 28%, #ff7a3c 78%); box-shadow: 0 0 18px 6px rgba(255, 150, 70, 0.35); opacity: 0.9; animation: drift linear infinite; z-index: 1; }
 @keyframes drift { to { transform: translate(var(--dx, 0px), -118vh); } }
+.walls { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 84% 12%, #fff4d6 0 30px, rgba(255, 244, 214, 0.35) 32px, transparent 80px), linear-gradient(180deg, #8fb8d4 0%, #cfdde3 45%, #f1dcb6 100%); }
+.walls .stone { position: absolute; left: 0; bottom: 0; width: 100%; height: 36vh; }
+.birds span { position: absolute; left: -60px; width: 30px; height: 10px; animation: fly linear infinite; }
+.birds span::before, .birds span::after { content: ''; position: absolute; top: 0; width: 15px; height: 8px; border-top: 3px solid #2b2f36; border-radius: 50% 50% 0 0; }
+.birds span::before { left: 0; }
+.birds span::after { right: 0; }
+.crows span::before, .crows span::after { border-top-color: #07060a; border-top-width: 4px; }
+@keyframes fly { to { left: 110%; } }
+.dreamy { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #c9b8ff 0%, #ffc6e4 55%, #ffe6d0 100%); }
+.sparkles span { position: absolute; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
+.towers { position: absolute; left: 0; bottom: 0; width: 100%; height: 30vh; }
+.nightfall { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 80% 14%, #f4ecd2 0 40px, rgba(255, 246, 220, 0.28) 42px, transparent 110px), linear-gradient(180deg, #0f1020 0%, #2b1838 60%, #5a1f2e 100%); }
+.nightfall::before { content: ''; position: absolute; inset: 0 0 55% 0; opacity: 0.7; background-image: radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 25% 8%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 40% 30%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 55% 12%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 92% 44%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 66% 5%, #fff 50%, transparent 51%); }
+.pines { position: absolute; left: 0; bottom: 0; width: 100%; height: 34vh; }
+.fog { position: absolute; left: -10%; right: -10%; bottom: 4vh; height: 16vh; background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.14), transparent 70%); animation: fogdrift 18s ease-in-out infinite alternate; }
+@keyframes fogdrift { to { transform: translateX(6%); } }
 
 /* ---------- layout ---------- */
 .band { padding: 12px max(4vw, 16px) 32px; }
@@ -181,6 +244,11 @@ a.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .lumi.talking .mouth { animation: talk 0.25s ease-in-out infinite alternate; transform-origin: 82px 76px; }
 .lumi.ember { filter: drop-shadow(0 0 10px rgba(255, 170, 90, 0.55)); }
 .lumi.ember.talking .mouth { transform-origin: 60px 76px; }
+.lumi.kestrel.talking .mouth { transform-origin: 60px 56px; }
+.lumi.glimmer { filter: drop-shadow(0 0 8px rgba(255, 143, 192, 0.6)); }
+.lumi.glimmer.talking .mouth { transform-origin: 60px 58px; }
+.lumi.corvin { filter: drop-shadow(0 0 6px rgba(255, 236, 214, 0.55)); }
+.lumi.corvin.talking .mouth { transform-origin: 60px 53px; }
 @keyframes glow { 50% { opacity: 0.75; } }
 @keyframes talk { to { transform: scaleY(0.55); } }
 .bubble { position: relative; margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; font-weight: 800; box-shadow: 0 4px 0 var(--ink); }
@@ -203,6 +271,9 @@ a.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 .port svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .track { fill: none; stroke: var(--ink); stroke-width: 17; }
 .ring { fill: none; stroke: var(--sun); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 584.3; }
+.dial-gauge .ring { stroke: #e0a33a; }
+.dial-locket .ring { stroke: #ff6fa5; }
+.dial-watch .ring { stroke: #c9b37a; }
 .port.hurry .ring { stroke: var(--coral); }
 .badge { position: absolute; right: -2%; bottom: -2%; width: 31%; aspect-ratio: 1; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); display: grid; place-items: center; font: 400 28px/1 var(--display); font-size: 15cqw; font-variant-numeric: tabular-nums; }
 .port.hurry .badge { background: var(--coral); animation: pulse 1s infinite; }

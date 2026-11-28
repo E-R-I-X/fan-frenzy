@@ -56,8 +56,81 @@ const ELEMENTS: Record<string, string> = {
     '<ellipse cx="60" cy="80" rx="25" ry="21" fill="#c98a5c"/><ellipse cx="28" cy="52" rx="10" ry="13" fill="#c98a5c" transform="rotate(-25 28 52)"/><ellipse cx="47" cy="34" rx="10" ry="13" fill="#c98a5c" transform="rotate(-8 47 34)"/><ellipse cx="73" cy="34" rx="10" ry="13" fill="#c98a5c" transform="rotate(8 73 34)"/><ellipse cx="92" cy="52" rx="10" ry="13" fill="#c98a5c" transform="rotate(25 92 52)"/>',
 };
 
+const snowflake = [0, 60, 120]
+  .map((a) => `<g transform="rotate(${a} 60 60)">${duo('M60 10v100', '#bfe3ff', 11, 5)}${duo('M60 30l-12-12M60 30l12-12M60 90l-12 12M60 90l12 12', '#bfe3ff', 9, 3)}</g>`)
+  .join('');
+
+// Drawings for Attack on Titan, The Vampire Diaries and Barbie: generic everyday and fairy-tale objects only.
+const MORE: Record<string, string> = {
+  wall:
+    '<path d="M10 22h18v14H10zM40 22h18v14H40zM70 22h18v14H70zM96 22h14v14H96z" fill="#c9bfae"/><rect x="10" y="34" width="100" height="72" fill="#c9bfae"/><path d="M10 52h100M10 70h100M10 88h100M34 34v18M64 34v18M94 34v18M22 52v18M50 52v18M80 52v18M34 70v18M64 70v18M94 70v18M22 88v18M50 88v18M80 88v18" fill="none" style="stroke-width:2.5"/>',
+  key:
+    duo('M52 60L98 106', '#e8b74a', 16, 9) + duo('M84 92l10-10M72 80l9-9', '#e8b74a', 12, 6) + '<circle cx="38" cy="44" r="24" fill="#e8b74a"/><circle cx="38" cy="44" r="9" fill="#fff8e6"/><path class="h" d="M24 34a16 16 0 0 1 10-8"/>',
+  potato:
+    '<path d="M20 66c-4-22 14-38 40-40 24-2 42 12 40 32s-16 36-42 36-34-10-38-28z" fill="#d9a85b"/><circle class="n" cx="44" cy="52" r="3" fill="#8a5a2b"/><circle class="n" cx="72" cy="46" r="3" fill="#8a5a2b"/><circle class="n" cx="82" cy="72" r="3" fill="#8a5a2b"/><circle class="n" cx="52" cy="82" r="3" fill="#8a5a2b"/><path class="h" d="M34 46c4-6 10-10 18-12"/><path d="M48 20c-4-6 4-8 0-14M64 20c-4-6 4-8 0-14" fill="none" style="stroke:#9aa8b8;stroke-width:3.5"/>',
+  scarf:
+    '<path d="M54 56l-12 48 16 3 8-50z" fill="#d6342c"/><path d="M66 56l10 46 15-5-13-44z" fill="#b8261f"/><path d="M44 104l-2 9M50 105l-1 9M56 106l0 8M80 101l2 9M86 99l3 8" fill="none" style="stroke-width:2.5"/>' + duo('M20 42a40 18 0 1 0 80 0a40 18 0 1 0-80 0', '#d6342c', 22, 14) + '<path class="h" d="M32 34c14-6 40-7 56-2"/>',
+  horse: duo('M34 22v40a26 26 0 0 0 52 0V22', '#a9b3bd', 24, 15) + '<circle class="n" cx="34" cy="36" r="3" fill="#5a6470"/><circle class="n" cx="34" cy="54" r="3" fill="#5a6470"/><circle class="n" cx="86" cy="36" r="3" fill="#5a6470"/><circle class="n" cx="86" cy="54" r="3" fill="#5a6470"/><circle class="n" cx="48" cy="82" r="3" fill="#5a6470"/><circle class="n" cx="72" cy="82" r="3" fill="#5a6470"/>',
+  bird:
+    '<path d="M28 76L8 88l22 2z" fill="#3b4a66"/><path d="M50 92v14M64 92v14" fill="none"/><ellipse cx="56" cy="68" rx="34" ry="26" fill="#55698f"/><circle cx="84" cy="46" r="19" fill="#55698f"/><path d="M100 42l16 6-16 7z" fill="#ffb02e"/><circle class="n" cx="89" cy="42" r="4" fill="#fff"/><circle class="n" cx="90" cy="42" r="2" fill="#111"/><path d="M34 62c10-16 32-18 42-6-6 16-28 22-42 6z" fill="#3b4a66"/>',
+  map:
+    '<path d="M12 30l30-10 36 10 30-10v70l-30 10-36-10-30 10z" fill="#f1e2b8"/><path d="M42 20v70M78 30v70" fill="none" style="stroke-width:2.5"/><path d="M22 72c10-10 20 6 30-6s20-2 28-14" fill="none" style="stroke:#c8502a;stroke-width:3;stroke-dasharray:5 5"/><path d="M84 44l9 9M93 44l-9 9" fill="none" style="stroke:#c8502a;stroke-width:4"/>',
+  tree:
+    '<path d="M14 106h92" fill="none" style="stroke-width:4"/><rect x="52" y="68" width="16" height="38" fill="#8a5a2b"/><circle cx="60" cy="48" r="36" fill="#5cbf7d"/><circle class="n" cx="44" cy="40" r="9" fill="#86dca0"/><circle class="n" cx="74" cy="58" r="6" fill="#86dca0"/>',
+  house:
+    '<rect x="78" y="24" width="12" height="22" fill="#8a5a2b"/><rect x="26" y="54" width="68" height="52" fill="#f1e2b8"/><path d="M14 60L60 20l46 40z" fill="#c8502a"/><rect x="50" y="76" width="20" height="30" fill="#8a5a2b"/><rect x="32" y="64" width="14" height="14" fill="#8fd3ff"/><rect x="74" y="64" width="14" height="14" fill="#8fd3ff"/>',
+  gem:
+    '<path d="M30 38h60l18 20-48 52-48-52z" fill="#8fe3ff"/><path d="M12 58h96M30 38l14 20 16-20 16 20 14-20M44 58l16 52 16-52" fill="none" style="stroke-width:2.5"/><path class="h" d="M34 50l6-6"/>',
+  hourglass:
+    '<path d="M34 20h52c0 24-20 30-20 40s20 16 20 40H34c0-24 20-30 20-40S34 44 34 20z" fill="#e9f4fb"/><path class="n" d="M42 32h36c-4 12-14 16-18 22-4-6-14-10-18-22z" fill="#f2c46d"/><path class="n" d="M40 98c2-12 14-18 20-18s18 6 20 18z" fill="#f2c46d"/><rect x="24" y="10" width="72" height="12" rx="3" fill="#8a5a2b"/><rect x="24" y="98" width="72" height="12" rx="3" fill="#8a5a2b"/>',
+  shield:
+    '<path d="M60 10l42 14v30c0 28-18 46-42 56-24-10-42-28-42-56V24z" fill="#9aa8b8"/><path class="n" d="M60 22l30 10v22c0 20-14 34-30 42z" fill="#c3ccd6"/><path class="h" d="M32 34v22"/>',
+  ring:
+    '<ellipse cx="60" cy="74" rx="34" ry="30" fill="none" style="stroke-width:15"/><ellipse cx="60" cy="74" rx="34" ry="30" fill="none" style="stroke:#e8b74a;stroke-width:8"/><path d="M42 30l18-22 18 22-18 18z" fill="#3c6fd1"/><path class="h" d="M53 22l7-8"/>',
+  goblet:
+    '<ellipse cx="60" cy="100" rx="28" ry="8" fill="#b9c3cd"/><rect x="55" y="58" width="10" height="38" fill="#b9c3cd"/><path d="M28 14h64c0 32-14 48-32 48S28 46 28 14z" fill="#b9c3cd"/><path class="n" d="M33 24h54c-2 18-10 30-27 30S35 42 33 24z" fill="#a8243a"/><path class="h" d="M38 30c2 8 6 14 12 17"/>',
+  sprig:
+    '<path d="M60 112C58 80 62 50 60 18" fill="none" style="stroke:#3d7a3a;stroke-width:5"/><path d="M60 92c-20-2-30-14-30-26 16 0 28 10 30 26zM60 72c20-2 30-14 30-26-16 0-28 10-30 26zM60 52c-16-2-24-10-24-20 13 0 22 8 24 20z" fill="#5cbf7d"/><circle cx="60" cy="16" r="7" fill="#9b6bd6"/><circle cx="49" cy="25" r="6" fill="#9b6bd6"/><circle cx="71" cy="25" r="6" fill="#9b6bd6"/>',
+  stake: '<path d="M52 8h16l6 72-14 34-14-34z" fill="#c98a5c"/><path d="M58 18v58M63 26v44" fill="none" style="stroke:#8a5a2b;stroke-width:2.5"/><path class="h" d="M55 16v40"/>',
+  candle:
+    '<ellipse cx="60" cy="108" rx="32" ry="7" fill="#c8a96a"/><rect x="44" y="50" width="32" height="58" rx="4" fill="#fff4d6"/><path d="M60 50v-8" fill="none" style="stroke-width:3"/><path d="M60 10c9 11 13 17 13 24a13 13 0 0 1-26 0c0-7 4-13 13-24z" fill="#ffb02e"/><path class="n" d="M60 22c4 6 6 9 6 13a6 6 0 0 1-12 0c0-4 2-7 6-13z" fill="#ffe14d"/><path d="M50 60c4 4 2 12 8 12" fill="none" style="stroke:#e9d9b0;stroke-width:4"/>',
+  car:
+    '<path d="M8 84V70c0-6 4-10 10-10h16l14-20h30l16 20h12c6 0 10 4 10 10v14z" fill="#3c6fd1"/><path class="n" d="M52 46h24l12 14H42z" fill="#bfe3ff"/><circle cx="32" cy="86" r="13" fill="#2b2b2b"/><circle cx="88" cy="86" r="13" fill="#2b2b2b"/><circle class="n" cx="32" cy="86" r="4" fill="#ccc"/><circle class="n" cx="88" cy="86" r="4" fill="#ccc"/>',
+  mirror:
+    '<rect x="54" y="78" width="12" height="36" rx="5" fill="#c98a3c"/><ellipse cx="60" cy="46" rx="33" ry="38" fill="#c98a3c"/><ellipse cx="60" cy="46" rx="24" ry="29" fill="#cfefff"/><path class="h" d="M46 32c4-8 10-12 16-12"/>',
+  castle:
+    '<path d="M10 46l13-28 13 28zM84 46l13-28 13 28z" fill="#c86bd6"/><rect x="12" y="44" width="22" height="62" fill="#f6c6dc"/><rect x="86" y="44" width="22" height="62" fill="#f6c6dc"/><path d="M45 34l15-26 15 26z" fill="#c86bd6"/><rect x="30" y="60" width="60" height="46" fill="#f6c6dc"/><rect x="48" y="32" width="24" height="30" fill="#f6c6dc"/><path d="M50 106V88a10 10 0 0 1 20 0v18z" fill="#8a5a8f"/><rect class="n" x="18" y="60" width="10" height="13" rx="5" fill="#8a5a8f"/><rect class="n" x="92" y="60" width="10" height="13" rx="5" fill="#8a5a8f"/><rect class="n" x="55" y="40" width="10" height="13" rx="5" fill="#8a5a8f"/>',
+  wand:
+    duo('M28 104L68 56', '#f6c6dc', 12, 6) +
+    '<path d="M80 12l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#ffd23f"/><path class="n" d="M26 38l4 8 8 4-8 4-4 8-4-8-8-4 8-4zM100 80l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#ff8fc0"/>',
+  slipper:
+    '<path d="M50 66C46 40 56 24 70 12M56 66c4-24 16-36 34-44" fill="none" style="stroke:#ff6fa5;stroke-width:4"/><path d="M12 86c0-14 14-22 30-20l32 4c16 2 32 6 34 16 2 10-8 16-26 16H28c-8 0-16-6-16-16z" fill="#ffb3cc"/><path class="n" d="M28 76c12-5 28-5 40 2" fill="#e88aac"/>',
+  unicorn:
+    '<path d="M38 30c-12 6-18 22-12 40M82 30c12 6 18 22 12 40" fill="none" style="stroke:#c86bd6;stroke-width:9"/><path d="M42 34l-10-20 18 10zM78 34l10-20-18 10z" fill="#fff"/><path d="M30 56c0-18 14-30 30-30s30 12 30 30v20c0 18-12 30-30 30S30 94 30 76z" fill="#fff"/><path d="M60 2l8 28H52z" fill="#ffd23f"/><ellipse cx="60" cy="90" rx="22" ry="13" fill="#ffd6e7"/><circle class="n" cx="52" cy="90" r="2.5" fill="#c86b8a"/><circle class="n" cx="68" cy="90" r="2.5" fill="#c86b8a"/><circle class="n" cx="47" cy="62" r="4.5" fill="#2b2b2b"/><circle class="n" cx="73" cy="62" r="4.5" fill="#2b2b2b"/>',
+  dragon:
+    '<path d="M30 92c-12 6-20 4-22-4 8 2 14 0 20-8z" fill="#7fcf6a"/><path d="M34 60c-18-10-24-28-18-36 10 6 22 10 28 24z" fill="#5aa84f"/><ellipse cx="58" cy="78" rx="30" ry="27" fill="#7fcf6a"/><ellipse class="n" cx="60" cy="86" rx="17" ry="16" fill="#e9f7c8"/><path d="M56 22l-4-14 11 9zM72 20l2-13 7 11z" fill="#ffd23f"/><circle cx="66" cy="42" r="22" fill="#7fcf6a"/><ellipse cx="84" cy="48" rx="14" ry="10" fill="#7fcf6a"/><circle class="n" cx="66" cy="36" r="4" fill="#2b2b2b"/><circle class="n" cx="90" cy="46" r="2" fill="#2b2b2b"/>',
+  tail:
+    '<path d="M60 80c-10 0-28 8-40 26 16 2 30-2 40-12 10 10 24 14 40 12-12-18-30-26-40-26z" fill="#2fa8c2"/><path d="M46 12h28c4 24 2 44-6 60l-8 12-8-12C44 56 42 36 46 12z" fill="#3ec7b6"/><path d="M50 30c6 4 14 4 20 0M50 46c6 4 14 4 20 0M52 62c6 4 12 4 16 0" fill="none" style="stroke:#1f8a8a;stroke-width:2.5"/>',
+  butterfly:
+    '<path d="M58 56C44 24 16 18 12 34c-4 16 16 26 46 22zM62 56c14-32 42-38 46-22 4 16-16 26-46 22z" fill="#ff8fc0"/><path d="M58 62c-24 0-40 10-36 24 4 12 24 8 36-18zM62 62c24 0 40 10 36 24-4 12-24 8-36-18z" fill="#c86bd6"/><circle class="n" cx="32" cy="38" r="5" fill="#fff"/><circle class="n" cx="88" cy="38" r="5" fill="#fff"/><path d="M58 40c-4-10-10-16-16-18M62 40c4-10 10-16 16-18" fill="none" style="stroke-width:2.5"/><rect x="55" y="40" width="10" height="46" rx="5" fill="#5a3a5f"/>',
+  brush:
+    duo('M24 106L76 44', '#c98a5c', 14, 8) + '<path d="M72 36l14 12-6 7-14-12z" fill="#b9c3cd"/><path d="M80 30c6-8 18-16 28-16 0 9-8 21-18 26z" fill="#ff6fa5"/>',
+  dress:
+    '<path d="M48 42h24l32 62c-12 7-21 1-26 0-7 6-16 6-22 0-6 6-15 6-22 0-5 1-14 7-26 0z" fill="#ff8fc0"/><path d="M44 16c8 7 12 7 16 2 4 5 8 5 16-2l-4 26H48z" fill="#ff8fc0"/><path d="M46 42h28" fill="none" style="stroke:#c86bd6;stroke-width:6"/><path class="h" d="M44 60l-14 32"/><circle class="n" cx="62" cy="70" r="3" fill="#fff"/><circle class="n" cx="74" cy="88" r="3" fill="#fff"/><circle class="n" cx="48" cy="86" r="3" fill="#fff"/>',
+  flower:
+    '<circle cx="60" cy="32" r="17" fill="#ff8fc0"/><circle cx="87" cy="51" r="17" fill="#ff8fc0"/><circle cx="77" cy="82" r="17" fill="#ff8fc0"/><circle cx="43" cy="82" r="17" fill="#ff8fc0"/><circle cx="33" cy="51" r="17" fill="#ff8fc0"/><circle cx="60" cy="59" r="15" fill="#ffd23f"/>',
+  cat:
+    '<path d="M26 40l6-28 22 18h12l22-18 6 28c6 10 8 20 8 30 0 22-18 38-42 38S18 92 18 70c0-10 2-20 8-30z" fill="#ffb067"/><path class="n" d="M32 22l2 14 10-6zM88 22l-2 14-10-6z" fill="#ffd6e7"/><ellipse class="n" cx="46" cy="66" rx="5" ry="7" fill="#2b2b2b"/><ellipse class="n" cx="74" cy="66" rx="5" ry="7" fill="#2b2b2b"/><path d="M56 78h8l-4 5z" fill="#ff6f8a"/><path d="M14 78l24 2M14 90l24-5M106 78l-24 2M106 90l-24-5" fill="none" style="stroke-width:2"/>',
+  snowflake,
+  balloon:
+    '<path d="M46 90l2 10M74 90l-2 10" fill="none" style="stroke-width:2.5"/><rect x="46" y="100" width="28" height="15" rx="3" fill="#c98a5c"/><path d="M60 6c26 0 42 18 42 40 0 18-16 32-26 44H44C34 78 18 64 18 46 18 24 34 6 60 6z" fill="#ff6f6f"/><path class="n" d="M60 8c-9 10-13 24-13 38s5 30 13 42c8-12 13-28 13-42S69 18 60 8z" fill="#ffd23f"/>',
+  skate:
+    '<path d="M16 106h92c-2 5-6 8-11 8H24c-4 0-8-3-8-8z" fill="#b9c3cd"/><path d="M34 92v14M96 92v14" fill="none" style="stroke-width:4"/><path d="M30 14h30v46l34 12c8 3 12 8 12 14v8H24V20c0-3 3-6 6-6z" fill="#fff"/><path d="M38 26h14M38 36h14M38 46h14" fill="none" style="stroke:#c86bd6;stroke-width:3"/>',
+};
+
 export const SPRITES: Record<string, string> = {
   ...ELEMENTS,
+  ...MORE,
   snail: '<path d="M12 96c0-9 10-13 24-13h58c9 0 14 6 12 13z" fill="#f4c27a"/><circle cx="56" cy="60" r="27" fill="#ff8a5b"/><path d="M56 60m-5 0a5 5 0 1 1 10 0a11 11 0 1 1-21 1a17 17 0 1 1 33 3" fill="none"/><path class="h" d="M36 46a24 24 0 0 1 14-10"/><path d="M92 84l-6-26M102 84l4-26" fill="none"/><circle cx="85" cy="55" r="6" fill="#fff"/><circle cx="107" cy="55" r="6" fill="#fff"/><circle class="n" cx="86" cy="56" r="2.6" fill="#0e2a47"/><circle class="n" cx="106" cy="56" r="2.6" fill="#0e2a47"/>',
   burger: '<path d="M22 58c0-20 16-31 38-31s38 11 38 31z" fill="#f6a63b"/><path class="h" d="M36 42c6-5 14-8 22-8"/><g class="n" fill="#fff4d6"><ellipse cx="46" cy="44" rx="3" ry="2"/><ellipse cx="62" cy="37" rx="3" ry="2"/><ellipse cx="77" cy="45" rx="3" ry="2"/><ellipse cx="58" cy="50" rx="3" ry="2"/></g><path d="M18 62q6-6 12 0t12 0t12 0t12 0t12 0t12 0t12 0v6H18z" fill="#6fd36b"/><rect x="20" y="68" width="80" height="14" rx="7" fill="#8b4a2b"/><path d="M24 84h72v5c0 6-4 10-10 10H34c-6 0-10-4-10-10z" fill="#f6a63b"/>',
   note: '<path d="M48 28l50-11v12l-50 11z" fill="#0e2a47"/><path d="M50 34v52M96 24v52" fill="none" style="stroke-width:5"/><ellipse cx="40" cy="88" rx="13" ry="10" fill="#ffd23f" transform="rotate(-20 40 88)"/><ellipse cx="86" cy="78" rx="13" ry="10" fill="#ffd23f" transform="rotate(-20 86 78)"/>',

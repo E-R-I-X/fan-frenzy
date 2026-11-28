@@ -1,6 +1,6 @@
 # Fan Frenzy
 
-Trivia for cartoon, movie and TV fans. Two shows so far, **SpongeBob SquarePants** and **Avatar: The Last Airbender**, with hundreds of questions each, all from the main TV series.
+Trivia for cartoon, movie and TV fans. Five shows so far: **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies and **The Vampire Diaries**. Each has hundreds of questions, all from the shows and films themselves (no spin-offs).
 
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Each round has 10 questions, going from easy to tricky to expert.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
@@ -11,8 +11,8 @@ Trivia for cartoon, movie and TV fans. Two shows so far, **SpongeBob SquarePants
   - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
-- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob; Ember the lantern spirit hosts Avatar.
-- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: SpongeBob's is underwater, and Avatar's is lanterns at dusk.
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie and Corvin the crow hosts The Vampire Diaries.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie) and a moonlit forest (The Vampire Diaries).
 
 Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
 
@@ -75,7 +75,7 @@ You don't run anything yourself. When you push changes to questions or host line
 
 The first run records every line and takes about half an hour. Later runs only record what's new. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
 
-- Each host picks a voice with `voice` in its host pack (Lumi is `af_heart`, Ember is `af_bella`). Changing it records everything again in the new voice.
+- Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`). Changing it records everything again in the new voice.
 - If a name comes out wrong, add a respelling to `pronounce` in the show's `index.ts`, e.g. `Aang: 'Ahng'`. It only changes the recordings.
 - Anything with no recording, like a player's name in a battle, is read by the phone's own voice if it has one, or skipped.
 
@@ -132,9 +132,9 @@ components/
   ShowMenu.tsx          the show's home: modes, daily challenge, battles, voice settings
   Game.tsx              solo and daily rounds (timer, lifelines, voice answers, host)
   Battle.tsx            live battles over Supabase Realtime
-  TimerFrame.tsx        picks the timer for the theme: Porthole.tsx (sea) or Medallion.tsx (scroll)
-  ShowScene.tsx         picks the ticket/menu picture: SeaScene.tsx or ScrollScene.tsx
-  HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx or Ember.tsx)
+  TimerFrame.tsx        picks the timer for the theme: Porthole (sea), Medallion (scroll), or Gauge, Locket, PocketWatch in Dial.tsx
+  ShowScene.tsx         picks the ticket/menu picture: SeaScene, ScrollScene, or the scenes in Scenes.tsx
+  HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx, Ember.tsx, Hosts.tsx)
   Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
 lib/
   shows/                one folder per show: questions, host lines, ranks and medals
@@ -179,4 +179,4 @@ If the host leaves, the battle ends.
   - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
-- **SpongeBob SquarePants** and **Avatar: The Last Airbender** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.
+- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie** and **The Vampire Diaries** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.

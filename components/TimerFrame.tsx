@@ -1,11 +1,12 @@
 import type { RefObject } from 'react';
 import type { ThemeId } from '@/lib/types';
+import { Gauge, Locket, PocketWatch } from './Dial';
 import Medallion from './Medallion';
 import Porthole from './Porthole';
 
 export { RING } from './Porthole';
 
-/** Picks the timer that fits the show's theme. Both use the same ring size, so the countdown works the same. */
+/** Picks the timer that fits the show's theme. All of them use the same ring size, so the countdown works the same. */
 export default function TimerFrame(props: {
   theme: ThemeId;
   sprite: string;
@@ -15,5 +16,16 @@ export default function TimerFrame(props: {
   ringRef: RefObject<SVGCircleElement | null>;
 }) {
   const { theme, ...rest } = props;
-  return theme === 'scroll' ? <Medallion {...rest} /> : <Porthole {...rest} />;
+  switch (theme) {
+    case 'scroll':
+      return <Medallion {...rest} />;
+    case 'wall':
+      return <Gauge {...rest} />;
+    case 'dream':
+      return <Locket {...rest} />;
+    case 'night':
+      return <PocketWatch {...rest} />;
+    default:
+      return <Porthole {...rest} />;
+  }
 }
