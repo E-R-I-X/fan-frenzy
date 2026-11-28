@@ -10,7 +10,54 @@ const coins =
     .map((y) => `<path d="M30 ${y}v8c0 5 13 9 30 9s30-4 30-9v-8" fill="#f2a900"/><ellipse cx="60" cy="${y}" rx="30" ry="9" fill="#ffd23f"/>`)
     .join('') + '<path class="h" d="M44 48c6-2 12-3 18-3"/>';
 
+// A thick outlined stroke: dark outline underneath, colour on top.
+const duo = (d: string, color: string, outer = 13, inner = 6) =>
+  `<path d="${d}" fill="none" style="stroke-width:${outer}"/><path d="${d}" fill="none" style="stroke:${color};stroke-width:${inner}"/>`;
+const sun =
+  [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<g transform="rotate(${a} 60 60)">${duo('M60 9v13', '#ffd23f', 11, 5)}</g>`).join('') +
+  '<circle cx="60" cy="60" r="27" fill="#ffb02e"/><circle class="n" cx="60" cy="60" r="17" fill="#ffd23f"/><path class="h" d="M44 52a18 18 0 0 1 10-10"/>';
+
+// Drawings for the Avatar quiz: generic objects and elements, nothing taken from the show's own artwork.
+const ELEMENTS: Record<string, string> = {
+  teacup:
+    '<ellipse cx="58" cy="100" rx="44" ry="9" fill="#e9dcc0"/><path d="M86 62c12-1 18 5 17 12s-8 12-19 10" fill="none" style="stroke-width:13"/><path d="M86 62c12-1 18 5 17 12s-8 12-19 10" fill="none" style="stroke:#fffaf0;stroke-width:6"/><path d="M26 58h62v8c0 20-13 32-31 32S26 86 26 66z" fill="#fffaf0"/><path d="M30 78h54" fill="none" style="stroke:#c8502a;stroke-width:5"/><ellipse cx="57" cy="58" rx="31" ry="8" fill="#c98a3c"/><path d="M46 44c-7-8 7-12 0-22M66 44c-7-8 7-12 0-22" fill="none" style="stroke:#9aa8b8;stroke-width:4"/>',
+  flame:
+    '<path d="M60 10c6 20 32 30 32 58a32 32 0 0 1-64 0c0-15 8-24 15-30 0 11 4 17 11 19-5-19 0-33 6-47z" fill="#ff8a3c"/><path d="M60 54c4 10 17 16 17 30a17 17 0 0 1-34 0c0-10 8-16 11-22 2 6 4 8 6 8 0-6-1-10 0-16z" fill="#ffd23f"/><path class="h" d="M41 72c0-8 4-15 9-19"/>',
+  wave:
+    '<path d="M8 98V80c10-34 40-56 70-48 18 5 28 22 22 34-5 9-18 10-22 2 8 0 12-8 6-14-10-8-28 0-34 18-4 12-2 20 4 26z" fill="#5aa9e6"/><path d="M8 94c14 6 26-6 40 0s26 6 40 0 18-4 24 0v12H8z" fill="#2f7fc4"/><path class="h" d="M28 72c8-16 22-27 38-28"/>',
+  rock:
+    '<path d="M10 100h100" fill="none" style="stroke-width:5"/><path d="M16 98l8-34 22-26 30-4 22 18 12 30-6 16z" fill="#a7a08f"/><path d="M46 38l8 26-28 2M54 64l22 10 26-6M76 74l-4 22" fill="none" style="stroke-width:3"/><path class="h" d="M32 60l14-17"/>',
+  wind:
+    duo('M14 44h58c12 0 18-8 16-16s-12-12-20-6', '#e8f4ff') +
+    duo('M10 66h80c12 0 18 8 16 16s-12 12-20 6', '#e8f4ff') +
+    duo('M26 88h34c8 0 12 5 10 10s-8 7-12 4', '#e8f4ff'),
+  cloud:
+    '<path d="M30 90c-12 0-20-8-20-17s8-16 19-15c0-15 12-25 27-23 6-10 18-14 30-8 10 5 14 15 12 24 10 1 17 9 17 19s-8 20-20 20z" fill="#fff"/><path d="M24 84c26 6 52 6 80-1" fill="none" style="stroke:#d6dfe8;stroke-width:5"/><path class="h" d="M40 52c2-6 7-10 13-11"/>',
+  moon:
+    '<path d="M70 12a48 48 0 1 0 38 76A40 40 0 0 1 70 12z" fill="#fff3c4"/><circle class="n" cx="42" cy="76" r="6" fill="#ecd99a"/><circle class="n" cx="56" cy="96" r="4" fill="#ecd99a"/><circle class="n" cx="30" cy="54" r="4" fill="#ecd99a"/><path d="M92 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd23f"/>',
+  sun,
+  bolt: '<path d="M68 6L24 66h28l-12 48 48-64H62l16-44z" fill="#ffe14d"/><path class="h" d="M62 18L40 50"/>',
+  boomerang: duo('M22 30L58 88L102 70', '#c98a3c', 24, 16) + '<path d="M30 42l8 6M44 64l8 4M74 80l4-8M88 74l3-8" fill="none" style="stroke:#7a4a1e;stroke-width:3"/>',
+  cabbage:
+    '<path d="M26 74c-14-6-16-24-6-33 9 6 13 20 11 33zM94 74c14-6 16-24 6-33-9 6-13 20-11 33z" fill="#6fbf4f"/><circle cx="60" cy="66" r="38" fill="#a6e07f"/><path d="M60 28c-15 12-15 64 0 76M60 28c15 12 15 64 0 76M30 52c10 10 50 10 60 0" fill="none" style="stroke:#4f9a3a;stroke-width:3"/><path class="h" d="M38 52a26 26 0 0 1 12-12"/>',
+  lotus:
+    '<ellipse cx="60" cy="94" rx="46" ry="11" fill="#5cbf7d"/><path d="M60 84c-6-24-22-38-44-38 0 24 18 38 44 38zM60 84c6-24 22-38 44-38 0 24-18 38-44 38z" fill="#ffb3cc"/><path d="M60 86c-18 2-36-6-46-18 18-4 36 2 46 18zM60 86c18 2 36-6 46-18-18-4-36 2-46 18z" fill="#ff9ec0"/><path d="M60 20c15 17 15 47 0 64-15-17-15-47 0-64z" fill="#ffe0ea"/><path class="h" d="M56 34c-4 8-5 18-3 28"/>',
+  mountain:
+    '<path d="M4 100l38-58 16 22 18-36 40 72z" fill="#7d8fb0"/><path d="M42 42l-9 14 6-2 4 4 5-7zM76 28l-7 13 5-2 4 3 6-1z" fill="#fff"/><path d="M2 100h116" fill="none" style="stroke-width:4"/>',
+  scroll:
+    '<rect x="28" y="24" width="64" height="72" fill="#f6e7c1"/><path d="M38 44h44M38 56h36M38 68h44M38 80h28" fill="none" style="stroke-width:3"/><rect x="18" y="14" width="84" height="14" rx="7" fill="#c98a3c"/><rect x="18" y="92" width="84" height="14" rx="7" fill="#c98a3c"/>',
+  lantern:
+    '<path d="M60 2v16M60 100v16" fill="none"/><path d="M60 102v14" fill="none" style="stroke:#c8502a;stroke-width:5"/><ellipse cx="60" cy="60" rx="37" ry="35" fill="#ff7a3c"/><ellipse class="n" cx="60" cy="62" rx="16" ry="18" fill="#ffd23f" opacity=".75"/><path d="M26 48q34 8 68 0M24 62q36 8 72 0M26 76q34 8 68 0" fill="none" style="stroke-width:2.5"/><rect x="42" y="16" width="36" height="10" rx="3" fill="#8a3a1c"/><rect x="44" y="94" width="32" height="10" rx="3" fill="#8a3a1c"/>',
+  fan:
+    '<path d="M60 100L4.6 68A64 64 0 0 1 115.4 68Z" fill="#f6e7c1"/><path d="M60 100L32 84A32 32 0 0 1 88 84Z" fill="#c8502a"/><path d="M60 100L18.9 51M60 100L38.1 39.9M60 100L60 36M60 100L81.9 39.9M60 100L101.1 51" fill="none" style="stroke-width:2.5"/><circle cx="60" cy="100" r="7" fill="#8a3a1c"/>',
+  sword:
+    '<path d="M44 82L92 20q10-4 8 8L56 92z" fill="#dfe6ee"/><path class="h" d="M56 76l32-42"/>' + duo('M34 74l26 22', '#c98a3c', 13, 6) + duo('M40 92L22 110', '#8a3a1c', 13, 6),
+  paw:
+    '<ellipse cx="60" cy="80" rx="25" ry="21" fill="#c98a5c"/><ellipse cx="28" cy="52" rx="10" ry="13" fill="#c98a5c" transform="rotate(-25 28 52)"/><ellipse cx="47" cy="34" rx="10" ry="13" fill="#c98a5c" transform="rotate(-8 47 34)"/><ellipse cx="73" cy="34" rx="10" ry="13" fill="#c98a5c" transform="rotate(8 73 34)"/><ellipse cx="92" cy="52" rx="10" ry="13" fill="#c98a5c" transform="rotate(25 92 52)"/>',
+};
+
 export const SPRITES: Record<string, string> = {
+  ...ELEMENTS,
   snail: '<path d="M12 96c0-9 10-13 24-13h58c9 0 14 6 12 13z" fill="#f4c27a"/><circle cx="56" cy="60" r="27" fill="#ff8a5b"/><path d="M56 60m-5 0a5 5 0 1 1 10 0a11 11 0 1 1-21 1a17 17 0 1 1 33 3" fill="none"/><path class="h" d="M36 46a24 24 0 0 1 14-10"/><path d="M92 84l-6-26M102 84l4-26" fill="none"/><circle cx="85" cy="55" r="6" fill="#fff"/><circle cx="107" cy="55" r="6" fill="#fff"/><circle class="n" cx="86" cy="56" r="2.6" fill="#0e2a47"/><circle class="n" cx="106" cy="56" r="2.6" fill="#0e2a47"/>',
   burger: '<path d="M22 58c0-20 16-31 38-31s38 11 38 31z" fill="#f6a63b"/><path class="h" d="M36 42c6-5 14-8 22-8"/><g class="n" fill="#fff4d6"><ellipse cx="46" cy="44" rx="3" ry="2"/><ellipse cx="62" cy="37" rx="3" ry="2"/><ellipse cx="77" cy="45" rx="3" ry="2"/><ellipse cx="58" cy="50" rx="3" ry="2"/></g><path d="M18 62q6-6 12 0t12 0t12 0t12 0t12 0t12 0t12 0v6H18z" fill="#6fd36b"/><rect x="20" y="68" width="80" height="14" rx="7" fill="#8b4a2b"/><path d="M24 84h72v5c0 6-4 10-10 10H34c-6 0-10-4-10-10z" fill="#f6a63b"/>',
   note: '<path d="M48 28l50-11v12l-50 11z" fill="#0e2a47"/><path d="M50 34v52M96 24v52" fill="none" style="stroke-width:5"/><ellipse cx="40" cy="88" rx="13" ry="10" fill="#ffd23f" transform="rotate(-20 40 88)"/><ellipse cx="86" cy="78" rx="13" ry="10" fill="#ffd23f" transform="rotate(-20 86 78)"/>',

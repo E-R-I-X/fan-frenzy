@@ -5,7 +5,7 @@ import AnswerSheet, { type SheetInfo } from './AnswerSheet';
 import HostBubble from './HostBubble';
 import MicButton from './MicButton';
 import Options from './Options';
-import Porthole, { RING } from './Porthole';
+import TimerFrame, { RING } from './TimerFrame';
 import { checkAnswer, hintOf, isClose, matchSpokenOption } from '@/lib/answer';
 import { markSeen, qid } from '@/lib/deck';
 import { burst, shake } from '@/lib/fx';
@@ -420,11 +420,11 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
           </div>
         </div>
 
-        <HostBubble name={show.host.name} text={s.host} talking={s.phase === 'intro' && settings.read} />
+        <HostBubble host={show.host} text={s.host} talking={s.phase === 'intro' && settings.read} />
 
         <div className="stage">
           <div className="side">
-            <Porthole sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'live'} reading={s.phase === 'intro' && settings.read} ringRef={ringRef} />
+            <TimerFrame theme={show.theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'live'} reading={s.phase === 'intro' && settings.read} ringRef={ringRef} />
             <div className="meta">
               <span className="pill">
                 {kind === 'daily' ? 'Daily · ' : ''}Question {s.idx + 1} of {ids.length}
@@ -550,7 +550,7 @@ export function SpeechIcon() {
 export function FlameIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff6b5b" stroke="#0e2a47" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff6b5b" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }

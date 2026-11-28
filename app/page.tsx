@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Backdrop from '@/components/Backdrop';
-import SeaScene from '@/components/SeaScene';
+import ShowScene from '@/components/ShowScene';
 import SiteHeader from '@/components/SiteHeader';
 import { COMING_SOON, SHOWS } from '@/lib/shows';
 
@@ -19,12 +19,10 @@ export default function Hub() {
           <div className="tickets">
             {SHOWS.map((s) => (
               <Link key={s.id} className="ticket" href={`/${s.id}`}>
-                <span className="art">{s.theme === 'sea' ? <SeaScene uid={`ticket-${s.id}`} /> : null}</span>
+                <span className="art"><ShowScene theme={s.theme} uid={`ticket-${s.id}`} /></span>
                 <span className="tb">
                   <b>{s.name}</b>
-                  <small>
-                    {s.questions.length} questions · {s.kind}
-                  </small>
+                  <small>{s.kind}</small>
                   <span className="go">Play</span>
                 </span>
               </Link>

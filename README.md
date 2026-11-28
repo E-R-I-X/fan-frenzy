@@ -1,6 +1,6 @@
 # Fan Frenzy
 
-Trivia for cartoon, movie and TV fans. It starts with **SpongeBob SquarePants**: 339 questions, all from the main TV series.
+Trivia for cartoon, movie and TV fans. Two shows so far, **SpongeBob SquarePants** and **Avatar: The Last Airbender**, with hundreds of questions each, all from the main TV series.
 
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Each round has 10 questions, going from easy to tricky to expert.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
@@ -11,8 +11,8 @@ Trivia for cartoon, movie and TV fans. It starts with **SpongeBob SquarePants**:
   - Questions are read aloud, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
-- **Lumi:** a scripted anglerfish quiz host who reacts to streaks, near misses, buzzer-beaters and comebacks.
-- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world (SpongeBob's is underwater).
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob; Ember the lantern spirit hosts Avatar.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: SpongeBob's is underwater, and Avatar's is lanterns at dusk.
 
 Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
 
@@ -107,16 +107,19 @@ This project was written without being able to run `next build` first, so `next.
 ```
 app/
   page.tsx              home page (ticket booth theme)
-  [show]/page.tsx       one page per show, e.g. /spongebob
+  [show]/page.tsx       one page per show, e.g. /spongebob, /avatar
   globals.css           all styles, including each show's theme
 components/
   ShowApp.tsx           switches between menu, game, battle, results, leaderboard
   ShowMenu.tsx          the show's home: modes, daily challenge, battles, voice settings
   Game.tsx              solo and daily rounds (timer, lifelines, voice answers, host)
   Battle.tsx            live battles over Supabase Realtime
-  Results.tsx, Leaderboard.tsx, Porthole.tsx (timer), Lumi.tsx (host), ...
+  TimerFrame.tsx        picks the timer for the theme: Porthole.tsx (sea) or Medallion.tsx (scroll)
+  ShowScene.tsx         picks the ticket/menu picture: SeaScene.tsx or ScrollScene.tsx
+  HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx or Ember.tsx)
+  Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
 lib/
-  shows/                show configs; SpongeBob's questions and host lines live here
+  shows/                one folder per show: questions, host lines, ranks and medals
   answer.ts             typo-tolerant answer checking and spoken-answer matching
   deck.ts               no-repeat question dealing
   daily.ts              the daily challenge (same seed for everyone each day)
@@ -133,10 +136,13 @@ tests/                  npm test
 2. Write the questions (`d`, `q`, `a`, `alt`, `w`, `p`). See the comment at the top of `questions.ts`.
 3. Write a host pack (`host.ts`) and fill in the config (`index.ts`).
 4. Add it to `SHOWS` in `lib/shows/index.ts`. It appears on the home page and at `/<id>`.
-5. For a new look, add a theme:
+5. For a new look, add a theme (add its name to `ThemeId` in `lib/types.ts`):
    - a `[data-theme='…']` block in `globals.css`
    - a backdrop in `components/Backdrop.tsx`
-   - a timer frame like `Porthole.tsx`
+   - a picture in `components/ShowScene.tsx`
+   - a timer in `components/TimerFrame.tsx` (keep the ring radius at 93)
+   - a host drawing in `components/HostBubble.tsx`
+6. Any new pictures (`p`) go in `lib/sprites.ts`. `npm test` checks every question uses one that exists.
 
 ### How battles work
 
@@ -152,4 +158,4 @@ If the host leaves, the battle ends.
   - Reading aloud uses the device's own voice. Some in-app browsers have none; there, a small retro speech engine (SAM) loads from jsDelivr instead.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
-- **SpongeBob SquarePants** is a trademark of its owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.
+- **SpongeBob SquarePants** and **Avatar: The Last Airbender** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.

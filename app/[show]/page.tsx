@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ show: string }> }): Promise<Metadata> {
   const { show } = await params;
   const s = getShow(show);
-  return s ? { title: `${s.name} trivia`, description: `${s.questions.length} ${s.name} trivia questions. Solo, daily challenge and live battles.` } : {};
+  return s ? { title: `${s.name} trivia`, description: `${s.name} trivia from ${s.place}. Solo, daily challenge and live battles.` } : {};
 }
 
 export default async function ShowPage({ params }: { params: Promise<{ show: string }> }) {

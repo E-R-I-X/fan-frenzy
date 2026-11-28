@@ -35,6 +35,14 @@ export function lev(a: string, b: string): number {
 
 const digits = (v: string) => (v.match(/\d+/g) || []).join(',');
 
+// A typo never changes the first letter of a word, so "eastern" is not "western" and "lee" is not "zee".
+function sameStarts(a: string, b: string): boolean {
+  const wa = a.split(' ');
+  const wb = b.split(' ');
+  if (wa.length !== wb.length) return a[0] === b[0];
+  return wa.every((w, i) => w[0] === wb[i][0]);
+}
+
 export function checkAnswer(input: string, q: Answerable): boolean {
   const n = norm(input);
   if (!n) return false;
@@ -48,7 +56,7 @@ export function checkAnswer(input: string, q: Answerable): boolean {
     if (digits(ck) && digits(nk) !== digits(ck)) return false;
     const numeric = /^\d+$/.test(ck);
     const tol = numeric || ck.length <= 6 ? 0 : ck.length <= 9 ? 1 : 2;
-    if (tol && lev(nk, ck) <= tol) return true;
+    if (tol && sameStarts(n, c) && lev(nk, ck) <= tol) return true;
     // the accepted answer appears as whole words inside what was typed
     return (ck.length >= 4 || numeric) && (' ' + n + ' ').includes(' ' + c + ' ');
   });

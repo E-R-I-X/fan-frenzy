@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HostBubble from './HostBubble';
-import SeaScene from './SeaScene';
+import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon } from './Battle';
 import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
@@ -68,14 +68,14 @@ export default function ShowMenu({
         </Link>
         <article className="show card">
           <div className="scene">
-            <SeaScene uid="menu" />
+            <ShowScene theme={show.theme} uid="menu" />
           </div>
           <div className="show-body">
             <h1>{show.name}</h1>
             <p className="lede">
-              {n} questions from {show.place}, all from the show itself. Each round deals 10, starting easy and ending at expert.
+              Questions from {show.place}, all from the show itself. Each round deals 10, starting easy and ending at expert.
             </p>
-            <HostBubble name={show.host.name} text={client?.hello ?? ''} />
+            <HostBubble host={show.host} text={client?.hello ?? ''} />
             <div className="modes">
               {(['mcq', 'type'] as Mode[]).map((m) => (
                 <button key={m} type="button" className="mode" data-mode={m} onClick={() => onPlay(m)}>
@@ -194,11 +194,11 @@ export default function ShowMenu({
             <p>
               {played ? (
                 <>
-                  You&apos;ve played <b>{played}</b> of <b>{n}</b> questions. You won&apos;t see any of them again until you&apos;ve played the rest.
+                  You&apos;ve played <b>{played}</b> so far. You won&apos;t see any of them again until you&apos;ve played the rest.
                 </>
               ) : (
                 <>
-                  <b>{n}</b> questions waiting. You won&apos;t see the same one twice until you&apos;ve played them all.
+                  You won&apos;t see the same question twice until you&apos;ve played them all.
                 </>
               )}
             </p>
@@ -226,7 +226,7 @@ export default function ShowMenu({
 
 function GridIcon() {
   return (
-    <svg viewBox="0 0 40 40" width="34" height="34" stroke="#0e2a47" strokeWidth="2.5" aria-hidden="true">
+    <svg viewBox="0 0 40 40" width="34" height="34" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
       <rect x="5" y="5" width="13" height="13" rx="3" fill="#ff8f80" />
       <rect x="22" y="5" width="13" height="13" rx="3" fill="#ffd23f" />
       <rect x="5" y="22" width="13" height="13" rx="3" fill="#7ee8c8" />
@@ -238,8 +238,8 @@ function GridIcon() {
 function TypeIcon() {
   return (
     <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
-      <rect x="3" y="9" width="34" height="22" rx="6" fill="#eaf8fd" stroke="#0e2a47" strokeWidth="2.5" />
-      <path d="M9 25l4-10 4 10M10.5 22h5M21 15v10h3a2.5 2.5 0 0 0 0-5h-3M31 13v14" fill="none" stroke="#0e2a47" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="3" y="9" width="34" height="22" rx="6" fill="#eaf8fd" stroke="currentColor" strokeWidth="2.5" />
+      <path d="M9 25l4-10 4 10M10.5 22h5M21 15v10h3a2.5 2.5 0 0 0 0-5h-3M31 13v14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

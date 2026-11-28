@@ -70,12 +70,12 @@ export default function Results({
   return (
     <section className="band">
       <div className="wrap narrow">
-        <HostBubble name={show.host.name} text={hostText} />
+        <HostBubble host={show.host} text={hostText} />
         <div className="card result">
           <div className="res-top">
             <div className="medal">
               <svg viewBox="0 0 120 120" aria-hidden="true">
-                <Sprite name={rank < 2 ? 'trophy' : rank < 3 ? 'crown' : 'shell'} />
+                <Sprite name={show.medals[rank < 2 ? 0 : rank < 3 ? 1 : 2]} />
               </svg>
             </div>
             <div>

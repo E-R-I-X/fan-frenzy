@@ -49,3 +49,12 @@ test('spoken multiple-choice answers: option text, letters and numbers', () => {
   // speech engines mishear: the closest-sounding option still counts
   assert.equal(matchSpokenOption(['the krusty krap'], ['The Chum Bucket', 'The Krusty Krab', 'Goo Lagoon', 'Rock Bottom']), 1);
 });
+
+test('a typo never changes the first letter of a word', () => {
+  const west = q('The Western Air Temple', ['western air temple']);
+  assert.ok(checkAnswer('westren air temple', west));
+  assert.ok(!checkAnswer('eastern air temple', west));
+  const south = q('The Southern Water Tribe', ['southern water tribe']);
+  assert.ok(checkAnswer('southren water tribe', south));
+  assert.ok(!checkAnswer('northern water tribe', south));
+});

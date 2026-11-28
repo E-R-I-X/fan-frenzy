@@ -6,7 +6,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import HostBubble from './HostBubble';
 import Options from './Options';
-import Porthole, { RING } from './Porthole';
+import TimerFrame, { RING } from './TimerFrame';
 import { FlameIcon, SpeechIcon, spokenQuestion } from './Game';
 import { eligible, qid } from '@/lib/deck';
 import { burst } from '@/lib/fx';
@@ -410,7 +410,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
           <button type="button" className="pill back" onClick={onExit}>
             <BackIcon /> Back
           </button>
-          <HostBubble name={show.host.name} text={s.host} />
+          <HostBubble host={show.host} text={s.host} />
           <div className="card panel">
             <h2 className="title">Battle a friend</h2>
             <p>Everyone gets the same question at the same moment. Right answers score, the fastest right answer scores extra.</p>
@@ -500,7 +500,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
           <button type="button" className="pill back" onClick={() => leave()}>
             <BackIcon /> Leave
           </button>
-          <HostBubble name={show.host.name} text={s.lateJoin ? 'This battle has already started. You will play in the next round!' : s.host} />
+          <HostBubble host={show.host} text={s.lateJoin ? 'This battle has already started. You will play in the next round!' : s.host} />
           <div className="card panel lobby">
             <p className="code-label">Battle code</p>
             <p className="code">{s.code}</p>
@@ -565,7 +565,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
     return (
       <section className="band">
         <div className="wrap narrow">
-          <HostBubble name={show.host.name} text={s.host} />
+          <HostBubble host={show.host} text={s.host} />
           <div className="card panel">
             <h2 className="title">Final scores</h2>
             <ol className="podium">
@@ -633,7 +633,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
           </div>
         </div>
 
-        <HostBubble name={show.host.name} text={s.host} />
+        <HostBubble host={show.host} text={s.host} />
 
         {s.phase === 'ready' || !q ? (
           <div className="card panel center">
@@ -643,7 +643,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
         ) : (
           <div className="stage battle">
             <div className="side">
-              <Porthole sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'question'} reading={false} ringRef={ringRef} />
+              <TimerFrame theme={show.theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'question'} reading={false} ringRef={ringRef} />
               <ol className="scoreboard" aria-label="Scores">
                 {ranked.map((p) => {
                   const gain = s.reveal?.gains[p.pid];

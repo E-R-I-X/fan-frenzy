@@ -1,7 +1,7 @@
 export type Difficulty = 1 | 2 | 3;
 export type Mode = 'mcq' | 'type';
 export type RoundKind = 'solo' | 'daily';
-export type ThemeId = 'sea';
+export type ThemeId = 'sea' | 'scroll';
 
 export interface Question {
   d: Difficulty;
@@ -22,6 +22,8 @@ export interface Rank {
 /** Everything the scripted host can say. {answer}, {streak}, {name}, {score}, {correct}, {total} are filled in. */
 export interface HostPack {
   name: string;
+  /** Which drawing appears beside the speech bubble (see components/HostAvatar.tsx). */
+  avatar: 'lumi' | 'ember';
   greet: { morning: string[]; afternoon: string[]; evening: string[]; night: string[] };
   start: { solo: string[]; daily: string[]; battle: string[] };
   lead: { easy: string[]; tricky: string[]; expert: string[]; halfway: string[]; last: string[] };
@@ -51,6 +53,8 @@ export interface ShowConfig {
   host: HostPack;
   /** Best to worst. */
   ranks: [Rank, Rank, Rank, Rank];
+  /** Sprites for the results medal: top rank, second rank, everyone else. */
+  medals: [string, string, string];
 }
 
 export interface LogEntry {

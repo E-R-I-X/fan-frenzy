@@ -6,6 +6,7 @@ import type { HostPack } from '../../types';
 */
 export const LUMI: HostPack = {
   name: 'Lumi',
+  avatar: 'lumi',
   greet: {
     morning: [
       "Morning, quiz fan! I'm Lumi, and my lure is warmed up and glowing.",

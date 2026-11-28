@@ -16,4 +16,5 @@ export const spongebob: ShowConfig = {
     { title: 'Reef rookie', line: 'Solid start. Another round will sharpen you up.' },
     { title: 'Barnacle beginner', line: 'Every legend starts on the seabed. Go again!' },
   ],
+  medals: ['trophy', 'crown', 'shell'],
 };
