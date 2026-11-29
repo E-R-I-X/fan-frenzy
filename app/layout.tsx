@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Lilita_One, Nunito } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 const display = Lilita_One({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
@@ -19,7 +20,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: counts visitors and page views, no cookies */}
+        <Analytics />
+      </body>
     </html>
   );
 }

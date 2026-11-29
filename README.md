@@ -126,6 +126,7 @@ Without Supabase the game still works: solo, daily, voice and 50:50 all run on t
 
 4. Press **Deploy**. Every `git push` redeploys automatically.
 5. If you add or change the variables after deploying, open **Deployments**, then the **⋯** menu on the latest deployment, then **Redeploy**. The keys are built into the site, so a redeploy is needed.
+6. To see visitors and page views, open your project's **Analytics** tab and press **Enable** if it asks. The site already includes Vercel Web Analytics (in `app/layout.tsx`), so numbers appear after the next deploy. It uses no cookies.
 
 ## Running it on a computer (optional)
 
