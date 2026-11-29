@@ -9,7 +9,7 @@ import TimerFrame, { RING } from './TimerFrame';
 import { checkAnswer, hintOf, isClose, matchSpokenOption } from '@/lib/answer';
 import { markSeen, qid } from '@/lib/deck';
 import { burst, shake } from '@/lib/fx';
-import { leadLine, line, reactLine } from '@/lib/host';
+import { fitting, leadLine, line, reactLine } from '@/lib/host';
 import { crowdStats, recordAnswer } from '@/lib/online';
 import { shuffle } from '@/lib/random';
 import { DIFFICULTY_NAMES, MODES, multiplier, points } from '@/lib/scoring';
@@ -89,7 +89,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     log: [],
     usedFifty: false,
     usedCrowd: false,
-    host: line(kind === 'daily' ? show.host.start.daily : show.host.start.solo),
+    host: line(kind === 'daily' ? show.host.start.daily : fitting(show.host.start.solo, ids.length)),
     sheet: null,
     listening: false,
     heard: '',
@@ -384,7 +384,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
           <button type="button" className={`pill${s.quitArmed ? ' armed' : ''}`} onClick={quit}>
             {s.quitArmed ? 'Tap again to quit' : 'Quit'}
           </button>
-          <div className="dots" aria-label={`Question ${s.idx + 1} of ${ids.length}`}>
+          <div className="dots" data-many={ids.length > 15 ? '' : undefined} aria-label={`Question ${s.idx + 1} of ${ids.length}`}>
             {ids.map((_, i) => {
               const l = s.log[i];
               return <i key={i} className={l ? (l.ok ? 'ok' : 'no') : i === s.idx ? 'now' : ''} />;

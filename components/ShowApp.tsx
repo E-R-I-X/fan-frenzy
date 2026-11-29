@@ -10,6 +10,7 @@ import ShowMenu from './ShowMenu';
 import SiteHeader from './SiteHeader';
 import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
 import { drawRound } from '@/lib/deck';
+import { getSettings } from '@/lib/settings';
 import { getShow } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
 import { setVoicePack } from '@/lib/speech';
@@ -44,7 +45,7 @@ export default function ShowApp({ showId }: { showId: string }) {
 
   const play = (mode: Mode) => {
     sfx.go();
-    setScreen({ name: 'play', mode, ids: drawRound(show.id, show.questions, mode), key: Date.now() });
+    setScreen({ name: 'play', mode, ids: drawRound(show.id, show.questions, mode, Math.random, getSettings().length), key: Date.now() });
   };
 
   const daily = () => {

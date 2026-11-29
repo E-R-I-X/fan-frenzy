@@ -566,3 +566,13 @@ section:has(.sheet) { padding-bottom: 220px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- round length picker (show menu and battle lobby) ---------- */
+.lengths { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 2px 0 12px; }
+.lengths > span { font-weight: 900; font-size: 14px; }
+.lengths > div { display: flex; gap: 6px; }
+.lengths button { min-width: 44px; min-height: 36px; padding: 0 10px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--card); color: var(--ink); font: inherit; font-weight: 900; font-size: 15px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.lengths button[aria-pressed='true'] { background: var(--sun); transform: translateY(1px); box-shadow: 0 2px 0 var(--ink); }
+.lobby .lengths { justify-content: center; margin-top: 14px; }
+.dots[data-many] { gap: 4px; }
+.dots[data-many] i { width: 11px; height: 11px; border-width: 2px; }

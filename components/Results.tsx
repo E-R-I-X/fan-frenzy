@@ -5,7 +5,7 @@ import Sprite from './Sprite';
 import { saveDailyResult, untilTomorrow } from '@/lib/daily';
 import { resultLine } from '@/lib/host';
 import { postScore } from '@/lib/online';
-import { rankIndex } from '@/lib/scoring';
+import { bestKey, rankIndex, ROUND_SIZE } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
 import { say } from '@/lib/speech';
@@ -43,7 +43,7 @@ export default function Results({
     if (result.kind === 'daily') saveDailyResult(result);
     else {
       const all = load<Record<string, number>>(BEST_KEY, {});
-      const key = `${result.show}-${result.mode}`;
+      const key = bestKey(result.show, result.mode, result.total);
       const prev = all[key] || 0;
       if (result.score > prev) {
         all[key] = result.score;
@@ -106,11 +106,13 @@ export default function Results({
             </div>
             <div>
               <b>{result.kind === 'daily' ? untilTomorrow() : best.value.toLocaleString('en-US')}</b>
-              <span>{result.kind === 'daily' ? 'Until the next daily challenge' : 'Your best, this mode'}</span>
+              <span>{result.kind === 'daily' ? 'Until the next daily challenge' : result.total === ROUND_SIZE ? 'Your best, this mode' : `Your best, ${result.total}-question rounds`}</span>
             </div>
           </div>
 
-          {onlineReady ? (
+          {onlineReady && result.total !== ROUND_SIZE ? (
+            <p className="note">The all-time leaderboard is for 10-question rounds, so everyone is scored the same way.</p>
+          ) : onlineReady ? (
             <form className="post" onSubmit={submit}>
               <label htmlFor="post-name">{result.kind === 'daily' ? "Post to today's leaderboard" : 'Post to the all-time leaderboard'}</label>
               <div className="row">

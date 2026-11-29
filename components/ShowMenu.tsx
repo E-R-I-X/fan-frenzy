@@ -7,8 +7,8 @@ import Switch from './Switch';
 import { BackIcon } from './Battle';
 import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
 import { greeting } from '@/lib/host';
-import { MODES } from '@/lib/scoring';
-import { updateSettings, useSettings } from '@/lib/settings';
+import { bestKey, MODES, ROUND_LENGTHS } from '@/lib/scoring';
+import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
@@ -39,7 +39,7 @@ export default function ShowMenu({
 
   const refresh = () =>
     setClient({
-      hello: greeting(show.host),
+      hello: greeting(show.host, new Date(), getSettings().length),
       best: load<Record<string, number>>('ff-best', {}),
       daily: dailyResult(show.id, dayKey()),
       listen: canListen(),
@@ -73,9 +73,19 @@ export default function ShowMenu({
           <div className="show-body">
             <h1>{show.name}</h1>
             <p className="lede">
-              Questions from {show.place}, all from the show itself. Each round deals 10, starting easy and ending at expert.
+              Questions from {show.place}, all from the show itself. Each round deals {settings.length}, starting easy and ending at expert.
             </p>
             <HostBubble host={show.host} text={client?.hello ?? ''} />
+            <div className="lengths" role="group" aria-label="Questions per round">
+              <span>Questions per round</span>
+              <div>
+                {ROUND_LENGTHS.map((n) => (
+                  <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="modes">
               {(['mcq', 'type'] as Mode[]).map((m) => (
                 <button key={m} type="button" className="mode" data-mode={m} onClick={() => onPlay(m)}>
@@ -84,7 +94,7 @@ export default function ShowMenu({
                     <b>{MODES[m].label}</b>
                     <small>{MODES[m].blurb}</small>
                   </span>
-                  <span className="best">Best {client?.best[`${show.id}-${m}`] ? client.best[`${show.id}-${m}`].toLocaleString('en-US') : '—'}</span>
+                  <span className="best">Best {client?.best[bestKey(show.id, m, settings.length)] ? client.best[bestKey(show.id, m, settings.length)].toLocaleString('en-US') : '—'}</span>
                 </button>
               ))}
             </div>

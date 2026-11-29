@@ -2,10 +2,10 @@
 
 Trivia for cartoon, movie and TV fans. Ten shows so far: **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has around a hundred questions or more, all from the shows and films themselves (no spin-offs).
 
-- **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Each round has 10 questions, going from easy to tricky to expert.
+- **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
-- **Daily challenge:** everyone gets the same 10 questions each day, with one try and a leaderboard.
-- **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus. The host calls out players by name.
+- **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard.
+- **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus. The battle's host picks how many questions (5 to 30), and the quiz host calls out players by name.
 - **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
 - **Voice:**
   - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.

@@ -27,8 +27,11 @@ for (const show of SHOWS) {
       for (const t of [...show.host.correct.normal, ...show.host.wrong.normal, ...show.host.wrong.streakBroken])
         assert.ok(recorded(fill(t, { answer: q.a, streak: 6 })), t);
     }
-    for (const group of show.host.results.ranks)
+    for (const group of show.host.results.ranks) {
       for (const t of group) for (let c = 0; c <= 10; c++) assert.ok(recorded(`${show.ranks[0].title}. ${fill(t, { correct: c, total: 10 })}`), t);
+      // other round lengths are read from recorded pieces ("7", "out of", "20", ...)
+      for (const t of group) for (const n of [5, 15, 20, 30]) for (const c of [0, 1, Math.floor(n / 2), n - 1, n]) assert.ok(recorded(`${show.ranks[0].title}. ${fill(t, { correct: c, total: n })}`), `${t} (${c}/${n})`);
+    }
   });
 
   test(`${show.name}: whole lines win over pieces, and unknown names are left for the device voice`, () => {

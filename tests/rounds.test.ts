@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyRound, dayKey, untilTomorrow } from '../lib/daily';
 import { drawRound, markSeen, playedCount, qid, resetSeen } from '../lib/deck';
-import { leadLine, reactLine, resultLine } from '../lib/host';
-import { battlePoints, points, rankIndex } from '../lib/scoring';
+import { fitting, leadLine, reactLine, resultLine } from '../lib/host';
+import { battlePoints, bestKey, perRound, points, rankIndex, ROUND_LENGTHS } from '../lib/scoring';
+import { SHOWS } from '../lib/shows';
 import { spongebob } from '../lib/shows/spongebob';
 
 const Q = spongebob.questions;
@@ -66,4 +67,48 @@ test('the host has a line for every moment', () => {
   assert.ok(reactLine(h, { ...base, ok: false, timeout: true, streak: 0 }).includes('Gary'));
   assert.ok(resultLine(h, 0, 10, 10).length > 0);
   assert.ok(!/\{\w+\}/.test(reactLine(h, { ...base, streak: 7 })), 'placeholders are filled in');
+});
+
+test('every round length splits into easy, tricky and expert', () => {
+  assert.deepEqual(perRound(10), [4, 3, 3]);
+  for (const n of ROUND_LENGTHS) {
+    const [e, t, x] = perRound(n);
+    assert.equal(e + t + x, n);
+    assert.ok(e >= t && t >= x && x >= 1, `${n}: ${e}/${t}/${x}`);
+  }
+  assert.equal(bestKey('spongebob', 'mcq', 10), 'spongebob-mcq');
+  assert.equal(bestKey('spongebob', 'mcq', 20), 'spongebob-mcq-20');
+});
+
+test('every show can deal every round length in both modes, easy to expert', () => {
+  for (const show of SHOWS) {
+    for (const mode of ['mcq', 'type'] as const) {
+      for (const n of ROUND_LENGTHS) {
+        resetSeen('test-len');
+        const ids = drawRound('test-len', show.questions, mode, Math.random, n);
+        assert.equal(ids.length, n, `${show.name} ${mode} ${n}`);
+        assert.equal(new Set(ids).size, n, `${show.name} ${mode} ${n} has a repeat`);
+        const ds = ids.map((i) => show.questions[i].d);
+        assert.deepEqual(ds, [...ds].sort(), `${show.name} ${mode} ${n} order`);
+      }
+    }
+  }
+});
+
+test('lines about "ten questions" are only used in 10-question rounds', () => {
+  for (const show of SHOWS) {
+    const h = show.host;
+    const pools = [h.start.solo, h.start.battle, h.lead.easy, h.lead.tricky, h.lead.expert, h.lead.halfway, h.lead.last, h.results.perfect, h.results.zero, ...h.results.ranks, ...Object.values(h.greet)];
+    for (const pool of pools) {
+      for (const n of ROUND_LENGTHS) {
+        const ok = fitting(pool, n);
+        assert.ok(ok.length > 0, `${show.name}: nothing left for ${n}`);
+        if (n !== 10) for (const t of ok) assert.ok(!/\bten\b|five down|five to go/i.test(t), `${show.name}: "${t}" in a ${n}-question round`);
+      }
+    }
+    for (const n of ROUND_LENGTHS) {
+      assert.ok(!/\bten\b/i.test(resultLine(h, 0, n, n)) || n === 10, `${show.name} perfect ${n}`);
+      assert.ok(leadLine(h, 2, Math.floor(n / 2), n).length > 0);
+    }
+  }
 });

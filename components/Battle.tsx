@@ -10,10 +10,10 @@ import TimerFrame, { RING } from './TimerFrame';
 import { FlameIcon, SpeechIcon, spokenQuestion } from './Game';
 import { eligible, qid } from '@/lib/deck';
 import { burst } from '@/lib/fx';
-import { line, leadLine } from '@/lib/host';
+import { fitting, line, leadLine } from '@/lib/host';
 import { recordAnswer, rememberName } from '@/lib/online';
 import { randomId, shuffle } from '@/lib/random';
-import { battlePoints, PER_ROUND } from '@/lib/scoring';
+import { battlePoints, perRound, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
 import { hush, say } from '@/lib/speech';
@@ -172,7 +172,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       s.reveal = null;
       s.lateJoin = false;
       s.phase = 'ready';
-      s.host = line(show.host.start.battle);
+      s.host = line(fitting(show.host.start.battle, s.spec.qids.length));
       sfx.go();
       rerender();
       if (getSettings().read) say(s.host);
@@ -296,8 +296,9 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
   function hostStart() {
     const qids: string[] = [];
     const opts: string[][] = [];
+    const need = perRound(getSettings().length);
     ([1, 2, 3] as Difficulty[]).forEach((d, k) => {
-      for (const idx of shuffle(eligible(show.questions, 'mcq', d)).slice(0, PER_ROUND[k])) {
+      for (const idx of shuffle(eligible(show.questions, 'mcq', d)).slice(0, need[k])) {
         const q = show.questions[idx];
         qids.push(qid(q));
         opts.push(shuffle([q.a, ...q.w]));
@@ -551,6 +552,18 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
               ))}
             </ul>
             {s.isHost ? (
+              <div className="lengths" role="group" aria-label="Questions in this battle">
+                <span>Questions</span>
+                <div>
+                  {ROUND_LENGTHS.map((n) => (
+                    <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {s.isHost ? (
               <button type="button" className="btn btn-sun big" disabled={!canStart} onClick={hostStart}>
                 {canStart ? 'Start the battle' : 'Waiting for a friend to join…'}
               </button>
@@ -613,7 +626,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
           <button type="button" className="pill" onClick={() => leave()}>
             Leave
           </button>
-          <div className="dots" aria-label={`Question ${s.i + 1} of ${total}`}>
+          <div className="dots" data-many={total > 15 ? '' : undefined} aria-label={`Question ${s.i + 1} of ${total}`}>
             {Array.from({ length: total }, (_, k) => (
               <i key={k} className={k < s.i || (k === s.i && s.phase === 'reveal') ? 'ok' : k === s.i && s.phase === 'question' ? 'now' : ''} />
             ))}
@@ -641,7 +654,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
         {s.phase === 'ready' || !q ? (
           <div className="card panel center">
             <h2 className="title">Get ready!</h2>
-            <p>10 questions · 15 seconds each · fastest right answer gets a bonus</p>
+            <p>{total} questions · 15 seconds each · fastest right answer gets a bonus</p>
           </div>
         ) : (
           <div className="stage battle">

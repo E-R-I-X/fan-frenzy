@@ -2,7 +2,7 @@
 // and it isn't dealt again until they've played every question at that difficulty.
 import { load, save } from './storage';
 import { shuffle } from './random';
-import { PER_ROUND } from './scoring';
+import { perRound, ROUND_SIZE } from './scoring';
 import type { Difficulty, Mode, Question } from './types';
 
 const KEY = 'ff-seen';
@@ -57,18 +57,19 @@ export function eligible(questions: Question[], mode: Mode, d: Difficulty): numb
 }
 
 /** Deals a round of fresh questions, easy first. Reshuffles a difficulty only when it's used up. */
-export function drawRound(show: string, questions: Question[], mode: Mode, rand: () => number = Math.random): number[] {
+export function drawRound(show: string, questions: Question[], mode: Mode, rand: () => number = Math.random, length: number = ROUND_SIZE): number[] {
   const seen = seenSet(show);
   const round: number[] = [];
+  const need = perRound(length);
   ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
     const pool = eligible(questions, mode, d);
     let fresh = pool.filter((j) => !seen.has(qid(questions[j])));
-    if (fresh.length < PER_ROUND[i]) {
+    if (fresh.length < need[i]) {
       pool.forEach((j) => seen.delete(qid(questions[j])));
       store(show, seen);
       fresh = pool;
     }
-    round.push(...shuffle(fresh, rand).slice(0, PER_ROUND[i]));
+    round.push(...shuffle(fresh, rand).slice(0, need[i]));
   });
   return round;
 }
