@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyRound, dayKey, untilTomorrow } from '../lib/daily';
-import { drawRound, markSeen, playedCount, qid, resetSeen } from '../lib/deck';
+import { drawRound, eligible, markSeen, playedCount, qid, resetSeen } from '../lib/deck';
 import { fitting, leadLine, reactLine, resultLine } from '../lib/host';
 import { battlePoints, bestKey, perRound, points, rankIndex, ROUND_LENGTHS } from '../lib/scoring';
 import { SHOWS } from '../lib/shows';
@@ -17,8 +17,8 @@ test('rounds go easy, tricky, expert', () => {
 
 test('no question repeats until a level has been fully played', () => {
   resetSeen('test-repeat');
-  const easy = Q.filter((q) => q.d === 1).length;
-  const roundsBeforeRepeat = Math.floor(easy / 4);
+  // daily-only questions are never dealt here, so count the questions normal play can use
+  const roundsBeforeRepeat = Math.min(...([1, 2, 3] as const).map((d, k) => Math.floor(eligible(Q, 'mcq', d).length / perRound(10)[k])));
   const seen = new Set<string>();
   for (let r = 0; r < roundsBeforeRepeat; r++) {
     for (const i of drawRound('test-repeat', Q, 'mcq')) {
@@ -28,7 +28,7 @@ test('no question repeats until a level has been fully played', () => {
       markSeen('test-repeat', Q[i]);
     }
   }
-  assert.ok(playedCount('test-repeat', Q) >= roundsBeforeRepeat * 4);
+  assert.ok(playedCount('test-repeat', Q) >= roundsBeforeRepeat * 10);
 });
 
 test('straight-answer rounds skip multiple-choice-only questions', () => {

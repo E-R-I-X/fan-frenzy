@@ -7,6 +7,7 @@ The GitHub Action in .github/workflows/voice.yml installs these and runs it for 
 """
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -63,26 +64,41 @@ def main(path):
     if not jobs:
         print("Nothing to record.")
         return
+    # Big batches (thousands of new questions) take hours. Stop before the job's time limit so what's
+    # recorded gets saved; the next run (the Action runs every hour) carries on from there.
+    budget = float(os.environ.get("FF_VOICE_MINUTES", "0") or 0) * 60
+    began = time.time()
     voices = {}
     for job in jobs:
         voices.setdefault(job["voice"], []).append(job)
-    failed = 0
-    for voice, items in voices.items():
+    # take turns between hosts, so every show gets some new recordings in each run
+    queue = []
+    pending = {v: list(items) for v, items in voices.items()}
+    while any(pending.values()):
+        for v in list(pending):
+            queue.extend(pending[v][:200])
+            pending[v] = pending[v][200:]
+    pipes = {}
+    failed = done = 0
+    for job in queue:
+        if budget and time.time() - began > budget:
+            print(f"Out of time for this run: {len(jobs) - done - failed} lines left for the next one.", flush=True)
+            break
+        voice = job["voice"]
         # Voice ids start with their accent: a = American English, b = British English.
-        pipe = KPipeline(lang_code=voice[0], repo_id="hexgrad/Kokoro-82M")
-        start = time.time()
-        for n, job in enumerate(items, 1):
-            try:
-                audio = record(pipe, job["say"], voice, float(job.get("speed", 1.0)))
-                if audio is None:
-                    raise RuntimeError("no audio")
-                save_mp3(audio, job["file"])
-            except Exception as e:  # keep going: a missing line just isn't read aloud
-                failed += 1
-                print(f"  could not record {job['say']!r}: {e}", flush=True)
-            if n % 100 == 0 or n == len(items):
-                print(f"{voice}: {n}/{len(items)} lines, {time.time() - start:.0f}s", flush=True)
-    print(f"Done. {len(jobs) - failed} recorded, {failed} failed.")
+        pipe = pipes.get(voice[0]) or pipes.setdefault(voice[0], KPipeline(lang_code=voice[0], repo_id="hexgrad/Kokoro-82M"))
+        try:
+            audio = record(pipe, job["say"], voice, float(job.get("speed", 1.0)))
+            if audio is None:
+                raise RuntimeError("no audio")
+            save_mp3(audio, job["file"])
+            done += 1
+        except Exception as e:  # keep going: a missing line just isn't read aloud
+            failed += 1
+            print(f"  could not record {job['say']!r}: {e}", flush=True)
+        if (done + failed) % 250 == 0:
+            print(f"{done + failed}/{len(jobs)} lines, {time.time() - began:.0f}s", flush=True)
+    print(f"Done for now. {done} recorded, {failed} failed, {len(jobs) - done - failed} still to do.")
 
 
 if __name__ == "__main__":

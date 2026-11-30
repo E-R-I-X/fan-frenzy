@@ -1,9 +1,10 @@
 'use client';
 // Mixed rounds: pick two or more quizzes, and each question is asked (and read) by its own show's host.
+// Mixed battles work the same way, live with friends (/mix?battle=CODE).
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Backdrop from './Backdrop';
-import { BackIcon } from './Battle';
+import Battle, { BackIcon, forgetBattle, savedBattle } from './Battle';
 import Game from './Game';
 import Results from './Results';
 import { GridIcon, TypeIcon } from './ShowMenu';
@@ -16,6 +17,7 @@ import { SHOWS } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
 import { preloadVoicePacks, setVoicePack } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
+import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundResult, ShowConfig, ThemeId } from '@/lib/types';
 
 const PICK_KEY = 'ff-mix';
@@ -28,7 +30,17 @@ interface Deck {
   mode: Mode;
 }
 
-type Screen = { name: 'pick' } | { name: 'play'; deck: Deck; key: number } | { name: 'results'; deck: Deck; result: RoundResult };
+type Screen =
+  | { name: 'pick' }
+  | { name: 'play'; deck: Deck; key: number }
+  | { name: 'results'; deck: Deck; result: RoundResult }
+  | { name: 'battle'; code?: string; ids: string[] };
+
+/** A stand-in quiz for mixed rounds and battles (id 'mix'), hosted by the first quiz picked. */
+function mixConfig(picked: ShowConfig[]): ShowConfig {
+  const first = picked[0] ?? SHOWS[0];
+  return { ...first, id: 'mix', name: 'Mixed round', kind: 'Mix', place: 'all your picks', questions: picked.flatMap((s) => s.questions), ranks: MIX_RANKS, medals: ['trophy', 'star', 'screen'] };
+}
 
 function buildDeck(picked: ShowConfig[], mode: Mode, length: number): Deck {
   const offsets: number[] = [];
@@ -37,18 +49,7 @@ function buildDeck(picked: ShowConfig[], mode: Mode, length: number): Deck {
     offsets.push(at);
     at += s.questions.length;
   });
-  const first = picked[0];
-  const show: ShowConfig = {
-    ...first,
-    id: 'mix',
-    name: 'Mixed round',
-    kind: 'Mix',
-    place: 'all your picks',
-    questions: picked.flatMap((s) => s.questions),
-    ranks: MIX_RANKS,
-    medals: ['trophy', 'star', 'screen'],
-  };
-  return { show, banks: picked, offsets, ids: mixRound(picked, mode, length), mode };
+  return { show: mixConfig(picked), banks: picked, offsets, ids: mixRound(picked, mode, length), mode };
 }
 
 function ownerFinder(deck: Deck) {
@@ -63,17 +64,23 @@ export default function MixApp() {
   const [picked, setPicked] = useState<string[]>([]);
   const [screen, setScreen] = useState<Screen>({ name: 'pick' });
   const [theme, setTheme] = useState<ThemeId | 'hub'>('hub');
+  const [rejoin, setRejoin] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = load<string[]>(PICK_KEY, []).filter((id) => SHOWS.some((s) => s.id === id));
     setPicked(saved);
+    // invite links look like /mix?battle=ABCD
+    const code = new URLSearchParams(window.location.search).get('battle');
+    if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4), ids: [] });
+    else setRejoin(savedBattle('mix')?.code ?? null);
   }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen.name]);
 
-  const owner = useMemo(() => (screen.name === 'pick' ? null : ownerFinder(screen.deck)), [screen]);
+  const battleShow = useMemo(() => (screen.name === 'battle' ? mixConfig(SHOWS.filter((x) => screen.ids.includes(x.id))) : null), [screen]);
+  const owner = useMemo(() => (screen.name === 'play' || screen.name === 'results' ? ownerFinder(screen.deck) : null), [screen]);
 
   const toggle = (id: string) => {
     const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
@@ -92,7 +99,15 @@ export default function MixApp() {
 
   const back = () => {
     setTheme('hub');
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    setRejoin(savedBattle('mix')?.code ?? null);
     setScreen({ name: 'pick' });
+  };
+
+  const battle = () => {
+    const chosen = SHOWS.filter((s) => picked.includes(s.id));
+    if (chosen.length < 2) return;
+    setScreen({ name: 'battle', ids: chosen.map((s) => s.id) });
   };
 
   const groups: { title: string; shows: ShowConfig[] }[] = [
@@ -111,6 +126,27 @@ export default function MixApp() {
               <Link className="pill back" href="/">
                 <BackIcon /> All shows
               </Link>
+              {rejoin ? (
+                <div className="card panel rejoin">
+                  <h2 className="title">You&apos;re still in battle {rejoin}</h2>
+                  <p>Jump back in where you left off.</p>
+                  <div className="row">
+                    <button type="button" className="btn btn-sun" onClick={() => setScreen({ name: 'battle', code: rejoin, ids: [] })}>
+                      Rejoin battle
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        forgetBattle();
+                        setRejoin(null);
+                      }}
+                    >
+                      Leave it
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               <div className="card panel mixpick">
                 <h1 className="title">Mixed round</h1>
                 <p className="lede">Pick two or more quizzes. Each question is asked by its own host, easy first and expert last.</p>
@@ -163,9 +199,27 @@ export default function MixApp() {
                     </button>
                   ))}
                 </div>
+                {onlineReady ? (
+                  <div className="mixbattle">
+                    <h2 className="sub">Battle friends with this mix</h2>
+                    <p className="note">Everyone gets the same questions live, each asked by its own host. Share the link and play together.</p>
+                    <button type="button" className="btn btn-sun" disabled={picked.length < 2} onClick={battle}>
+                      Start a mixed battle
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
           </section>
+        ) : null}
+        {screen.name === 'battle' ? (
+          <Battle
+            show={battleShow!}
+            mixIds={screen.ids}
+            initialCode={screen.code}
+            onTheme={setTheme}
+            onExit={back}
+          />
         ) : null}
         {screen.name === 'play' && owner ? (
           <Game

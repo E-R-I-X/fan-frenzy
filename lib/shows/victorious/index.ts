@@ -1,5 +1,6 @@
 import type { ShowConfig } from '../../types';
 import { ENCORE } from './host';
+import { VICTORIOUS_S1, VICTORIOUS_S2, VICTORIOUS_S3 } from './episodes';
 import { VICTORIOUS_QUESTIONS } from './questions';
 
 export const victorious: ShowConfig = {
@@ -8,7 +9,7 @@ export const victorious: ShowConfig = {
   kind: 'TV series',
   place: 'Hollywood Arts',
   theme: 'stage',
-  questions: VICTORIOUS_QUESTIONS,
+  questions: [...VICTORIOUS_QUESTIONS, ...VICTORIOUS_S1, ...VICTORIOUS_S2, ...VICTORIOUS_S3],
   host: ENCORE,
   ranks: [
     { title: 'Superstar', line: 'Standing ovation. Make it shine!' },

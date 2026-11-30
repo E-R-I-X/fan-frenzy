@@ -79,6 +79,7 @@ export default function ShowApp({ showId }: { showId: string }) {
             onDaily={daily}
             onSurvival={survival}
             onBattle={() => setScreen({ name: 'battle' })}
+            onRejoin={(code) => setScreen({ name: 'battle', code })}
             onBoard={() => setScreen({ name: 'board' })}
           />
         ) : null}

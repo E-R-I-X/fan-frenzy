@@ -1,7 +1,8 @@
 // "No repeats": every question someone sees is remembered on their device,
 // and it isn't dealt again until they've played every question at that difficulty.
+// A third of each show's questions are kept for the daily challenge and never dealt anywhere else.
 import { load, save } from './storage';
-import { shuffle } from './random';
+import { hashString, shuffle } from './random';
 import { perRound, ROUND_SIZE } from './scoring';
 import type { Difficulty, Mode, Question } from './types';
 
@@ -47,11 +48,41 @@ export function playedCount(show: string, questions: Question[]): number {
   return questions.filter((q) => seen.has(qid(q))).length;
 }
 
-/** Question indexes that can be used at a difficulty in a mode (some are multiple choice only). */
-export function eligible(questions: Question[], mode: Mode, d: Difficulty): number[] {
+/** Share of each difficulty kept for the daily challenge. */
+export const DAILY_SHARE = 1 / 3;
+const dailyCache = new WeakMap<Question[], Set<number>>();
+
+/**
+ * The questions kept for the daily challenge: a third of each difficulty, picked by a fixed shuffle
+ * of the question ids. Adding questions to a show only moves a few in or out.
+ */
+export function dailySet(questions: Question[]): Set<number> {
+  let set = dailyCache.get(questions);
+  if (set) return set;
+  set = new Set<number>();
+  for (const d of [1, 2, 3] as Difficulty[]) {
+    const level = questions
+      .map((q, i) => ({ i, d: q.d, h: hashString(`daily|${qid(q)}`) }))
+      .filter((x) => x.d === d)
+      .sort((a, b) => a.h - b.h || a.i - b.i);
+    level.slice(0, Math.round(level.length * DAILY_SHARE)).forEach((x) => set!.add(x.i));
+  }
+  dailyCache.set(questions, set);
+  return set;
+}
+
+/**
+ * Question indexes that can be used at a difficulty in a mode (some are multiple choice only).
+ * `from` picks the questions for normal play (solo, survival, mixed rounds and battles), the daily
+ * challenge's own set, or all of them.
+ */
+export function eligible(questions: Question[], mode: Mode, d: Difficulty, from: 'play' | 'daily' | 'all' = 'play'): number[] {
+  const daily = from === 'all' ? null : dailySet(questions);
   const out: number[] = [];
   questions.forEach((q, i) => {
-    if (q.d === d && (mode !== 'type' || q.t !== 0)) out.push(i);
+    if (q.d !== d || (mode === 'type' && q.t === 0)) return;
+    if (daily && daily.has(i) !== (from === 'daily')) return;
+    out.push(i);
   });
   return out;
 }
@@ -89,8 +120,15 @@ export function survivalDeck(questions: Question[], rand: () => number = Math.ra
 /**
  * A mixed round across several quizzes. Questions are numbered as if the banks were joined end to end
  * (in the order given). Fresh questions come first, and the quizzes take turns, easy first.
+ * `stale` says which questions to save for last (by default, ones this device has already seen).
  */
-export function mixRound(banks: { id: string; questions: Question[] }[], mode: Mode, length: number, rand: () => number = Math.random): number[] {
+export function mixRound(
+  banks: { id: string; questions: Question[] }[],
+  mode: Mode,
+  length: number,
+  rand: () => number = Math.random,
+  stale?: (bank: number, j: number) => boolean,
+): number[] {
   const offsets: number[] = [];
   let at = 0;
   banks.forEach((b) => {
@@ -101,11 +139,10 @@ export function mixRound(banks: { id: string; questions: Question[] }[], mode: M
   const out: number[] = [];
   ([1, 2, 3] as Difficulty[]).forEach((d, di) => {
     const queues = banks.map((b, bi) => {
-      const seen = seenSet(b.id);
+      const seen = stale ? null : seenSet(b.id);
+      const old = (j: number) => (stale ? stale(bi, j) : seen!.has(qid(b.questions[j])));
       const pool = eligible(b.questions, mode, d);
-      const fresh = pool.filter((j) => !seen.has(qid(b.questions[j])));
-      const stale = pool.filter((j) => seen.has(qid(b.questions[j])));
-      return [...shuffle(fresh, rand), ...shuffle(stale, rand)].map((j) => j + offsets[bi]);
+      return [...shuffle(pool.filter((j) => !old(j)), rand), ...shuffle(pool.filter(old), rand)].map((j) => j + offsets[bi]);
     });
     const order = shuffle(
       banks.map((_, i) => i),

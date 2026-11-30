@@ -1,6 +1,8 @@
 # Records the hosts' voices. Runs by itself when you push changes to questions or host lines,
 # and you can also start it from the Actions tab ("Record host voices" > Run workflow).
 # It only records lines that are new, commits the MP3s to public/voice, and Vercel redeploys.
+# A big batch (thousands of new questions) is recorded over several runs: each run stops after
+# about 100 minutes, saves what it has, and the next hourly run carries on.
 # Every hour it also picks up players' names typed in battles (from Supabase) and records those.
 # For that, add two repository secrets (Settings > Secrets and variables > Actions):
 #   SUPABASE_URL       your project URL, like https://abcd.supabase.co
@@ -71,12 +73,16 @@ jobs:
 
       - name: Record
         if: steps.plan.outputs.count != '0'
+        env:
+          FF_VOICE_MINUTES: '100'
         run: python scripts/voice/speak.py /tmp/voice-jobs.json
 
       - name: Update the list of recordings
+        if: always()
         run: npx --yes tsx@4 scripts/voice/lines.ts manifest
 
       - name: Save recordings
+        if: always()
         run: |
           git add -A public/voice
           if [ -d voice-data ]; then git add -A voice-data; fi

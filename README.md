@@ -2,7 +2,7 @@
 
 Trivia for cartoon, movie, TV and football fans.
 
-- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has around a hundred questions or more, all from the shows and films themselves (no spin-offs).
+- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 170 and 430 questions, with episode-by-episode questions for most shows, all from the shows and films themselves (no spin-offs).
 - **Football:** one ticket on the home page that opens four quizzes, over a thousand questions in all, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
   - **Premier League**
   - **Champions League** (European Cup and Champions League finals)
@@ -12,6 +12,8 @@ Trivia for cartoon, movie, TV and football fans.
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
 - **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard. Playing on consecutive days builds a streak.
+  - A third of every quiz's questions (at each difficulty) are kept for the daily challenge only. They never come up in solo rounds, survival, mixed rounds or battles, so the daily is always fresh.
+  - The daily works through all of its questions before any repeat.
 - **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard.
 - **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question.
 - **Live battles:**
@@ -19,6 +21,8 @@ Trivia for cartoon, movie, TV and football fans.
   - The battle's host picks how many questions (5 to 30), and the quiz host calls out players by name.
   - **Teams:** the battle's host can switch on Team Red against Team Blue. A team scores the average of its players' points, so uneven teams are fair.
   - **Rematch:** the battle's host starts a rematch with new questions in one tap. Other players can ask for one.
+  - **Mixed battles:** start a battle from the Mixed page with any quizzes you like. Each question is read by its own show's host, in that show's scenery.
+  - **Leave and come back:** if you switch apps, lock your phone or lose signal, you stay in the battle. Coming back puts you straight back in, on the same question. The game also offers a **Rejoin** button on the quiz's page. If the host steps away, everyone waits up to two minutes for them to return.
 - **Share your score:** after a round, share a spoiler-free grid of ✅/❌ squares to WhatsApp or anywhere else.
 - **Badges:** 16 to earn (perfect rounds, streaks, survival, playing every quiz, winning a battle). They're kept on the player's device and shown on the home page.
 - **Install on your phone:** the site can be added to the home screen and opens full screen like an app. Chrome on Android shows an **Install** button on the home page. iPhones get a short how-to.
@@ -91,7 +95,7 @@ You don't run anything yourself. When you push changes to questions or host line
 2. records them (`scripts/voice/speak.py`),
 3. commits the MP3s, which makes Vercel redeploy.
 
-The first run records every line and takes about half an hour. Later runs only record what's new. Adding the four football quizzes (as in this version) takes roughly an hour or more, because they have over a thousand questions between them. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
+Each run records for up to 100 minutes, then saves what it has. The hourly schedule picks up where it left off, so a big batch of new questions (like this version's) finishes over several runs, taking a few hours in all. The first run records every line. Later runs only record what's new. GitHub gives private repos 2,000 free Action minutes a month, which covers this. Public repos have no limit. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
 
 - Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`, Bitsy `am_puck`, Zap `am_fenrir`, Encore `af_sarah`, Gadget `af_kore`, Mimi `bf_isabella`, Pip `bm_fable`, Jules `af_aoede`, Kix `af_nova`, Bola `am_michael`). Changing it records everything again in the new voice.
 - If a name comes out wrong, add a respelling to `pronounce` in the show's `index.ts`, e.g. `Aang: 'Ahng'`. It only changes the recordings.
@@ -233,7 +237,14 @@ The player who creates a battle is its host:
 - Their device deals the questions, collects answers and broadcasts the results.
 - Everyone else's device just shows them.
 
-If the host leaves, the battle ends.
+Players who step away (switching apps, a locked screen, lost signal or a reload) stay in the battle:
+- Their place and score are saved on the device for three hours, and the battle's code is kept in the address bar.
+- When they come back, the app reconnects by itself and catches up: the lobby, the current question with the time left, or the results.
+- While a player is away, the host doesn't wait for their answer.
+- If the host steps away, everyone sees "Waiting for … to come back". When the host returns, the battle carries on from where it was. Only if the host is gone for more than two minutes does the battle end.
+- Pressing **Leave** really leaves, and forgets the saved battle.
+
+In a mixed battle, the host picks the quizzes. Every player then sees each question in its own show's scenery, with that show's host and voice.
 
 In a team battle, players are put on Team Red and Team Blue in the order they joined, and anyone can switch before the start. The teams are fixed when the battle starts. A rematch keeps the same teams and deals questions that haven't come up yet in that battle.
 

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import HostBubble from './HostBubble';
 import ShowScene from './ShowScene';
 import Switch from './Switch';
-import { BackIcon } from './Battle';
+import { BackIcon, forgetBattle, savedBattle } from './Battle';
 import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
 import { greeting } from '@/lib/host';
 import { bestKey, MODES, ROUND_LENGTHS } from '@/lib/scoring';
@@ -21,6 +21,7 @@ export default function ShowMenu({
   onSurvival,
   onBattle,
   onBoard,
+  onRejoin,
 }: {
   show: ShowConfig;
   onPlay: (mode: Mode) => void;
@@ -28,6 +29,7 @@ export default function ShowMenu({
   onSurvival: () => void;
   onBattle: () => void;
   onBoard: () => void;
+  onRejoin: (code: string) => void;
 }) {
   const settings = useSettings();
   // values that only exist in the browser are read after mounting, to keep server and client HTML identical
@@ -37,6 +39,7 @@ export default function ShowMenu({
     daily: RoundResult | null;
     listen: boolean;
     wait: string;
+    rejoin: string | null;
   } | null>(null);
 
   const refresh = () =>
@@ -46,6 +49,7 @@ export default function ShowMenu({
       daily: dailyResult(show.id, dayKey()),
       listen: canListen(),
       wait: untilTomorrow(),
+      rejoin: savedBattle(show.id)?.code ?? null,
     });
 
   const [voice, setVoice] = useState<VoiceKind | null>(null);
@@ -106,6 +110,27 @@ export default function ShowMenu({
           </div>
         </article>
 
+        {client?.rejoin ? (
+          <div className="card panel rejoin">
+            <h2 className="title">You&apos;re still in battle {client.rejoin}</h2>
+            <p>Jump back in where you left off.</p>
+            <div className="row">
+              <button type="button" className="btn btn-sun" onClick={() => onRejoin(client.rejoin!)}>
+                Rejoin battle
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  forgetBattle();
+                  refresh();
+                }}
+              >
+                Leave it
+              </button>
+            </div>
+          </div>
+        ) : null}
         <div className="cards3">
           <div className="card panel daily">
             <h2 className="title">Daily challenge</h2>
