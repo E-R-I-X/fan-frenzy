@@ -285,3 +285,44 @@ export function MacaronDial(props: DialProps) {
     />
   );
 }
+
+const FOOTBALL_LOOKS = {
+  floodlit: { ink: '#12172b', rim: '#4b2a9e', trim: '#9fe8c0', face: ['#f7f9ff', '#dfe6fb'] as [string, string] },
+  starnight: { ink: '#0e1a33', rim: '#1d3a8a', trim: '#e6ecfb', face: ['#f7f9ff', '#dde6fb'] as [string, string] },
+  golden: { ink: '#2a1608', rim: '#d2601a', trim: '#ffe27a', face: ['#fffaf2', '#fbe6cc'] as [string, string] },
+  pitch: { ink: '#0f2a14', rim: '#1f8f4a', trim: '#ffffff', face: ['#f6fff7', '#d9f2dd'] as [string, string] },
+};
+
+/** Football themes: a stadium-clock dial with stud marks and a little emblem on top. */
+export function Matchday(props: DialProps & { variant: keyof typeof FOOTBALL_LOOKS }) {
+  const { variant, ...rest } = props;
+  const L = FOOTBALL_LOOKS[variant];
+  const studs = Array.from({ length: 12 }, (_, i) => {
+    const p = at(i * 30, 72);
+    return <circle key={i} cx={p.x} cy={p.y} r={i % 3 ? 3.5 : 5.5} fill={L.trim} stroke={L.ink} strokeWidth="2" />;
+  });
+  const stars =
+    variant === 'starnight'
+      ? Array.from({ length: 8 }, (_, i) => {
+          const p = at(i * 45 + 15, 72);
+          return <path key={`s${i}`} d={`M${p.x} ${p.y - 5}l1.5 3.5 3.5.5-2.6 2.4.7 3.6-3.1-1.8-3.1 1.8.7-3.6-2.6-2.4 3.5-.5z`} fill="#ffe27a" stroke={L.ink} strokeWidth="1.2" />;
+        })
+      : null;
+  const top =
+    variant === 'starnight' ? (
+      <path d="M90 6h20v10c0 7-4 11-10 11s-10-4-10-11zM84 8c-6 0-6 10 2 11M116 8c6 0 6 10-2 11M96 27h8v4h-8z" fill="#e6ebf2" stroke={L.ink} strokeWidth="2.6" strokeLinejoin="round" />
+    ) : variant === 'golden' ? (
+      <path d="M86 14h10l2 5c4 0 12 1 16 3 3 1 4 3 3 5H86c-2 0-3-1-3-3v-7c0-2 1-3 3-3z" fill="#ff6b5b" stroke={L.ink} strokeWidth="2.6" strokeLinejoin="round" />
+    ) : variant === 'floodlit' ? (
+      <g stroke={L.ink} strokeWidth="2.6" strokeLinejoin="round">
+        <circle cx="96" cy="16" r="9" fill="#e6ebf2" />
+        <path d="M104 12h14v8h-12" fill="#e6ebf2" />
+      </g>
+    ) : (
+      <g stroke={L.ink} strokeWidth="2.4">
+        <circle cx="100" cy="14" r="11" fill="#fff" />
+        <path d="M100 9l4.5 3.3-1.7 5.2h-5.6l-1.7-5.2z" fill={L.ink} />
+      </g>
+    );
+  return <Dial {...rest} look={{ id: `foot-${variant}`, ink: L.ink, rim: L.rim, face: L.face, trim: <>{studs}{stars}</>, top }} />;
+}

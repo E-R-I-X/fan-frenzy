@@ -18,12 +18,14 @@ export default function ShowMenu({
   show,
   onPlay,
   onDaily,
+  onSurvival,
   onBattle,
   onBoard,
 }: {
   show: ShowConfig;
   onPlay: (mode: Mode) => void;
   onDaily: () => void;
+  onSurvival: () => void;
   onBattle: () => void;
   onBoard: () => void;
 }) {
@@ -63,8 +65,8 @@ export default function ShowMenu({
   return (
     <section className="band">
       <div className="wrap">
-        <Link className="pill back" href="/">
-          <BackIcon /> All shows
+        <Link className="pill back" href={show.kind === 'Football' ? '/#football' : '/'}>
+          <BackIcon /> {show.kind === 'Football' ? 'All football quizzes' : 'All shows'}
         </Link>
         <article className="show card">
           <div className="scene">
@@ -73,7 +75,10 @@ export default function ShowMenu({
           <div className="show-body">
             <h1>{show.name}</h1>
             <p className="lede">
-              Questions from {show.place}, all from the show itself. Each round deals {settings.length}, starting easy and ending at expert.
+              {show.kind === 'Football'
+                ? `Questions on ${show.place}, checked against the record books.`
+                : `Questions from ${show.place}, all from the show itself.`}{' '}
+              Each round deals {settings.length}, starting easy and ending at expert.
             </p>
             <HostBubble host={show.host} text={client?.hello ?? ''} />
             <div className="lengths" role="group" aria-label="Questions per round">
@@ -121,6 +126,21 @@ export default function ShowMenu({
                 </button>
               </>
             )}
+          </div>
+          <div className="card panel survival">
+            <h2 className="title">Survival</h2>
+            <p>
+              Keep going until you get three wrong. The questions get harder as you go.
+              {client?.best[`${show.id}-survival`] ? (
+                <>
+                  {' '}
+                  Your best: <b>{client.best[`${show.id}-survival`].toLocaleString('en-US')}</b>.
+                </>
+              ) : null}
+            </p>
+            <button type="button" className="btn btn-sun" onClick={onSurvival}>
+              Play survival
+            </button>
           </div>
           <div className="card panel">
             <h2 className="title">Battle a friend</h2>
@@ -203,7 +223,7 @@ export default function ShowMenu({
   );
 }
 
-function GridIcon() {
+export function GridIcon() {
   return (
     <svg viewBox="0 0 40 40" width="34" height="34" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
       <rect x="5" y="5" width="13" height="13" rx="3" fill="#ff8f80" />
@@ -214,7 +234,7 @@ function GridIcon() {
   );
 }
 
-function TypeIcon() {
+export function TypeIcon() {
   return (
     <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
       <rect x="3" y="9" width="34" height="22" rx="6" fill="#eaf8fd" stroke="currentColor" strokeWidth="2.5" />

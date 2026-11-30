@@ -171,7 +171,37 @@ const TV: Record<string, string> = {
     '<path d="M60 4v32" fill="none" style="stroke-width:3"/><circle cx="60" cy="6" r="5" fill="#fff"/><circle cx="60" cy="72" r="38" fill="#2fb5e8"/><circle cx="60" cy="72" r="25" fill="#ffd23f"/><circle cx="60" cy="72" r="8" fill="#fff"/><path class="h" d="M32 58a30 30 0 0 1 14-14"/>',
 };
 
+
+// Football drawings: generic kit only, no club or competition designs.
+const FOOTBALL: Record<string, string> = {
+  ball:
+    '<circle cx="60" cy="60" r="47" fill="#fff"/><path d="M60.0 47.0L60.0 26.9M72.4 56.0L91.5 49.8M67.6 70.5L79.5 86.8M52.4 70.5L40.5 86.8M47.6 56.0L28.5 49.8" fill="none" style="stroke-width:2.5"/><path d="M60.0 47.0L72.4 56.0L67.6 70.5L52.4 70.5L47.6 56.0z" fill="#1b1b1f"/><path d="M74.4 40.2L71.3 30.7L79.4 24.8L87.5 30.7L84.4 40.2zM83.3 67.6L91.4 61.7L99.5 67.6L96.4 77.1L86.4 77.1zM60.0 84.5L68.1 90.4L65.0 99.9L55.0 99.9L51.9 90.4zM36.7 67.6L33.6 77.1L23.6 77.1L20.5 67.6L28.6 61.7zM45.6 40.2L35.6 40.2L32.5 30.7L40.6 24.8L48.7 30.7z" fill="#1b1b1f" style="stroke-width:2.5"/><path class="h" d="M30 40a36 36 0 0 1 16-14"/>',
+  cleat:
+    '<path d="M20 36h24l8 18c12 2 30 4 44 10 10 4 14 10 12 16-1 4-4 6-8 6H22c-6 0-8-4-8-8V44c0-5 3-8 6-8z" fill="#ff6b5b"/><path d="M14 80h96" fill="none"/><path d="M48 58l6-6M56 60l6-6M64 62l6-6" fill="none" style="stroke:#fff;stroke-width:3"/><path d="M24 60h18M24 68h22" fill="none" style="stroke:#fff;stroke-width:4"/><g fill="#22313f"><rect x="24" y="86" width="7" height="9" rx="2"/><rect x="44" y="86" width="7" height="9" rx="2"/><rect x="72" y="86" width="7" height="9" rx="2"/><rect x="92" y="86" width="7" height="9" rx="2"/></g>',
+  tactics:
+    '<rect x="22" y="16" width="76" height="94" rx="8" fill="#2fb36a"/><rect x="44" y="8" width="32" height="14" rx="4" fill="#c9d6df"/><g fill="none" style="stroke:#fff;stroke-width:4"><path d="M34 40l12 12M46 40l-12 12"/><circle cx="80" cy="90" r="7"/><path d="M42 60q10 26 30 26" style="stroke:#fff;stroke-width:3;stroke-dasharray:5 5"/><path d="M66 82l7 4-6 6" style="stroke:#fff;stroke-width:3"/><path d="M30 76h22M60 30h28" style="stroke:#fff;stroke-width:2;opacity:.6"/></g>',
+  gloves:
+    '<path d="M40 104V70c-8-6-12-16-10-24l4-22c1-5 9-5 9 1l-1 20 3-32c1-6 10-6 10 0l-1 32 4-34c1-6 10-6 10 0l-1 34 4-28c1-6 10-5 10 1l-3 30 6-10c3-5 11-2 9 4L86 72v32z" fill="#ffd23f"/><rect x="36" y="100" width="54" height="14" rx="4" fill="#2f7fc4"/><path d="M48 74h28" fill="none" style="stroke:#e0a800;stroke-width:3"/>',
+  net:
+    '<path d="M20 38v62M32 38v62M44 38v62M56 38v62M68 38v62M80 38v62M92 38v62M104 38v62M14 50h92M14 62h92M14 74h92M14 86h92" fill="none" style="stroke:#9aa4b2;stroke-width:1.5"/><path d="M10 104V30h100v74" fill="none" style="stroke-width:7"/><path d="M10 104V30h100v74" fill="none" style="stroke:#fff;stroke-width:3"/><path d="M2 106h116" fill="none" style="stroke:#2fb36a;stroke-width:5"/>',
+  bigcup:
+    '<path d="M40 22c-24 0-30 30-6 36M80 22c24 0 30 30 6 36" fill="none" style="stroke-width:11"/><path d="M40 22c-24 0-30 30-6 36M80 22c24 0 30 30 6 36" fill="none" style="stroke:#e6ebf2;stroke-width:5"/><path d="M38 12h44v28c0 18-10 30-22 30S38 58 38 40z" fill="#e6ebf2"/><path d="M54 70h12v14H54z" fill="#c9d1db"/><path d="M40 84h40l6 18H34z" fill="#c9d1db"/><path class="h" d="M46 20v20"/>',
+  medal:
+    '<path d="M36 8h18l12 40H48zM84 8H66L54 48h18z" fill="#2f7fc4"/><path d="M48 8h6l12 40h-6z" fill="#ff6b5b" class="n"/><circle cx="60" cy="78" r="28" fill="#dfe6ee"/><circle cx="60" cy="78" r="18" fill="#c9d1db"/><path d="M60 66l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff" style="stroke-width:2"/>',
+  stadium:
+    '<path d="M18 50V20M102 50V20" fill="none" style="stroke-width:4"/><rect x="10" y="12" width="16" height="10" rx="2" fill="#fff6c4"/><rect x="94" y="12" width="16" height="10" rx="2" fill="#fff6c4"/><path d="M6 68c0-14 24-24 54-24s54 10 54 24v22c0 10-24 18-54 18S6 100 6 90z" fill="#8a96a8"/><ellipse cx="60" cy="74" rx="40" ry="14" fill="#2fb36a"/><path d="M60 60v28M28 74h64" fill="none" style="stroke:#fff;stroke-width:2"/><ellipse cx="60" cy="74" rx="8" ry="3" fill="none" style="stroke:#fff;stroke-width:2"/>',
+  shirt:
+    '<path d="M38 14l22 8 22-8 26 16-12 20-12-6v64H36V44l-12 6-12-20z" fill="#2f7fc4"/><path d="M48 18q12 12 24 0" fill="none" style="stroke:#fff;stroke-width:4"/><path d="M12 30l12 20M108 30l-12 20" fill="none" style="stroke:#fff;stroke-width:4"/><path d="M52 52h16v36H52z" fill="#fff" class="n" opacity=".85"/>',
+  globe:
+    '<circle cx="60" cy="60" r="46" fill="#5ab0f0"/><path d="M34 34c10-6 20 0 18 8s-12 6-10 16-10 14-16 6-4-24 8-30zM66 26c14 0 26 8 30 22-6 4-12-2-18 4s2 16-6 20-14-8-12-18 0-28 6-28zM58 86c6-4 16 0 18 8-6 6-14 6-20 2z" fill="#2fb36a" style="stroke-width:2.5"/><ellipse cx="60" cy="60" rx="20" ry="46" fill="none" style="stroke:#fff;stroke-width:2;opacity:.6"/><path d="M14 60h92" fill="none" style="stroke:#fff;stroke-width:2;opacity:.6"/>',
+  card:
+    '<rect x="22" y="22" width="44" height="64" rx="6" fill="#ffd23f" transform="rotate(-14 44 54)"/><rect x="56" y="34" width="44" height="64" rx="6" fill="#e23b2e" transform="rotate(12 78 66)"/><path class="h" d="M30 30l2 14" transform="rotate(-14 44 54)"/>',
+  cornerflag:
+    '<path d="M36 112V14" fill="none" style="stroke-width:5"/><path d="M38 14l50 14-50 16z" fill="#ffd23f"/><path d="M38 14l50 14-50 16" fill="none"/><path d="M38 22l30 8" fill="none" style="stroke:#e23b2e;stroke-width:6" class="n"/><path d="M10 112a26 26 0 0 1 52 0" fill="none" style="stroke:#fff;stroke-width:4"/><path d="M4 112h112" fill="none" style="stroke:#2fb36a;stroke-width:6"/>',
+};
+
 export const SPRITES: Record<string, string> = {
+  ...FOOTBALL,
   ...TV,
   ...ELEMENTS,
   ...MORE,

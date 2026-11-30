@@ -370,3 +370,80 @@ export function ParisScene({ uid }: { uid: string }) {
     </svg>
   );
 }
+
+const STADIUM_SKY: Record<string, [string, string, string]> = {
+  floodlit: ['#120c33', '#2a1a5e', '#4b2a9e'],
+  starnight: ['#081230', '#0e1f4d', '#1d3a8a'],
+  golden: ['#ff9a5a', '#ffc46b', '#ffe3a3'],
+  pitch: ['#5ab0f0', '#8fd0ff', '#d4efff'],
+};
+
+/** Football: a stadium with stands, floodlights and a striped pitch. Each competition gets its own sky. */
+export function StadiumScene({ uid, variant }: { uid: string; variant: 'floodlit' | 'starnight' | 'golden' | 'pitch' }) {
+  const sky = `ssky-${uid}`;
+  const beam = `sbeam-${uid}`;
+  const [a, b, c] = STADIUM_SKY[variant];
+  const night = variant === 'floodlit' || variant === 'starnight';
+  const crowd = [];
+  const colors = ['#ff6b5b', '#ffd23f', '#5ab0f0', '#fff', '#2fd8a6', '#c6b5ff'];
+  for (let row = 0; row < 4; row++)
+    for (let i = 0; i < 40; i++) crowd.push(<circle key={`${row}-${i}`} cx={8 + i * 12 + (row % 2) * 6} cy={150 + row * 12} r="3.2" fill={colors[(i * 7 + row * 3) % 6]} />);
+  const stripes = [];
+  for (let i = 0; i < 8; i++) stripes.push(<path key={i} d={`M${-80 + i * 80} 320L${130 + i * 28} 206h28L${-40 + i * 80 + 40} 320z`} fill={i % 2 ? '#2f9e4f' : '#36b05a'} />);
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={a} />
+          <stop offset=".6" stopColor={b} />
+          <stop offset="1" stopColor={c} />
+        </linearGradient>
+        <linearGradient id={beam} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fffbe0" stopOpacity=".55" />
+          <stop offset="1" stopColor="#fffbe0" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${sky})`} />
+      {variant === 'starnight'
+        ? [[60, 40], [140, 24], [210, 60], [300, 30], [380, 56], [440, 22], [110, 90], [350, 100]].map(([x, y]) => (
+            <path key={`${x}-${y}`} d={`M${x} ${y - 7}l2 5 5 .7-3.7 3.4 1 5-4.3-2.5-4.3 2.5 1-5-3.7-3.4 5-.7z`} fill="#ffe27a" />
+          ))
+        : null}
+      {variant === 'golden' ? <circle cx="380" cy="100" r="40" fill="#fff2c4" opacity=".9" /> : null}
+      {variant === 'pitch' ? (
+        <g fill="#fff" opacity=".9">
+          <ellipse cx="100" cy="60" rx="46" ry="12" />
+          <ellipse cx="360" cy="44" rx="56" ry="12" />
+        </g>
+      ) : null}
+      {night ? (
+        <>
+          <path d="M40 20l-30 170h120z" fill={`url(#${beam})`} />
+          <path d="M440 20l-100 170h130z" fill={`url(#${beam})`} />
+        </>
+      ) : null}
+      <g stroke="#12172b" strokeWidth="4">
+        <path d="M40 30v110M440 30v110" />
+        <rect x="22" y="14" width="36" height="20" rx="3" fill="#fffbe0" />
+        <rect x="422" y="14" width="36" height="20" rx="3" fill="#fffbe0" />
+      </g>
+      <path d="M0 120l40-12h400l40 12v90H0z" fill={night ? '#2a2f45' : '#6b7690'} stroke="#12172b" strokeWidth="4" />
+      <g>{crowd}</g>
+      <path d="M0 200h480v120H0z" fill="#36b05a" />
+      {stripes}
+      <g fill="none" stroke="#fff" strokeWidth="3" opacity=".9">
+        <path d="M0 206h480" />
+        <path d="M240 206v114" />
+        <ellipse cx="240" cy="268" rx="70" ry="26" />
+      </g>
+      <path d="M0 200h480" stroke="#12172b" strokeWidth="4" />
+      {variant === 'floodlit' ? place('ball', 196, 196, 0.72) : null}
+      {variant === 'starnight' ? place('bigcup', 186, 150, 0.9) : null}
+      {variant === 'golden' ? place('trophy', 186, 150, 0.9) : null}
+      {variant === 'pitch' ? place('globe', 120, 196, 0.6) : null}
+      {variant === 'pitch' ? place('ball', 290, 220, 0.5) : null}
+      {variant === 'floodlit' ? place('cornerflag', 380, 190, 0.6) : null}
+      {variant === 'golden' ? place('cleat', 330, 230, 0.55) : null}
+    </svg>
+  );
+}

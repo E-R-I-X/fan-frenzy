@@ -1,12 +1,18 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import BadgeToast from './BadgeToast';
 import HostBubble from './HostBubble';
+import ReportQuestion from './ReportQuestion';
+import ShareBar from './ShareBar';
 import Sprite from './Sprite';
+import { recordRound, type Badge } from '@/lib/badges';
 import { saveDailyResult, untilTomorrow } from '@/lib/daily';
-import { resultLine } from '@/lib/host';
+import { resultLine, survivalLine } from '@/lib/host';
 import { postScore } from '@/lib/online';
 import { bestKey, rankIndex, ROUND_SIZE } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
+import { shareText } from '@/lib/share';
+import { SHOWS } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
 import { say } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
@@ -15,6 +21,11 @@ import type { RoundResult, ShowConfig } from '@/lib/types';
 
 const BEST_KEY = 'ff-best';
 
+/** Survival has no fixed length, so its ranks go by how many you got right. */
+function survivalRank(correct: number): 0 | 1 | 2 | 3 {
+  return correct >= 25 ? 0 : correct >= 15 ? 1 : correct >= 7 ? 2 : 3;
+}
+
 export default function Results({
   show,
   result,
@@ -22,6 +33,7 @@ export default function Results({
   onSwitch,
   onMenu,
   onBoard,
+  ownerOf,
 }: {
   show: ShowConfig;
   result: RoundResult;
@@ -29,21 +41,32 @@ export default function Results({
   onSwitch: () => void;
   onMenu: () => void;
   onBoard: () => void;
+  /** Mixed rounds: which show each question came from. */
+  ownerOf?: (qi: number) => ShowConfig;
 }) {
   const settings = useSettings();
-  const rank = rankIndex(result.correct, result.total);
+  const survival = result.kind === 'survival';
+  const mix = !!ownerOf;
+  const rank = survival ? survivalRank(result.correct) : rankIndex(result.correct, result.total);
   const r = show.ranks[rank];
-  const [hostText] = useState(() => resultLine(show.host, rank, result.correct, result.total));
+  const [hostText] = useState(() => (survival ? survivalLine(show.host, rank, result.correct) : resultLine(show.host, rank, result.correct, result.total)));
   const [best, setBest] = useState<{ value: number; isNew: boolean }>({ value: result.score, isNew: false });
   const [name, setName] = useState(settings.name);
   const [post, setPost] = useState<'idle' | 'posting' | 'posted' | 'error'>('idle');
+  const [badges, setBadges] = useState<Badge[]>([]);
+  const recorded = useRef(false);
 
   useEffect(() => {
+    // once per round (React may run this twice while developing)
+    if (recorded.current) return;
+    recorded.current = true;
     sfx.fanfare();
+    const played = mix ? [...new Set(result.log.map((l) => ownerOf!(l.qi).id))] : [show.id];
+    setBadges(recordRound(result, show.questions, played, SHOWS, mix));
     if (result.kind === 'daily') saveDailyResult(result);
     else {
       const all = load<Record<string, number>>(BEST_KEY, {});
-      const key = bestKey(result.show, result.mode, result.total);
+      const key = survival ? `${result.show}-survival` : bestKey(result.show, result.mode, result.total);
       const prev = all[key] || 0;
       if (result.score > prev) {
         all[key] = result.score;
@@ -56,6 +79,16 @@ export default function Results({
   }, []);
 
   const avg = result.log.length ? result.log.reduce((n, l) => n + l.secs, 0) / result.log.length : 0;
+  // only standard rounds go on the leaderboards, so everyone is scored the same way
+  const postable = !mix && (survival || result.total === ROUND_SIZE);
+  const share = shareText({
+    title: `${show.name}${result.kind === 'daily' ? ` · Daily ${result.day ?? ''}` : survival ? ' · Survival' : ''}`.trim(),
+    score: result.score,
+    correct: result.correct,
+    total: result.total,
+    log: result.log,
+    survival,
+  });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -91,10 +124,8 @@ export default function Results({
 
           <div className="stats">
             <div>
-              <b>
-                {result.correct}/{result.total}
-              </b>
-              <span>Correct</span>
+              <b>{survival ? result.correct : `${result.correct}/${result.total}`}</b>
+              <span>{survival ? 'Right before you ran out of lives' : 'Correct'}</span>
             </div>
             <div>
               <b>{result.bestStreak}</b>
@@ -106,15 +137,29 @@ export default function Results({
             </div>
             <div>
               <b>{result.kind === 'daily' ? untilTomorrow() : best.value.toLocaleString('en-US')}</b>
-              <span>{result.kind === 'daily' ? 'Until the next daily challenge' : result.total === ROUND_SIZE ? 'Your best, this mode' : `Your best, ${result.total}-question rounds`}</span>
+              <span>
+                {result.kind === 'daily'
+                  ? 'Until the next daily challenge'
+                  : survival
+                    ? 'Your best survival score'
+                    : result.total === ROUND_SIZE
+                      ? 'Your best, this mode'
+                      : `Your best, ${result.total}-question rounds`}
+              </span>
             </div>
           </div>
 
-          {onlineReady && result.total !== ROUND_SIZE ? (
+          <BadgeToast badges={badges} />
+
+          {onlineReady && mix ? (
+            <p className="note">Mixed rounds aren&apos;t on the leaderboards, because everyone picks different quizzes.</p>
+          ) : onlineReady && !postable ? (
             <p className="note">The all-time leaderboard is for 10-question rounds, so everyone is scored the same way.</p>
           ) : onlineReady ? (
             <form className="post" onSubmit={submit}>
-              <label htmlFor="post-name">{result.kind === 'daily' ? "Post to today's leaderboard" : 'Post to the all-time leaderboard'}</label>
+              <label htmlFor="post-name">
+                {result.kind === 'daily' ? "Post to today's leaderboard" : survival ? 'Post to the survival leaderboard' : 'Post to the all-time leaderboard'}
+              </label>
               <div className="row">
                 <input
                   id="post-name"
@@ -146,9 +191,11 @@ export default function Results({
                 <button type="button" className="btn btn-sun" onClick={onAgain}>
                   Play again
                 </button>
-                <button type="button" className="btn" onClick={onSwitch}>
-                  {result.mode === 'mcq' ? 'Try straight answers' : 'Try multiple choice'}
-                </button>
+                {survival ? null : (
+                  <button type="button" className="btn" onClick={onSwitch}>
+                    {result.mode === 'mcq' ? 'Try straight answers' : 'Try multiple choice'}
+                  </button>
+                )}
                 <button type="button" className="btn" onClick={onMenu}>
                   Menu
                 </button>
@@ -156,18 +203,23 @@ export default function Results({
             )}
           </div>
 
+          <ShareBar text={share} path={mix ? '/mix' : `/${show.id}`} />
+
           <h2 className="sub">Your answers</h2>
           <ol className="review">
             {result.log.map((l, n) => {
               const q = show.questions[l.qi];
+              const from = ownerOf ? ownerOf(l.qi) : show;
               return (
                 <li key={n} className={l.ok ? 'ok' : 'no'}>
                   <span className="mk">{l.ok ? '✓' : '✗'}</span>
                   <div>
                     <b>{q.q}</b>
                     <small>
+                      {mix ? `${from.name} · ` : ''}
                       {l.ok ? '' : `You: ${l.given || 'no answer'} · `}Answer: {q.a}
                     </small>
+                    <ReportQuestion show={from.id} question={q} compact />
                   </div>
                   <span className="pts">+{l.pts.toLocaleString('en-US')}</span>
                 </li>

@@ -88,7 +88,8 @@ export function typedNames(): string[] {
 /** Every name to record, plus the "Player N" stand-ins and the fallback "Someone". */
 export function allNames(): string[] {
   const slots = Array.from({ length: 12 }, (_, i) => `Player ${i + 1}`);
-  return [...SEED_NAMES, ...typedNames(), ...slots, 'Someone'];
+  // "Team Red wins the battle!" in team battles
+  return [...SEED_NAMES, ...typedNames(), ...slots, 'Someone', 'Team Red', 'Team Blue'];
 }
 
 async function fetchNames() {

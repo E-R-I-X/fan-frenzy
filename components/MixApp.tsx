@@ -1,0 +1,201 @@
+'use client';
+// Mixed rounds: pick two or more quizzes, and each question is asked (and read) by its own show's host.
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import Backdrop from './Backdrop';
+import { BackIcon } from './Battle';
+import Game from './Game';
+import Results from './Results';
+import { GridIcon, TypeIcon } from './ShowMenu';
+import SiteHeader from './SiteHeader';
+import { mixRound } from '@/lib/deck';
+import { MIX_RANKS } from '@/lib/mix';
+import { MODES, ROUND_LENGTHS } from '@/lib/scoring';
+import { getSettings, updateSettings, useSettings } from '@/lib/settings';
+import { SHOWS } from '@/lib/shows';
+import { sfx } from '@/lib/sfx';
+import { preloadVoicePacks, setVoicePack } from '@/lib/speech';
+import { load, save } from '@/lib/storage';
+import type { Mode, RoundResult, ShowConfig, ThemeId } from '@/lib/types';
+
+const PICK_KEY = 'ff-mix';
+
+interface Deck {
+  show: ShowConfig;
+  banks: ShowConfig[];
+  offsets: number[];
+  ids: number[];
+  mode: Mode;
+}
+
+type Screen = { name: 'pick' } | { name: 'play'; deck: Deck; key: number } | { name: 'results'; deck: Deck; result: RoundResult };
+
+function buildDeck(picked: ShowConfig[], mode: Mode, length: number): Deck {
+  const offsets: number[] = [];
+  let at = 0;
+  picked.forEach((s) => {
+    offsets.push(at);
+    at += s.questions.length;
+  });
+  const first = picked[0];
+  const show: ShowConfig = {
+    ...first,
+    id: 'mix',
+    name: 'Mixed round',
+    kind: 'Mix',
+    place: 'all your picks',
+    questions: picked.flatMap((s) => s.questions),
+    ranks: MIX_RANKS,
+    medals: ['trophy', 'star', 'screen'],
+  };
+  return { show, banks: picked, offsets, ids: mixRound(picked, mode, length), mode };
+}
+
+function ownerFinder(deck: Deck) {
+  return (qi: number): ShowConfig => {
+    for (let i = deck.offsets.length - 1; i >= 0; i--) if (qi >= deck.offsets[i]) return deck.banks[i];
+    return deck.banks[0];
+  };
+}
+
+export default function MixApp() {
+  const settings = useSettings();
+  const [picked, setPicked] = useState<string[]>([]);
+  const [screen, setScreen] = useState<Screen>({ name: 'pick' });
+  const [theme, setTheme] = useState<ThemeId | 'hub'>('hub');
+
+  useEffect(() => {
+    const saved = load<string[]>(PICK_KEY, []).filter((id) => SHOWS.some((s) => s.id === id));
+    setPicked(saved);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
+
+  const owner = useMemo(() => (screen.name === 'pick' ? null : ownerFinder(screen.deck)), [screen]);
+
+  const toggle = (id: string) => {
+    const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
+    setPicked(next);
+    save(PICK_KEY, next);
+  };
+
+  const start = (mode: Mode) => {
+    const chosen = SHOWS.filter((s) => picked.includes(s.id));
+    if (chosen.length < 2) return;
+    preloadVoicePacks([...new Set(chosen.map((s) => s.host.voice))]);
+    setVoicePack(chosen[0].host.voice);
+    sfx.go();
+    setScreen({ name: 'play', deck: buildDeck(chosen, mode, getSettings().length), key: Date.now() });
+  };
+
+  const back = () => {
+    setTheme('hub');
+    setScreen({ name: 'pick' });
+  };
+
+  const groups: { title: string; shows: ShowConfig[] }[] = [
+    { title: 'Cartoons, movies & TV', shows: SHOWS.filter((s) => s.kind !== 'Football') },
+    { title: 'Football', shows: SHOWS.filter((s) => s.kind === 'Football') },
+  ];
+
+  return (
+    <div className="app" data-theme={theme}>
+      <Backdrop theme={theme} />
+      <SiteHeader />
+      <main>
+        {screen.name === 'pick' ? (
+          <section className="band">
+            <div className="wrap narrow">
+              <Link className="pill back" href="/">
+                <BackIcon /> All shows
+              </Link>
+              <div className="card panel mixpick">
+                <h1 className="title">Mixed round</h1>
+                <p className="lede">Pick two or more quizzes. Each question is asked by its own host, easy first and expert last.</p>
+                {groups.map((g) => (
+                  <div key={g.title} className="mixgroup">
+                    <h2 className="sub">{g.title}</h2>
+                    <div className="mixchips">
+                      {g.shows.map((s) => (
+                        <button key={s.id} type="button" className="mixchip" data-theme={s.theme} aria-pressed={picked.includes(s.id)} onClick={() => toggle(s.id)}>
+                          {picked.includes(s.id) ? '✓ ' : ''}
+                          {s.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <div className="row">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      const all = picked.length === SHOWS.length ? [] : SHOWS.map((s) => s.id);
+                      setPicked(all);
+                      save(PICK_KEY, all);
+                    }}
+                  >
+                    {picked.length === SHOWS.length ? 'Clear all' : 'Pick everything'}
+                  </button>
+                </div>
+                <div className="lengths" role="group" aria-label="Questions per round">
+                  <span>Questions per round</span>
+                  <div>
+                    {ROUND_LENGTHS.map((n) => (
+                      <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {picked.length < 2 ? <p className="note">Pick at least two quizzes to start.</p> : null}
+                <div className="modes">
+                  {(['mcq', 'type'] as Mode[]).map((m) => (
+                    <button key={m} type="button" className="mode" data-mode={m} disabled={picked.length < 2} onClick={() => start(m)}>
+                      <span className="mi">{m === 'mcq' ? <GridIcon /> : <TypeIcon />}</span>
+                      <span>
+                        <b>{MODES[m].label}</b>
+                        <small>{MODES[m].blurb}</small>
+                      </span>
+                      <span className="best">Play</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
+        {screen.name === 'play' && owner ? (
+          <Game
+            key={screen.key}
+            show={screen.deck.show}
+            mode={screen.deck.mode}
+            kind="solo"
+            ids={screen.deck.ids}
+            ownerOf={owner}
+            onQuestion={(i) => setTheme(owner(screen.deck.ids[i]).theme)}
+            onFinish={(result) => {
+              setVoicePack(screen.deck.show.host.voice);
+              setTheme(screen.deck.show.theme);
+              setScreen({ name: 'results', deck: screen.deck, result });
+            }}
+            onQuit={back}
+          />
+        ) : null}
+        {screen.name === 'results' && owner ? (
+          <Results
+            show={screen.deck.show}
+            result={screen.result}
+            ownerOf={owner}
+            onAgain={() => start(screen.deck.mode)}
+            onSwitch={() => start(screen.deck.mode === 'mcq' ? 'type' : 'mcq')}
+            onMenu={back}
+            onBoard={back}
+          />
+        ) : null}
+      </main>
+    </div>
+  );
+}

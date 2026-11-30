@@ -1,18 +1,36 @@
 # Fan Frenzy
 
-Trivia for cartoon, movie and TV fans. Ten shows so far: **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has around a hundred questions or more, all from the shows and films themselves (no spin-offs).
+Trivia for cartoon, movie, TV and football fans.
+
+- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has around a hundred questions or more, all from the shows and films themselves (no spin-offs).
+- **Football:** one ticket on the home page that opens four quizzes, over a thousand questions in all, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
+  - **Premier League**
+  - **Champions League** (European Cup and Champions League finals)
+  - **Europe's Top Leagues** (La Liga, Serie A, the Bundesliga and Ligue 1)
+  - **Football Knowledge** (World Cups, the Euros, AFCON, the Ballon d'Or and the Laws of the Game)
 
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
-- **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard.
-- **Live battles:** create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus. The battle's host picks how many questions (5 to 30), and the quiz host calls out players by name.
+- **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard. Playing on consecutive days builds a streak.
+- **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard.
+- **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question.
+- **Live battles:**
+  - Create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
+  - The battle's host picks how many questions (5 to 30), and the quiz host calls out players by name.
+  - **Teams:** the battle's host can switch on Team Red against Team Blue. A team scores the average of its players' points, so uneven teams are fair.
+  - **Rematch:** the battle's host starts a rematch with new questions in one tap. Other players can ask for one.
+- **Share your score:** after a round, share a spoiler-free grid of ✅/❌ squares to WhatsApp or anywhere else.
+- **Badges:** 16 to earn (perfect rounds, streaks, survival, playing every quiz, winning a battle). They're kept on the player's device and shown on the home page.
+- **Install on your phone:** the site can be added to the home screen and opens full screen like an app. Chrome on Android shows an **Install** button on the home page. iPhones get a short how-to.
+- **Report a question:** a link under every answer. Reports go to a private table only you can read.
+- **Vote for the next show:** a list on the home page, plus a box to suggest anything that isn't listed.
 - **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
 - **Voice:**
   - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
-- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous.
-- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous).
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous. For football, Pip the whistle hosts the Premier League, Jules the trophy hosts the Champions League, Kix the boot hosts Europe's Top Leagues and Bola the ball hosts Football Knowledge.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous). Each football quiz has its own stadium: floodlit (Premier League), a starry night (Champions League), golden hour (Top Leagues) and a sunny pitch (Football Knowledge).
 
 Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
 
@@ -73,11 +91,12 @@ You don't run anything yourself. When you push changes to questions or host line
 2. records them (`scripts/voice/speak.py`),
 3. commits the MP3s, which makes Vercel redeploy.
 
-The first run records every line and takes about half an hour. Later runs only record what's new. Adding five shows at once (as in this version) takes roughly 45 to 60 minutes. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
+The first run records every line and takes about half an hour. Later runs only record what's new. Adding the four football quizzes (as in this version) takes roughly an hour or more, because they have over a thousand questions between them. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
 
-- Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`, Bitsy `am_puck`, Zap `am_fenrir`, Encore `af_sarah`, Gadget `af_kore`, Mimi `bf_isabella`). Changing it records everything again in the new voice.
+- Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`, Bitsy `am_puck`, Zap `am_fenrir`, Encore `af_sarah`, Gadget `af_kore`, Mimi `bf_isabella`, Pip `bm_fable`, Jules `af_aoede`, Kix `af_nova`, Bola `am_michael`). Changing it records everything again in the new voice.
 - If a name comes out wrong, add a respelling to `pronounce` in the show's `index.ts`, e.g. `Aang: 'Ahng'`. It only changes the recordings.
 - Anything else with no recording is read by the phone's own voice if it has one, or skipped.
+- **Where the recordings are served from:** they ship with the site in `public/voice/`, which is fine on Vercel's free plan (it keeps about 10 GB of deployments and deletes the oldest ones by itself). To serve them from somewhere else later, copy the voice folders there, allow other sites to load them (CORS) and set `NEXT_PUBLIC_VOICE_BASE` on Vercel to that address. Nothing needs to change in the code.
 
 ### Players' names in battles
 
@@ -109,9 +128,20 @@ Without them, the common names still work and everything else is read as "Player
    - the **publishable** key (older projects call it the **anon** key)
    - Never use the secret / service_role key in this app.
 
+**Already set up from an earlier version?** You only need the new part: paste [`supabase/v8.sql`](supabase/v8.sql) into a new query and press **Run**. It adds survival scores, question reports and show votes. It's safe to run twice.
+
 Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
 
-Without Supabase the game still works: solo, daily, voice and 50:50 all run on the device. The online features just hide themselves.
+Without Supabase the game still works: solo, daily, survival, mixed rounds, voice, badges and 50:50 all run on the device. The online features just hide themselves.
+
+### Reading reports and suggestions
+
+In Supabase, open **Table Editor**:
+- `question_reports`: each report has the quiz, the question, the reason (wrong, unclear, typo or other) and any note. Fix the question in `lib/shows/<id>/questions.ts`, then delete the row.
+- `show_suggestions`: shows people typed into "Not on the list?".
+- `show_votes`: the vote counts. To add a choice, add a row (`id` in lower case with dashes, e.g. `the-owl-house`, and a `name`). To remove one, delete its row.
+
+Players can send these but can't read them through the site.
 
 ## 3. Deploy on Vercel
 
@@ -145,7 +175,9 @@ This project was written without being able to run `next build` first, so `next.
 ```
 app/
   page.tsx              home page (ticket booth theme)
-  [show]/page.tsx       one page per show, e.g. /spongebob, /avatar
+  [show]/page.tsx       one page per quiz, e.g. /spongebob, /premier-league
+  mix/page.tsx          mixed rounds
+  manifest.ts           lets phones install the site like an app (icons in public/icons)
   globals.css           all styles, including each show's theme
 components/
   ShowApp.tsx           switches between menu, game, battle, results, leaderboard
@@ -155,20 +187,29 @@ components/
   TimerFrame.tsx        picks the timer for the theme: Porthole (sea), Medallion (scroll), or the dials in Dial.tsx
   ShowScene.tsx         picks the ticket/menu picture: SeaScene, ScrollScene, or the scenes in Scenes.tsx
   HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx, Ember.tsx, Hosts.tsx)
+  MixApp.tsx            mixed rounds: pick quizzes, then play
+  FootballTicket.tsx    the home page's Football ticket that opens the four football quizzes
+  HubStats.tsx, InstallApp.tsx, VotePanel.tsx   home page: streak and badges, install, voting
+  ShareBar.tsx, ReportQuestion.tsx, BadgeToast.tsx
   Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
 lib/
   shows/                one folder per show: questions, host lines, ranks and medals
   answer.ts             typo-tolerant answer checking and spoken-answer matching
-  deck.ts               no-repeat question dealing
+  deck.ts               no-repeat question dealing, survival and mixed decks
+  badges.ts             badges and the daily streak (kept on the device)
+  share.ts              the "share your score" text
   daily.ts              the daily challenge (same seed for everyone each day)
   speech.ts             read aloud (recorded host voice) and listening
   voice-keys.ts         how lines are matched to their recordings
   host.ts               picks the host's lines
   online.ts, supabase.ts  leaderboards, crowd stats and saved player names
 scripts/voice/          lists and records the host lines and players' names (run by GitHub Actions)
+scripts/football/       the football facts (data.ts) and the script that turns them into questions (build.ts)
+public/sw.js            small offline helper: pages load from the network and fall back to the last copy offline
 public/voice/           the recordings (added by GitHub Actions)
 voice-data/             players' names to record (kept up to date by GitHub Actions) and the blocked-names list
-supabase/schema.sql     database tables, security rules and functions
+supabase/schema.sql     database tables, security rules and functions (everything, for a new project)
+supabase/v8.sql         just the v8 additions, for a project set up before
 tests/                  npm test
 ```
 
@@ -194,10 +235,21 @@ The player who creates a battle is its host:
 
 If the host leaves, the battle ends.
 
+In a team battle, players are put on Team Red and Team Blue in the order they joined, and anyone can switch before the start. The teams are fixed when the battle starts. A rematch keeps the same teams and deals questions that haven't come up yet in that battle.
+
+### Football questions
+
+The football questions are made from fact tables rather than typed one by one:
+- `scripts/football/data.ts` holds the facts (champions, finals, top scorers, World Cups, Ballon d'Or and so on).
+- `scripts/football/build.ts` turns them into questions for the four quizzes.
+
+To add a new season, add a row to the right table and run `npx tsx scripts/football/build.ts`. Then push, and the Action records the new lines.
+
 ### Good to know
 
 - **Voice:**
   - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
-- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous** are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio or network. All artwork here is original.
+- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, the UEFA Champions League and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
+- **Badges, streaks and bests** are kept in the browser on each device. Clearing the browser's data resets them.

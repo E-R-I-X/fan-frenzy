@@ -23,14 +23,49 @@ let deviceBroken = false;
 
 // ---------- recorded voice ----------
 
+/**
+ * Where the recordings live. They ship with the site (public/voice) by default. To serve them from
+ * somewhere else, copy the voice folders there and set NEXT_PUBLIC_VOICE_BASE to that address.
+ */
+export const VOICE_BASE = (process.env.NEXT_PUBLIC_VOICE_BASE || '/voice').replace(/\/+$/, '');
+
+// packs already loaded (or loading), so mixed rounds can switch hosts without waiting
+const packCache = new Map<string, Pack>();
+const packFetches = new Map<string, Promise<Pack | null>>();
+
+function fetchPack(v: string): Promise<Pack | null> {
+  const have = packCache.get(v);
+  if (have) return Promise.resolve(have);
+  const busy = packFetches.get(v);
+  if (busy) return busy;
+  const p = fetch(`${VOICE_BASE}/${v}/index.json`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j: { keys?: string[]; max?: number } | null) => {
+      if (!j || !Array.isArray(j.keys) || !j.keys.length) throw new Error('no recordings');
+      const got: Pack = { voice: v, keys: new Set(j.keys), max: j.max || 40 };
+      packCache.set(v, got);
+      return got;
+    })
+    .catch(() => null)
+    .finally(() => packFetches.delete(v));
+  packFetches.set(v, p);
+  return p;
+}
+
 /** Chooses whose voice reads (the show's host). Call it as soon as the show is known, so the list loads early. */
 export function setVoicePack(voice: string): void {
   if (voice === packVoice) return;
   packVoice = voice;
-  pack = null;
+  pack = packCache.get(voice) ?? null;
   packLoading = null;
   packFailedAt = 0;
   void loadPack();
+}
+
+/** Loads the lists for other hosts too (mixed rounds switch host every question). */
+export function preloadVoicePacks(voices: string[]): void {
+  if (typeof window === 'undefined') return;
+  voices.forEach((v) => void fetchPack(v));
 }
 
 function loadPack(): Promise<Pack | null> {
@@ -39,21 +74,15 @@ function loadPack(): Promise<Pack | null> {
   if (packLoading) return packLoading;
   if (packFailedAt && Date.now() - packFailedAt < 60000) return Promise.resolve(null);
   const v = packVoice;
-  packLoading = fetch(`/voice/${v}/index.json`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j: { keys?: string[]; max?: number } | null) => {
-      if (!j || !Array.isArray(j.keys) || !j.keys.length) throw new Error('no recordings');
-      const p: Pack = { voice: v, keys: new Set(j.keys), max: j.max || 40 };
-      if (v === packVoice) pack = p;
-      return p;
-    })
-    .catch(() => {
-      if (v === packVoice) {
-        packFailedAt = Date.now();
-        packLoading = null;
-      }
-      return null;
-    });
+  packLoading = fetchPack(v).then((p) => {
+    if (v !== packVoice) return p;
+    if (p) pack = p;
+    else {
+      packFailedAt = Date.now();
+      packLoading = null;
+    }
+    return p;
+  });
   return packLoading;
 }
 
@@ -65,7 +94,7 @@ function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
 const clips = new Map<string, Promise<ArrayBuffer | null>>();
 
 function fetchClip(voice: string, key: string): Promise<ArrayBuffer | null> {
-  const url = `/voice/${voice}/${key}.mp3`;
+  const url = `${VOICE_BASE}/${voice}/${key}.mp3`;
   const hit = clips.get(url);
   if (hit) {
     clips.delete(url);

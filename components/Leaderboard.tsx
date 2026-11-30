@@ -10,10 +10,11 @@ const TABS: { id: string; label: string; kind: RoundKind; mode: Mode }[] = [
   { id: 'daily', label: "Today's challenge", kind: 'daily', mode: 'mcq' },
   { id: 'mcq', label: 'All-time · Multiple choice', kind: 'solo', mode: 'mcq' },
   { id: 'type', label: 'All-time · Straight answer', kind: 'solo', mode: 'type' },
+  { id: 'survival', label: 'Survival', kind: 'survival', mode: 'mcq' },
 ];
 
-export default function Leaderboard({ show, onBack }: { show: ShowConfig; onBack: () => void }) {
-  const [tab, setTab] = useState(TABS[0].id);
+export default function Leaderboard({ show, onBack, start }: { show: ShowConfig; onBack: () => void; start?: string }) {
+  const [tab, setTab] = useState(start && TABS.some((t) => t.id === start) ? start : TABS[0].id);
   const [rows, setRows] = useState<ScoreRow[] | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
 
@@ -60,7 +61,7 @@ export default function Leaderboard({ show, onBack }: { show: ShowConfig; onBack
                     <li key={`${r.name}-${r.created_at}-${i}`} className={i < 3 ? `top${i + 1}` : ''}>
                       <span className="place">{i + 1}</span>
                       <span className="who">{r.name}</span>
-                      <small>{r.correct}/10</small>
+                      <small>{tab === 'survival' ? `${r.correct} right` : `${r.correct}/10`}</small>
                       <b>{r.score.toLocaleString('en-US')}</b>
                     </li>
                   ))}

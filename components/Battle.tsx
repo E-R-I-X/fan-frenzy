@@ -2,12 +2,18 @@
 // Live head-to-head battles over Supabase Realtime (no database tables needed).
 // The player who creates the battle is the "host": their device deals the questions,
 // collects everyone's answers and announces results. Everyone else just plays.
-import { useEffect, useReducer, useRef } from 'react';
+// Battles can be every player for themselves, or two teams (Red and Blue). A team's score is the
+// average of its players' points, so a team of three can play a team of two fairly.
+import { useEffect, useReducer, useRef, type CSSProperties } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import BadgeToast from './BadgeToast';
 import HostBubble from './HostBubble';
+import ShareBar from './ShareBar';
+import Switch from './Switch';
 import Options from './Options';
 import TimerFrame, { RING } from './TimerFrame';
 import { FlameIcon, SpeechIcon, spokenQuestion } from './Game';
+import { recordBattleWin, type Badge } from '@/lib/badges';
 import { eligible, qid } from '@/lib/deck';
 import { burst } from '@/lib/fx';
 import { fitting, line, leadLine } from '@/lib/host';
@@ -26,16 +32,27 @@ const REVEAL_PAUSE = 4500;
 const COLORS = ['#ff6b5b', '#ffd23f', '#2fd8a6', '#8fd3ff', '#e879c6', '#ff9f43', '#a3e635', '#c4b5fd'];
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
+type Team = 'red' | 'blue';
+const TEAMS: Record<Team, { name: string; color: string }> = {
+  red: { name: 'Team Red', color: '#ff5c5c' },
+  blue: { name: 'Team Blue', color: '#4aa8ff' },
+};
+
 interface Player {
   pid: string;
   name: string;
   color: string;
   host: boolean;
   at: number;
+  team?: Team;
+  /** Set by the host: this battle is played in teams. */
+  teams?: boolean;
 }
 interface Spec {
   qids: string[];
   opts: string[][];
+  /** Team battles: who was on which team when it started. */
+  teams?: Record<string, Team>;
 }
 interface Reveal {
   i: number;
@@ -68,6 +85,22 @@ interface State {
   hostGone: boolean;
   lateJoin: boolean;
   copied: boolean;
+  at: number;
+  teamsOn: boolean;
+  myTeam: Team | undefined;
+  wants: Set<string>;
+  badges: Badge[];
+}
+
+/** Each team's score: the average of its players' points. */
+function teamScores(spec: Spec | null, totals: Record<string, number>): Record<Team, number> | null {
+  if (!spec?.teams) return null;
+  const out = { red: 0, blue: 0 } as Record<Team, number>;
+  (['red', 'blue'] as Team[]).forEach((t) => {
+    const ids = Object.keys(spec.teams!).filter((pid) => spec.teams![pid] === t);
+    out[t] = ids.length ? Math.round(ids.reduce((n, pid) => n + (totals[pid] || 0), 0) / ids.length) : 0;
+  });
+  return out;
 }
 
 function makeCode() {
@@ -92,6 +125,8 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
     totals: {} as Record<string, number>,
     spec: null as Spec | null,
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
+    // questions already played in this battle, so a rematch deals new ones
+    played: new Set<string>(),
   }).current;
   const byId = useRef<Map<string, Question> | null>(null);
   if (!byId.current) byId.current = new Map(show.questions.map((q) => [qid(q), q]));
@@ -120,6 +155,11 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       hostGone: false,
       lateJoin: false,
       copied: false,
+      at: 0,
+      teamsOn: false,
+      myTeam: undefined,
+      wants: new Set(),
+      badges: [],
     };
   }
   const s = stateRef.current;
@@ -132,6 +172,25 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
   const nameOf = (pid: string) => s.players.find((p) => p.pid === pid)?.name || 'Someone';
   // for lines with a player's name: a name not recorded yet is read as "Player 2" and so on
   const speak = (text: string) => say(text, undefined, { names: s.players.map((p) => p.name) });
+
+  /** Tells everyone our name, team and (for the host) whether it's a team battle. */
+  function track() {
+    void chRef.current?.track({ pid: s.pid, name: s.name.trim().slice(0, 20), color: s.color, host: s.isHost, at: s.at, team: s.myTeam, teams: s.isHost ? s.teamsOn : undefined });
+  }
+
+  function joinTeam(t: Team) {
+    if (s.myTeam === t) return;
+    s.myTeam = t;
+    rerender();
+    track();
+  }
+
+  function setTeams(on: boolean) {
+    s.teamsOn = on;
+    if (on && !s.myTeam) s.myTeam = 'red';
+    rerender();
+    track();
+  }
 
   // ---------- connecting ----------
   function connect(code: string, asHost: boolean) {
@@ -160,9 +219,16 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
         .map((arr) => arr[0])
         .filter(Boolean)
         .sort((a, b) => a.at - b.at);
-      const hostHere = s.players.some((p) => p.host);
-      if (hostHere) s.hostSeen = true;
-      if (!s.isHost && s.hostSeen && !hostHere) s.hostGone = true;
+      const hostP = s.players.find((p) => p.host);
+      if (hostP) s.hostSeen = true;
+      if (!s.isHost && s.hostSeen && !hostP) s.hostGone = true;
+      if (!s.isHost) s.teamsOn = !!hostP?.teams;
+      // a team battle and we haven't picked a team: alternate by joining order (host Red, next Blue, …)
+      if (s.teamsOn && !s.myTeam && s.phase !== 'connecting') {
+        const n = s.players.findIndex((p) => p.pid === s.pid);
+        s.myTeam = n % 2 === 1 ? 'blue' : 'red';
+        track();
+      }
       rerender();
     });
 
@@ -171,6 +237,8 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       s.totals = {};
       s.reveal = null;
       s.lateJoin = false;
+      s.wants = new Set();
+      s.badges = [];
       s.phase = 'ready';
       s.host = line(fitting(show.host.start.battle, s.spec.qids.length));
       sfx.go();
@@ -240,12 +308,29 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       timer.stop();
       s.totals = totals;
       s.phase = 'ended';
-      const ranked = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-      const tie = ranked.length > 1 && ranked[0][1] === ranked[1][1];
-      s.host = tie ? line(show.host.battle.tie) : line(show.host.battle.win, { name: nameOf(ranked[0]?.[0] || '') });
+      const teams = teamScores(s.spec, totals);
+      let won = false;
+      if (teams) {
+        const tie = teams.red === teams.blue;
+        const best: Team = teams.red > teams.blue ? 'red' : 'blue';
+        s.host = tie ? line(show.host.battle.tie) : line(show.host.battle.win, { name: TEAMS[best].name });
+        won = !tie && s.spec.teams?.[s.pid] === best;
+      } else {
+        const ranked = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const tie = ranked.length > 1 && ranked[0][1] === ranked[1][1];
+        s.host = tie ? line(show.host.battle.tie) : line(show.host.battle.win, { name: nameOf(ranked[0]?.[0] || '') });
+        won = !tie && ranked[0]?.[0] === s.pid && (ranked[0]?.[1] || 0) > 0;
+      }
+      if (won) s.badges = recordBattleWin();
       sfx.fanfare();
       rerender();
       if (getSettings().read) speak(s.host);
+    });
+
+    ch.on('broadcast', { event: 'rematch-please' }, ({ payload }) => {
+      const { pid } = payload as { pid: string };
+      s.wants.add(pid);
+      rerender();
     });
 
     ch.on('broadcast', { event: 'lobby' }, () => {
@@ -254,6 +339,8 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       s.totals = {};
       s.reveal = null;
       s.lateJoin = false;
+      s.wants = new Set();
+      s.badges = [];
       s.phase = 'lobby';
       s.host = line(show.host.battle.lobby);
       rerender();
@@ -261,7 +348,8 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
 
     ch.subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
-        await ch.track({ pid: s.pid, name, color: s.color, host: asHost, at: Date.now() });
+        s.at = Date.now();
+        track();
         s.phase = 'lobby';
         rerender();
         if (!asHost) {
@@ -288,7 +376,8 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
       void ch.unsubscribe();
       supabase()?.removeChannel(ch);
     }
-    Object.assign(s, { phase: 'setup', code: '', isHost: false, players: [], spec: null, reveal: null, totals: {}, hostSeen: false, hostGone: false, lateJoin: false, error });
+    Object.assign(s, { phase: 'setup', code: '', isHost: false, players: [], spec: null, reveal: null, totals: {}, hostSeen: false, hostGone: false, lateJoin: false, error, teamsOn: false, myTeam: undefined, wants: new Set(), badges: [] });
+    H.played.clear();
     rerender();
   }
 
@@ -298,13 +387,19 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
     const opts: string[][] = [];
     const need = perRound(getSettings().length);
     ([1, 2, 3] as Difficulty[]).forEach((d, k) => {
-      for (const idx of shuffle(eligible(show.questions, 'mcq', d)).slice(0, need[k])) {
+      // questions not played yet in this battle come first
+      const pool = shuffle(eligible(show.questions, 'mcq', d));
+      const fresh = pool.filter((i) => !H.played.has(qid(show.questions[i])));
+      const used = pool.filter((i) => H.played.has(qid(show.questions[i])));
+      for (const idx of [...fresh, ...used].slice(0, need[k])) {
         const q = show.questions[idx];
         qids.push(qid(q));
         opts.push(shuffle([q.a, ...q.w]));
       }
     });
+    qids.forEach((id) => H.played.add(id));
     H.spec = { qids, opts };
+    if (s.teamsOn) H.spec.teams = Object.fromEntries(s.players.map((p) => [p.pid, p.team ?? 'red']));
     H.totals = Object.fromEntries(s.players.map((p) => [p.pid, 0]));
     H.revealed = -1;
     send('spec', H.spec);
@@ -355,9 +450,20 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
     }, REVEAL_PAUSE);
   }
 
+  /** Same players, new questions, straight away. */
   function rematch() {
     clearTimeout(H.timer);
+    hostStart();
+  }
+
+  function backToLobby() {
+    clearTimeout(H.timer);
     send('lobby', {});
+  }
+
+  function askRematch() {
+    if (s.wants.has(s.pid)) return;
+    send('rematch-please', { pid: s.pid });
   }
 
   // ---------- playing ----------
@@ -497,7 +603,19 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
   }
 
   if (s.phase === 'lobby' || s.lateJoin) {
-    const canStart = s.isHost && s.players.length >= 2;
+    const teamOf = (p: Player): Team => p.team ?? 'red';
+    const bothTeams = s.players.some((p) => teamOf(p) === 'red') && s.players.some((p) => teamOf(p) === 'blue');
+    const canStart = s.isHost && s.players.length >= 2 && (!s.teamsOn || bothTeams);
+    const playerRow = (p: Player) => (
+      <li key={p.pid}>
+        <i style={{ background: p.color }} />
+        <span>
+          {p.name}
+          {p.pid === s.pid ? ' (you)' : ''}
+        </span>
+        {p.host ? <small>Host</small> : null}
+      </li>
+    );
     return (
       <section className="band">
         <div className="wrap narrow">
@@ -538,19 +656,42 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
                 </button>
               ) : null}
             </div>
-            <h3>Players ({s.players.length})</h3>
-            <ul className="players">
-              {s.players.map((p) => (
-                <li key={p.pid}>
-                  <i style={{ background: p.color }} />
-                  <span>
-                    {p.name}
-                    {p.pid === s.pid ? ' (you)' : ''}
-                  </span>
-                  {p.host ? <small>Host</small> : null}
-                </li>
-              ))}
-            </ul>
+            {s.isHost ? (
+              <Switch
+                id="teams-toggle"
+                label="Play in teams"
+                note="Team Red against Team Blue. Each team scores the average of its players' points."
+                checked={s.teamsOn}
+                onChange={setTeams}
+              />
+            ) : null}
+            {s.teamsOn ? (
+              <div className="teams">
+                {(['red', 'blue'] as Team[]).map((t) => {
+                  const members = s.players.filter((p) => teamOf(p) === t);
+                  return (
+                    <div key={t} className="teamcol" style={{ '--team': TEAMS[t].color } as CSSProperties}>
+                      <h3>
+                        {TEAMS[t].name} ({members.length})
+                      </h3>
+                      <ul className="players">{members.map(playerRow)}</ul>
+                      {s.myTeam !== t ? (
+                        <button type="button" className="btn" onClick={() => joinTeam(t)}>
+                          Join {TEAMS[t].name}
+                        </button>
+                      ) : (
+                        <p className="note">You&apos;re on this team</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <h3>Players ({s.players.length})</h3>
+                <ul className="players">{s.players.map(playerRow)}</ul>
+              </>
+            )}
             {s.isHost ? (
               <div className="lengths" role="group" aria-label="Questions in this battle">
                 <span>Questions</span>
@@ -565,10 +706,10 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
             ) : null}
             {s.isHost ? (
               <button type="button" className="btn btn-sun big" disabled={!canStart} onClick={hostStart}>
-                {canStart ? 'Start the battle' : 'Waiting for a friend to join…'}
+                {canStart ? 'Start the battle' : s.players.length < 2 ? 'Waiting for a friend to join…' : 'Each team needs a player'}
               </button>
             ) : (
-              <p className="note">Waiting for the host to start…</p>
+              <p className="note">{s.teamsOn ? 'Team battle! Pick your team, then wait for the host to start.' : 'Waiting for the host to start…'}</p>
             )}
           </div>
         </div>
@@ -578,17 +719,44 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
 
   if (s.phase === 'ended') {
     const top = ranked[0];
+    const teams = teamScores(s.spec, s.totals);
+    const winTeam: Team | null = teams && teams.red !== teams.blue ? (teams.red > teams.blue ? 'red' : 'blue') : null;
+    const medal = (n: number) => ['🥇', '🥈', '🥉'][n] ?? `${n + 1}.`;
+    const shareLines = teams
+      ? [
+          `⚔️ Fan Frenzy team battle · ${show.name}`,
+          `🟥 ${TEAMS.red.name} ${teams.red.toLocaleString('en-US')} · 🟦 ${TEAMS.blue.name} ${teams.blue.toLocaleString('en-US')}`,
+          winTeam ? `${TEAMS[winTeam].name} wins!` : "It's a draw!",
+        ]
+      : [`⚔️ Fan Frenzy battle · ${show.name}`, ...ranked.slice(0, 5).map((p, n) => `${medal(n)} ${p.name} ${(s.totals[p.pid] || 0).toLocaleString('en-US')}`)];
+    const wanting = s.players.filter((p) => s.wants.has(p.pid));
     return (
       <section className="band">
         <div className="wrap narrow">
           <HostBubble host={show.host} text={s.host} />
           <div className="card panel">
             <h2 className="title">Final scores</h2>
+            {teams ? (
+              <ol className="teamresult">
+                {(['red', 'blue'] as Team[])
+                  .sort((a, b) => teams[b] - teams[a])
+                  .map((t) => (
+                    <li key={t} className={winTeam === t ? 'win' : ''} style={{ '--team': TEAMS[t].color } as CSSProperties}>
+                      <span className="who">
+                        {TEAMS[t].name}
+                        {s.spec?.teams?.[s.pid] === t ? <small>Your team</small> : null}
+                      </span>
+                      <b>{teams[t].toLocaleString('en-US')}</b>
+                    </li>
+                  ))}
+              </ol>
+            ) : null}
+            {teams ? <p className="note teamnote">Team scores are the average points per player.</p> : null}
             <ol className="podium">
               {ranked.map((p, n) => (
-                <li key={p.pid} className={p.pid === top?.pid ? 'win' : ''}>
+                <li key={p.pid} className={!teams && p.pid === top?.pid ? 'win' : ''}>
                   <span className="place">{n + 1}</span>
-                  <i style={{ background: p.color }} />
+                  <i style={{ background: teams && s.spec?.teams?.[p.pid] ? TEAMS[s.spec.teams[p.pid]].color : p.color }} />
                   <span className="who">
                     {p.name}
                     {p.pid === s.pid ? ' (you)' : ''}
@@ -597,18 +765,39 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
                 </li>
               ))}
             </ol>
+            <BadgeToast badges={s.badges} />
+            {wanting.length ? (
+              <p className="note">
+                {wanting.map((p) => (p.pid === s.pid ? 'You' : p.name)).join(', ')} {wanting.length === 1 && wanting[0].pid !== s.pid ? 'wants' : 'want'} a rematch!
+              </p>
+            ) : null}
             <div className="row">
               {s.isHost ? (
-                <button type="button" className="btn btn-sun" onClick={rematch}>
-                  Rematch
-                </button>
+                <>
+                  <button type="button" className="btn btn-sun" disabled={s.players.length < 2} onClick={rematch}>
+                    Rematch
+                  </button>
+                  <button type="button" className="btn" onClick={backToLobby}>
+                    Change teams or length
+                  </button>
+                </>
               ) : (
-                <p className="note">The host can start a rematch.</p>
+                <button type="button" className="btn btn-sun" disabled={s.wants.has(s.pid)} onClick={askRematch}>
+                  {s.wants.has(s.pid) ? 'Asked for a rematch' : 'Ask for a rematch'}
+                </button>
               )}
-              <button type="button" className="btn" onClick={() => { leave(); onExit(); }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  leave();
+                  onExit();
+                }}
+              >
                 Leave battle
               </button>
             </div>
+            <ShareBar text={shareLines.join('\n')} path={`/${show.id}`} label="Share the result" />
           </div>
         </div>
       </section>
@@ -619,6 +808,7 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
   const q = s.phase === 'ready' ? undefined : question(s.i);
   const opts = s.spec && s.phase !== 'ready' ? s.spec.opts[s.i] : [];
   const total = s.spec?.qids.length || 10;
+  const liveTeams = teamScores(s.spec, s.totals);
   return (
     <section className="band">
       <div className="wrap">
@@ -647,6 +837,11 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
           <div className="pill">
             You <b>{myTotal.toLocaleString('en-US')}</b>
           </div>
+          {s.spec?.teams?.[s.pid] ? (
+            <div className="pill teampill" style={{ '--team': TEAMS[s.spec.teams[s.pid]].color } as CSSProperties}>
+              {TEAMS[s.spec.teams[s.pid]].name}
+            </div>
+          ) : null}
         </div>
 
         <HostBubble host={show.host} text={s.host} />
@@ -655,18 +850,28 @@ export default function Battle({ show, initialCode, onExit }: { show: ShowConfig
           <div className="card panel center">
             <h2 className="title">Get ready!</h2>
             <p>{total} questions · 15 seconds each · fastest right answer gets a bonus</p>
+            {s.spec?.teams?.[s.pid] ? <p>You&apos;re on <b>{TEAMS[s.spec.teams[s.pid]].name}</b>.</p> : null}
           </div>
         ) : (
           <div className="stage battle">
             <div className="side">
               <TimerFrame theme={show.theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'question'} reading={false} ringRef={ringRef} />
+              {liveTeams ? (
+                <div className="teamstrip" aria-label="Team scores">
+                  {(['red', 'blue'] as Team[]).map((t) => (
+                    <span key={t} style={{ '--team': TEAMS[t].color } as CSSProperties}>
+                      {TEAMS[t].name} <b>{liveTeams[t].toLocaleString('en-US')}</b>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
               <ol className="scoreboard" aria-label="Scores">
                 {ranked.map((p) => {
                   const gain = s.reveal?.gains[p.pid];
                   const pickNow = s.reveal?.picks[p.pid];
                   return (
                     <li key={p.pid}>
-                      <i style={{ background: p.color }} />
+                      <i style={{ background: s.spec?.teams?.[p.pid] ? TEAMS[s.spec.teams[p.pid]].color : p.color }} />
                       <span className="who">
                         {p.name}
                         {p.pid === s.pid ? ' (you)' : ''}

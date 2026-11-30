@@ -1,7 +1,7 @@
 export type Difficulty = 1 | 2 | 3;
 export type Mode = 'mcq' | 'type';
-export type RoundKind = 'solo' | 'daily';
-export type ThemeId = 'sea' | 'scroll' | 'wall' | 'dream' | 'night' | 'arcade' | 'hero' | 'stage' | 'lair' | 'paris';
+export type RoundKind = 'solo' | 'daily' | 'survival';
+export type ThemeId = 'sea' | 'scroll' | 'wall' | 'dream' | 'night' | 'arcade' | 'hero' | 'stage' | 'lair' | 'paris' | 'floodlit' | 'starnight' | 'golden' | 'pitch';
 
 export interface Question {
   d: Difficulty;
@@ -23,7 +23,7 @@ export interface Rank {
 export interface HostPack {
   name: string;
   /** Which drawing appears beside the speech bubble (see components/HostAvatar.tsx). */
-  avatar: 'lumi' | 'ember' | 'kestrel' | 'glimmer' | 'corvin' | 'bitsy' | 'zap' | 'encore' | 'gadget' | 'mimi';
+  avatar: 'lumi' | 'ember' | 'kestrel' | 'glimmer' | 'corvin' | 'bitsy' | 'zap' | 'encore' | 'gadget' | 'mimi' | 'pip' | 'jules' | 'kix' | 'bola';
   /** The recorded voice that reads for this host (a Kokoro voice id, see scripts/voice). */
   voice: string;
   greet: { morning: string[]; afternoon: string[]; evening: string[]; night: string[] };

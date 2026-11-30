@@ -13,6 +13,7 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'stage') return <Theater />;
   if (theme === 'lair') return <Lair />;
   if (theme === 'paris') return <ParisSky />;
+  if (theme === 'floodlit' || theme === 'starnight' || theme === 'golden' || theme === 'pitch') return <Stadium variant={theme} />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
     const size = 6 + ((i * 37) % 18);
     return (
@@ -316,3 +317,24 @@ const ROOFS = (() => {
   }
   return `${d}V300Z`;
 })();
+
+/** Football themes: sky, a curve of stands full of fans, floodlights, and a striped pitch. */
+function Stadium({ variant }: { variant: 'floodlit' | 'starnight' | 'golden' | 'pitch' }) {
+  const twinkles =
+    variant === 'starnight'
+      ? Array.from({ length: 16 }, (_, i) => (
+          <span key={i} style={{ left: `${(i * 37 + 7) % 96}%`, top: `${(i * 23 + 5) % 45}%`, animationDelay: `-${(i * 0.7).toFixed(1)}s` }} />
+        ))
+      : null;
+  return (
+    <div className={`stadium-bg ${variant}`} aria-hidden="true">
+      {twinkles ? <div className="twinkles">{twinkles}</div> : null}
+      <div className="lights">
+        <i />
+        <i />
+      </div>
+      <div className="stands" />
+      <div className="turf" />
+    </div>
+  );
+}

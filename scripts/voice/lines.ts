@@ -6,6 +6,7 @@
 // The GitHub Action in .github/workflows/voice.yml runs all of this for you whenever questions or host lines change.
 import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MIX_RANKS } from '../../lib/mix';
 import { SHOWS } from '../../lib/shows';
 import type { ShowConfig } from '../../lib/types';
 import { hashWords, tokens, wordPattern } from '../../lib/voice-keys';
@@ -78,6 +79,8 @@ export function linesFor(show: ShowConfig): Line[] {
   GLUE.forEach(add);
   for (let n = 0; n <= 30; n++) add(String(n));
   show.ranks.forEach((r) => add(r.title));
+  // any host can end a mixed round
+  MIX_RANKS.forEach((r) => add(r.title));
   add(`Hi, I'm ${show.host.name}. I'll read every question for you.`);
   // players' names for battles (see names.ts)
   allNames().forEach(add);

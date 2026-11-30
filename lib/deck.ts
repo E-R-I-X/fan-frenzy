@@ -73,3 +73,50 @@ export function drawRound(show: string, questions: Question[], mode: Mode, rand:
   });
   return round;
 }
+
+/** Survival: questions keep getting harder. A few easy ones, then tricky, then mostly expert. */
+export function survivalDeck(questions: Question[], rand: () => number = Math.random): number[] {
+  const [easy, tricky, expert] = ([1, 2, 3] as Difficulty[]).map((d) => shuffle(eligible(questions, 'mcq', d), rand));
+  const out = [...easy.splice(0, 5), ...tricky.splice(0, 8)];
+  while (tricky.length || expert.length) {
+    if (expert.length) out.push(expert.shift()!);
+    if (expert.length) out.push(expert.shift()!);
+    if (tricky.length) out.push(tricky.shift()!);
+  }
+  return out.concat(easy);
+}
+
+/**
+ * A mixed round across several quizzes. Questions are numbered as if the banks were joined end to end
+ * (in the order given). Fresh questions come first, and the quizzes take turns, easy first.
+ */
+export function mixRound(banks: { id: string; questions: Question[] }[], mode: Mode, length: number, rand: () => number = Math.random): number[] {
+  const offsets: number[] = [];
+  let at = 0;
+  banks.forEach((b) => {
+    offsets.push(at);
+    at += b.questions.length;
+  });
+  const need = perRound(length);
+  const out: number[] = [];
+  ([1, 2, 3] as Difficulty[]).forEach((d, di) => {
+    const queues = banks.map((b, bi) => {
+      const seen = seenSet(b.id);
+      const pool = eligible(b.questions, mode, d);
+      const fresh = pool.filter((j) => !seen.has(qid(b.questions[j])));
+      const stale = pool.filter((j) => seen.has(qid(b.questions[j])));
+      return [...shuffle(fresh, rand), ...shuffle(stale, rand)].map((j) => j + offsets[bi]);
+    });
+    const order = shuffle(
+      banks.map((_, i) => i),
+      rand,
+    );
+    const picked: number[] = [];
+    for (let k = 0; picked.length < need[di] && queues.some((q) => q.length); k++) {
+      const q = queues[order[k % order.length]];
+      if (q.length) picked.push(q.shift()!);
+    }
+    out.push(...shuffle(picked, rand));
+  });
+  return out;
+}

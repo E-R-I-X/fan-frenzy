@@ -1,5 +1,5 @@
 'use client';
-// Everything that happens inside one show: menu, solo and daily rounds, battles, results, leaderboard.
+// Everything that happens inside one show: menu, solo, daily and survival rounds, battles, results, leaderboard.
 import { useEffect, useState } from 'react';
 import Backdrop from './Backdrop';
 import Battle from './Battle';
@@ -9,7 +9,7 @@ import Results from './Results';
 import ShowMenu from './ShowMenu';
 import SiteHeader from './SiteHeader';
 import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
-import { drawRound } from '@/lib/deck';
+import { drawRound, survivalDeck } from '@/lib/deck';
 import { getSettings } from '@/lib/settings';
 import { getShow } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
@@ -20,9 +20,10 @@ type Screen =
   | { name: 'menu' }
   | { name: 'play'; mode: Mode; ids: number[]; key: number }
   | { name: 'daily'; ids: number[]; opts: string[][]; day: string; key: number }
+  | { name: 'survival'; ids: number[]; key: number }
   | { name: 'results'; result: RoundResult }
   | { name: 'battle'; code?: string }
-  | { name: 'board' };
+  | { name: 'board'; tab?: string };
 
 export default function ShowApp({ showId }: { showId: string }) {
   const show = getShow(showId)!;
@@ -48,6 +49,11 @@ export default function ShowApp({ showId }: { showId: string }) {
     setScreen({ name: 'play', mode, ids: drawRound(show.id, show.questions, mode, Math.random, getSettings().length), key: Date.now() });
   };
 
+  const survival = () => {
+    sfx.go();
+    setScreen({ name: 'survival', ids: survivalDeck(show.questions), key: Date.now() });
+  };
+
   const daily = () => {
     const day = dayKey();
     if (dailyResult(show.id, day)) return setScreen({ name: 'board' });
@@ -67,10 +73,20 @@ export default function ShowApp({ showId }: { showId: string }) {
       <SiteHeader />
       <main>
         {screen.name === 'menu' ? (
-          <ShowMenu show={show} onPlay={play} onDaily={daily} onBattle={() => setScreen({ name: 'battle' })} onBoard={() => setScreen({ name: 'board' })} />
+          <ShowMenu
+            show={show}
+            onPlay={play}
+            onDaily={daily}
+            onSurvival={survival}
+            onBattle={() => setScreen({ name: 'battle' })}
+            onBoard={() => setScreen({ name: 'board' })}
+          />
         ) : null}
         {screen.name === 'play' ? (
           <Game key={screen.key} show={show} mode={screen.mode} kind="solo" ids={screen.ids} onFinish={(result) => setScreen({ name: 'results', result })} onQuit={menu} />
+        ) : null}
+        {screen.name === 'survival' ? (
+          <Game key={screen.key} show={show} mode="mcq" kind="survival" ids={screen.ids} onFinish={(result) => setScreen({ name: 'results', result })} onQuit={menu} />
         ) : null}
         {screen.name === 'daily' ? (
           <Game
@@ -89,14 +105,14 @@ export default function ShowApp({ showId }: { showId: string }) {
           <Results
             show={show}
             result={screen.result}
-            onAgain={() => play(screen.result.mode)}
+            onAgain={() => (screen.result.kind === 'survival' ? survival() : play(screen.result.mode))}
             onSwitch={() => play(screen.result.mode === 'mcq' ? 'type' : 'mcq')}
             onMenu={menu}
-            onBoard={() => setScreen({ name: 'board' })}
+            onBoard={() => setScreen({ name: 'board', tab: screen.result.kind === 'solo' ? screen.result.mode : screen.result.kind })}
           />
         ) : null}
         {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} onExit={menu} /> : null}
-        {screen.name === 'board' ? <Leaderboard show={show} onBack={menu} /> : null}
+        {screen.name === 'board' ? <Leaderboard show={show} onBack={menu} start={screen.tab} /> : null}
       </main>
     </div>
   );

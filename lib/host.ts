@@ -74,6 +74,16 @@ export function reactLine(h: HostPack, r: Reaction): string {
   return line(h.wrong.normal, v);
 }
 
+/**
+ * Survival has no set number of questions, so the host skips lines like "7 out of 10".
+ * Big numbers aren't recorded, so past 30 right the host skips the count too.
+ */
+export function survivalLine(h: HostPack, rank: 0 | 1 | 2 | 3, correct: number): string {
+  const pool = correct === 0 ? h.results.zero : h.results.ranks[rank];
+  const ok = pool.filter((t) => !t.includes('{total}') && (correct <= 30 || !t.includes('{correct}')));
+  return line(fitting(ok.length ? ok : pool, 1e9), { correct, total: correct });
+}
+
 export function resultLine(h: HostPack, rank: 0 | 1 | 2 | 3, correct: number, total: number): string {
   if (correct === total) return line(fitting(h.results.perfect, total), { correct, total });
   if (correct === 0) return line(fitting(h.results.zero, total), { correct, total });

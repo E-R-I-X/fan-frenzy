@@ -72,3 +72,45 @@ export async function topScores(show: string, kind: RoundKind, mode: Mode, day?:
   if (error || !data) return null;
   return data as ScoreRow[];
 }
+
+export type ReportReason = 'wrong' | 'unclear' | 'typo' | 'other';
+
+/** Sends a private report about a question (only you can read them, in the Supabase dashboard). */
+export async function reportQuestion(r: { show: string; qid: string; question: string; reason: ReportReason; note?: string }): Promise<boolean> {
+  const sb = supabase();
+  if (!sb) return false;
+  const note = (r.note || '').trim().slice(0, 300);
+  const { error } = await sb.from('question_reports').insert({ show: r.show, qid: r.qid, question: r.question.slice(0, 400), reason: r.reason, note: note || null });
+  return !error;
+}
+
+export interface ShowVote {
+  id: string;
+  name: string;
+  votes: number;
+}
+
+export async function showVotes(): Promise<ShowVote[] | null> {
+  const sb = supabase();
+  if (!sb) return null;
+  const { data, error } = await sb.from('show_votes').select('id, name, votes').order('votes', { ascending: false }).order('name');
+  if (error || !data) return null;
+  return data as ShowVote[];
+}
+
+export async function voteShow(id: string): Promise<boolean> {
+  const sb = supabase();
+  if (!sb) return false;
+  const { error } = await sb.rpc('vote_show', { p_id: id });
+  return !error;
+}
+
+/** A show that isn't on the list. Kept private. */
+export async function suggestShow(name: string): Promise<boolean> {
+  const sb = supabase();
+  if (!sb) return false;
+  const n = name.trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (n.length < 2) return false;
+  const { error } = await sb.from('show_suggestions').insert({ name: n });
+  return !error;
+}

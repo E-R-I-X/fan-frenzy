@@ -1,10 +1,12 @@
 'use client';
-// A solo or daily round: ten questions, a timer, lifelines, the host, read-aloud and voice answers.
+// A solo, daily or survival round: a timer, lifelines, the host, read-aloud and voice answers.
+// Mixed rounds pass ownerOf, so each question is hosted (and read) by its own show's host.
 import { useEffect, useReducer, useRef } from 'react';
 import AnswerSheet, { type SheetInfo } from './AnswerSheet';
 import HostBubble from './HostBubble';
 import MicButton from './MicButton';
 import Options from './Options';
+import ReportQuestion from './ReportQuestion';
 import TimerFrame, { RING } from './TimerFrame';
 import { checkAnswer, hintOf, isClose, matchSpokenOption } from '@/lib/answer';
 import { markSeen, qid } from '@/lib/deck';
@@ -15,7 +17,7 @@ import { shuffle } from '@/lib/random';
 import { DIFFICULTY_NAMES, MODES, multiplier, points } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
-import { canListen, hush, listen, preloadSpeech, say } from '@/lib/speech';
+import { canListen, hush, listen, preloadSpeech, say, setVoicePack } from '@/lib/speech';
 import { onlineReady } from '@/lib/supabase';
 import { useCountdown } from '@/lib/useCountdown';
 import { spokenQuestion } from '@/lib/voice-keys';
@@ -30,7 +32,14 @@ interface Props {
   day?: string;
   onFinish: (r: RoundResult) => void;
   onQuit: () => void;
+  /** Mixed rounds: which show a question comes from. */
+  ownerOf?: (qi: number) => ShowConfig;
+  /** Told when each question starts (mixed rounds change the scenery to match). */
+  onQuestion?: (i: number) => void;
 }
+
+/** Wrong answers allowed in survival mode. */
+export const LIVES = 3;
 
 type Phase = 'intro' | 'live' | 'answered';
 
@@ -56,11 +65,17 @@ interface State {
   listening: boolean;
   heard: string;
   quitArmed: boolean;
+  lives: number;
 }
 
 export { spokenQuestion };
 
-export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, onQuit }: Props) {
+export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, onQuit, ownerOf, onQuestion }: Props) {
+  const survival = kind === 'survival';
+  // the show a question belongs to (always this show, except in mixed rounds)
+  const owner = (i: number): ShowConfig => (ownerOf ? ownerOf(ids[i]) : show);
+  // survival has no fixed length, so the host never says "halfway" or "last one"
+  const span = survival ? 1e9 : ids.length;
   const settings = useSettings();
   const ringRef = useRef<SVGCircleElement>(null);
   const timer = useCountdown(ringRef, RING);
@@ -89,17 +104,19 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     log: [],
     usedFifty: false,
     usedCrowd: false,
-    host: line(kind === 'daily' ? show.host.start.daily : fitting(show.host.start.solo, ids.length)),
+    host: line(kind === 'daily' ? owner(0).host.start.daily : fitting(owner(0).host.start.solo, span)),
     sheet: null,
     listening: false,
     heard: '',
     quitArmed: false,
+    lives: LIVES,
   };
   const s = stateRef.current;
+  const host = owner(s.idx).host;
 
   const T = MODES[mode].time;
   const q = show.questions[ids[s.idx]];
-  const isLast = s.idx === ids.length - 1;
+  const isLast = s.idx === ids.length - 1 || (survival && s.lives <= 0);
 
   function stopListening() {
     stopMic.current();
@@ -120,13 +137,16 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     s.typed = '';
     s.sheet = null;
     s.heard = '';
-    markSeen(show.id, question);
-    const lead = i === 0 ? s.host : leadLine(show.host, question.d, i, ids.length);
+    const from = owner(i);
+    markSeen(from.id, question);
+    if (ownerOf) setVoicePack(from.host.voice);
+    onQuestion?.(i);
+    const lead = i === 0 ? s.host : leadLine(from.host, question.d, i, span);
     s.host = lead;
     timer.reset(T);
     rerender();
     const tok = ++token.current;
-    const upcoming = show.questions[ids[i + 1]];
+    const upcoming = ownerOf ? undefined : show.questions[ids[i + 1]];
     if (getSettings().read && upcoming) preloadSpeech([spokenQuestion(upcoming, [upcoming.a, ...upcoming.w], mode)]);
     if (getSettings().read) {
       say(`${lead} ${spokenQuestion(question, s.opts, mode)}`, () => {
@@ -170,14 +190,15 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     } else {
       s.streak = 0;
       s.wrongRun++;
+      if (survival) s.lives--;
       sfx.bad();
       shake(cardRef.current);
     }
     s.log.push({ qi: ids[s.idx], given: given ?? '', ok, pts, secs: Math.round((T - left) * 10) / 10, lifeline: s.halved });
     s.picked = given ?? '';
     s.phase = 'answered';
-    if (mode === 'mcq' && given && onlineReady) void recordAnswer(show.id, qid(question), given).catch(() => {});
-    s.host = reactLine(show.host, {
+    if (mode === 'mcq' && given && onlineReady) void recordAnswer(owner(s.idx).id, qid(question), given).catch(() => {});
+    s.host = reactLine(owner(s.idx).host, {
       ok,
       timeout,
       skipped,
@@ -192,7 +213,17 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     });
     s.sheet = {
       ok,
-      title: ok ? (s.streak >= 3 ? `${s.streak} in a row!` : 'Correct!') : timeout ? "Time's up!" : skipped ? 'Skipped' : 'Not quite',
+      title: ok
+        ? s.streak >= 3
+          ? `${s.streak} in a row!`
+          : 'Correct!'
+        : survival && s.lives <= 0
+          ? 'Out of lives!'
+          : timeout
+            ? "Time's up!"
+            : skipped
+              ? 'Skipped'
+              : 'Not quite',
       line: ok
         ? `Answer: ${question.a}`
         : `The answer was ${question.a}${mode === 'type' && given ? ` · you said "${given}"` : ''}`,
@@ -203,12 +234,16 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     if (getSettings().read) say(s.host);
   }
 
+  function finish() {
+    hush();
+    const correct = s.log.filter((l) => l.ok).length;
+    onFinish({ show: show.id, mode, kind, day, score: s.score, correct, total: survival ? s.log.length : ids.length, bestStreak: s.bestStreak, log: s.log });
+  }
+
   function next() {
     if (performance.now() - answeredAt.current < 300) return;
-    if (s.idx >= ids.length - 1) {
-      hush();
-      const correct = s.log.filter((l) => l.ok).length;
-      onFinish({ show: show.id, mode, kind, day, score: s.score, correct, total: ids.length, bestStreak: s.bestStreak, log: s.log });
+    if (s.idx >= ids.length - 1 || (survival && s.lives <= 0)) {
+      finish();
       return;
     }
     window.scrollTo(0, 0);
@@ -230,7 +265,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     s.removed = shuffle(wrong).slice(0, 2);
     s.usedFifty = true;
     s.halved = true;
-    s.host = line(show.host.lifeline.fifty);
+    s.host = line(owner(s.idx).host.lifeline.fifty);
     sfx.lifeline();
     rerender();
     if (getSettings().read) say(s.host);
@@ -242,16 +277,16 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     const atIdx = s.idx;
     s.usedCrowd = true;
     rerender();
-    const stats = await crowdStats(show.id, qid(question));
+    const stats = await crowdStats(owner(atIdx).id, qid(question));
     if (s.idx !== atIdx || (s.phase as Phase) === 'answered') return; // the round may have moved on while we waited
     const votes = stats ? s.opts.reduce((n, o) => n + (stats[o] || 0), 0) : 0;
     if (!stats || votes < 3) {
       s.usedCrowd = false; // not enough data yet: give the lifeline back
-      s.host = line(show.host.lifeline.crowdEmpty);
+      s.host = line(owner(atIdx).host.lifeline.crowdEmpty);
     } else {
       s.crowd = stats;
       s.halved = true;
-      s.host = line(show.host.lifeline.crowd);
+      s.host = line(owner(atIdx).host.lifeline.crowd);
       sfx.lifeline();
     }
     rerender();
@@ -262,7 +297,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     if (s.hint || s.phase === 'answered') return;
     s.hint = hintOf(show.questions[ids[s.idx]].a);
     s.halved = true;
-    s.host = line(show.host.lifeline.hint);
+    s.host = line(owner(s.idx).host.lifeline.hint);
     rerender();
     inputRef.current?.focus();
   }
@@ -325,7 +360,8 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
         // the daily challenge is one try: quitting ends it with the score so far
         const correct = s.log.filter((l) => l.ok).length;
         onFinish({ show: show.id, mode, kind, day, score: s.score, correct, total: ids.length, bestStreak: s.bestStreak, log: s.log });
-      } else onQuit();
+      } else if (survival && s.log.length) finish();
+      else onQuit();
       return;
     }
     s.quitArmed = true;
@@ -355,7 +391,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (s.phase === 'answered') {
-        if (e.key === 'Enter' && tag !== 'BUTTON') {
+        if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'INPUT') {
           e.preventDefault();
           next();
         }
@@ -384,12 +420,20 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
           <button type="button" className={`pill${s.quitArmed ? ' armed' : ''}`} onClick={quit}>
             {s.quitArmed ? 'Tap again to quit' : 'Quit'}
           </button>
-          <div className="dots" data-many={ids.length > 15 ? '' : undefined} aria-label={`Question ${s.idx + 1} of ${ids.length}`}>
-            {ids.map((_, i) => {
-              const l = s.log[i];
-              return <i key={i} className={l ? (l.ok ? 'ok' : 'no') : i === s.idx ? 'now' : ''} />;
-            })}
-          </div>
+          {survival ? (
+            <div className="lives" aria-label={`${s.lives} of ${LIVES} lives left`}>
+              {Array.from({ length: LIVES }, (_, i) => (
+                <HeartIcon key={i} full={i < s.lives} />
+              ))}
+            </div>
+          ) : (
+            <div className="dots" data-many={ids.length > 15 ? '' : undefined} aria-label={`Question ${s.idx + 1} of ${ids.length}`}>
+              {ids.map((_, i) => {
+                const l = s.log[i];
+                return <i key={i} className={l ? (l.ok ? 'ok' : 'no') : i === s.idx ? 'now' : ''} />;
+              })}
+            </div>
+          )}
           <button
             type="button"
             className={`pill${settings.read ? ' on' : ''}`}
@@ -420,15 +464,17 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
           </div>
         </div>
 
-        <HostBubble host={show.host} text={s.host} talking={s.phase === 'intro' && settings.read} />
+        <HostBubble host={host} text={s.host} talking={s.phase === 'intro' && settings.read} />
 
         <div className="stage">
           <div className="side">
-            <TimerFrame theme={show.theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'live'} reading={s.phase === 'intro' && settings.read} ringRef={ringRef} />
+            <TimerFrame theme={owner(s.idx).theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'live'} reading={s.phase === 'intro' && settings.read} ringRef={ringRef} />
             <div className="meta">
               <span className="pill">
-                {kind === 'daily' ? 'Daily · ' : ''}Question {s.idx + 1} of {ids.length}
+                {kind === 'daily' ? 'Daily · ' : ''}
+                {survival ? `Survival · Question ${s.idx + 1}` : `Question ${s.idx + 1} of ${ids.length}`}
               </span>
+              {ownerOf ? <span className="from">{owner(s.idx).name}</span> : null}
               <span className="chip" data-d={q.d}>
                 {DIFFICULTY_NAMES[q.d - 1]}
               </span>
@@ -532,7 +578,12 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
       </div>
 
       {s.sheet ? (
-        <AnswerSheet sheet={s.sheet} nextLabel={isLast ? 'See results' : 'Next question'} onNext={next} />
+        <AnswerSheet
+          sheet={s.sheet}
+          nextLabel={isLast ? 'See results' : 'Next question'}
+          onNext={next}
+          extra={<ReportQuestion key={qid(q)} show={owner(s.idx).id} question={q} compact />}
+        />
       ) : null}
     </section>
   );
@@ -543,6 +594,14 @@ export function SpeechIcon() {
     <svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 6h24v15H14l-6 5v-5H4z" fill="#ffd23f" />
       <path d="M9 11.5h14M9 16h9" />
+    </svg>
+  );
+}
+
+function HeartIcon({ full }: { full: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.3 3c1.9 0 3.6 1 4.7 2.6C13.1 4 14.8 3 16.7 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z" fill={full ? '#ff5c8a' : 'rgba(255,255,255,.5)'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }

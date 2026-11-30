@@ -193,3 +193,93 @@ export function Mimi({ talking = false }: { talking?: boolean }) {
     </svg>
   );
 }
+
+/** Pip: a referee's whistle on a lanyard. */
+export function Pip({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi pip${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#12172b" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M30 30C34 10 70 6 84 24" fill="none" stroke="#e23b2e" strokeWidth="6" />
+        <path d="M64 46h44a8 8 0 0 1 0 16H84" fill="#c9d1db" />
+        <circle cx="54" cy="70" r="38" fill="#e6ebf2" />
+        <circle cx="54" cy="70" r="24" fill="#f7f9ff" stroke="none" />
+        <circle cx="38" cy="46" r="7" fill="#c9d1db" />
+        <circle cx="44" cy="66" r="4.2" fill="#12172b" stroke="none" />
+        <circle cx="64" cy="66" r="4.2" fill="#12172b" stroke="none" />
+        <circle cx="45.4" cy="64.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="65.4" cy="64.6" r="1.4" fill="#fff" stroke="none" />
+        <ellipse cx="36" cy="78" rx="5" ry="2.6" fill="#ff8fa3" opacity=".6" stroke="none" />
+        <ellipse cx="72" cy="78" rx="5" ry="2.6" fill="#ff8fa3" opacity=".6" stroke="none" />
+        <path className="mouth" d="M47 79q7 8 14 0z" fill="#12172b" strokeWidth="2.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Jules: a shiny silver cup with big handles. */
+export function Jules({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi jules${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#0e1a33" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M34 20C6 20 2 56 30 62M86 20c28 0 32 36 4 42" fill="none" strokeWidth="11" />
+        <path d="M34 20C6 20 2 56 30 62M86 20c28 0 32 36 4 42" fill="none" stroke="#e6ebf2" strokeWidth="5" />
+        <path d="M30 10h60v34c0 22-13 36-30 36S30 66 30 44z" fill="#e6ebf2" />
+        <path d="M40 16v26" fill="none" stroke="#fff" strokeWidth="5" opacity=".8" />
+        <circle cx="50" cy="40" r="4.2" fill="#0e1a33" stroke="none" />
+        <circle cx="70" cy="40" r="4.2" fill="#0e1a33" stroke="none" />
+        <circle cx="51.4" cy="38.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="71.4" cy="38.6" r="1.4" fill="#fff" stroke="none" />
+        <path className="mouth" d="M53 52q7 8 14 0z" fill="#0e1a33" strokeWidth="2.5" />
+        <path d="M52 80h16v12H52z" fill="#c9d1db" />
+        <path d="M36 92h48l6 20H30z" fill="#1d3a8a" />
+        <path d="M50 100l2 4 4 .5-3 2.6.8 4-3.8-2-3.8 2 .8-4-3-2.6 4-.5z" fill="#ffe27a" strokeWidth="1.5" />
+        <path d="M70 100l2 4 4 .5-3 2.6.8 4-3.8-2-3.8 2 .8-4-3-2.6 4-.5z" fill="#ffe27a" strokeWidth="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Kix: a speedy football boot with studs. */
+export function Kix({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi kix${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#2a1608" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M14 30h30l8 20c14 2 36 6 50 14 10 6 12 14 10 20-1 4-4 6-8 6H18c-6 0-8-4-8-8V38c0-5 2-8 4-8z" fill="#ff6b5b" />
+        <path d="M14 90h98" fill="none" />
+        <path d="M50 52l8-8M60 55l8-8M70 58l8-8" fill="none" stroke="#fff" strokeWidth="3" />
+        <path d="M14 72c30 2 60 2 96 0" fill="none" stroke="#ffd23f" strokeWidth="5" />
+        <rect x="20" y="94" width="8" height="10" rx="2" fill="#2a1608" />
+        <rect x="42" y="94" width="8" height="10" rx="2" fill="#2a1608" />
+        <rect x="74" y="94" width="8" height="10" rx="2" fill="#2a1608" />
+        <rect x="96" y="94" width="8" height="10" rx="2" fill="#2a1608" />
+        <circle cx="24" cy="48" r="4.2" fill="#2a1608" stroke="none" />
+        <circle cx="40" cy="48" r="4.2" fill="#2a1608" stroke="none" />
+        <circle cx="25.4" cy="46.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="41.4" cy="46.6" r="1.4" fill="#fff" stroke="none" />
+        <path className="mouth" d="M26 58q6 7 12 0z" fill="#2a1608" strokeWidth="2.5" />
+        <path d="M2 50h6M0 60h8M2 70h6" fill="none" stroke="#2a1608" strokeWidth="2.5" opacity=".5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Bola: a cheerful football. */
+export function Bola({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi bola${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#0f2a14" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <circle cx="60" cy="62" r="50" fill="#fff" />
+        <path d="M60 14l10 8-4 12H54l-4-12z" fill="#0f2a14" />
+        <path d="M14 50l10-4 8 8-2 12-10 2zM106 50l-10-4-8 8 2 12 10 2z" fill="#0f2a14" />
+        <path d="M34 98l4-10h12l4 8-8 8zM86 98l-4-10H70l-4 8 8 8z" fill="#0f2a14" />
+        <circle cx="48" cy="60" r="4.2" fill="#0f2a14" stroke="none" />
+        <circle cx="72" cy="60" r="4.2" fill="#0f2a14" stroke="none" />
+        <circle cx="49.4" cy="58.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="73.4" cy="58.6" r="1.4" fill="#fff" stroke="none" />
+        <ellipse cx="40" cy="72" rx="5" ry="2.6" fill="#ff8fa3" opacity=".6" stroke="none" />
+        <ellipse cx="80" cy="72" rx="5" ry="2.6" fill="#ff8fa3" opacity=".6" stroke="none" />
+        <path className="mouth" d="M53 72q7 9 14 0z" fill="#e23b2e" strokeWidth="2.5" />
+      </g>
+    </svg>
+  );
+}
