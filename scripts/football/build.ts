@@ -601,6 +601,124 @@ const endYear = (season: string) => yearOf(season) + 1;
   ]);
 }
 
+// ================= More tables (v9) =================
+Object.assign(ALIAS, {
+  'Crystal Palace': ['palace'], 'Wigan Athletic': ['wigan'], 'Sheffield Wednesday': ['sheffield wednesday', 'wednesday'],
+  'Hull City': ['hull'], 'Stoke City': ['stoke'], 'Cardiff City': ['cardiff'], 'Celta Vigo': ['celta'], 'Real Betis': ['betis'],
+  'Zenit Saint Petersburg': ['zenit'], 'Shakhtar Donetsk': ['shakhtar'], 'CSKA Moscow': ['cska'], 'Sporting CP': ['sporting lisbon', 'sporting'],
+  'Austria Salzburg': ['salzburg'], 'SC Freiburg': ['freiburg'], 'Arminia Bielefeld': ['bielefeld'], 'Energie Cottbus': ['cottbus'],
+  'MSV Duisburg': ['duisburg'], 'Union Berlin': ['union'], 'Alemannia Aachen': ['aachen'], 'Karlsruher SC': ['karlsruhe'],
+  'Juninho Paulista': ['juninho'], 'Freddie Ljungberg': ['ljungberg'], 'Nemanja Vidić': ['vidic'], "N'Golo Kanté": ['kante'],
+  'Virgil van Dijk': ['van dijk', 'vvd'], 'Kevin De Bruyne': ['de bruyne', 'kdb'], 'Rúben Dias': ['ruben dias', 'dias'],
+  'Bruno Fernandes': ['bruno'], 'Peter Schmeichel': ['schmeichel'], 'Vincent Kompany': ['kompany'],
+});
+{
+  // ----- FA Cup (Premier League tile) -----
+  const T: Tile = 'premierleague';
+  const FAMOUS = new Set([2005, 2008, 2013, 2019, 2021, 2025]);
+  D.FA_CUP.forEach(([y, win, ru], i) => {
+    const clubs = around(D.FA_CUP, i, 6, (r) => [r[1], r[2]], ['Arsenal', 'Chelsea', 'Manchester United', 'Liverpool', 'Manchester City', 'Tottenham Hotspur', 'Everton']);
+    const d: Difficulty = FAMOUS.has(y) || y >= 2018 ? 1 : y >= 2004 ? 2 : 3;
+    add(T, d, `Which club won the ${y} FA Cup final?`, win, clubs, 'bigcup', { prefer: [ru] });
+    add(T, y >= 2015 ? 2 : 3, `Which club lost the ${y} FA Cup final to ${win}?`, ru, clubs.filter((c) => c !== win), 'medal');
+  });
+  hand(T, [
+    [2, 'Which Welsh stadium hosted the FA Cup final from 2001 to 2006, while Wembley was rebuilt?', 'Millennium Stadium', ['Villa Park', 'Old Trafford', 'St James\' Park'], 'stadium', ['millennium', 'principality stadium']],
+    [2, 'What was the score when Manchester City beat Watford in the 2019 FA Cup final?', '6–0', ['4–0', '5–1', '3–0'], 'net', [], true],
+    [2, 'Which club won the 2013 FA Cup and were relegated from the Premier League in the same season?', 'Wigan Athletic', ['Portsmouth', 'Cardiff City', 'Hull City'], 'card', ['wigan']],
+    [2, 'Which club won the first major trophy in its history with the 2025 FA Cup?', 'Crystal Palace', ['Brighton & Hove Albion', 'Aston Villa', 'Newcastle United'], 'bigcup', ['palace']],
+    [3, 'Which second-tier club reached the 2004 FA Cup final?', 'Millwall', ['Cardiff City', 'Sunderland', 'Watford'], 'medal'],
+    [3, 'Which Welsh club played in the 2008 FA Cup final?', 'Cardiff City', ['Swansea City', 'Wrexham', 'Newport County'], 'medal', ['cardiff']],
+    [2, 'How did Arsenal beat Manchester United in the 2005 FA Cup final?', 'On penalties', ['In extra time', 'In a replay', 'With a late header'], 'net', ['penalties', 'a shoot-out'], true],
+  ]);
+
+  // ----- Premier League Player of the Season -----
+  const players = uniq(D.PL_POTS.map((r) => r[1]).concat(['Steven Gerrard', 'Dennis Bergkamp', 'Didier Drogba', 'Harry Kane', 'Sergio Agüero', 'Son Heung-min', 'Bukayo Saka', 'Declan Rice', 'Cole Palmer']));
+  D.PL_POTS.forEach(([s, who, club], i) => {
+    const y = yearOf(s);
+    const near = around(D.PL_POTS, i, 5, (r) => [r[1]], y < 2005 ? ['Dennis Bergkamp', 'Roy Keane', 'Steven Gerrard', 'Gianfranco Zola'] : ['Steven Gerrard', 'Didier Drogba', 'Harry Kane', 'Son Heung-min', 'Bukayo Saka']);
+    add(T, y >= 2016 ? 1 : y >= 2004 ? 2 : 3, `Who was named Premier League Player of the Season for ${s}?`, who, near.length >= 4 ? near : players, 'medal', { person: true });
+  });
+  const once = D.PL_POTS.filter(([, who]) => D.PL_POTS.filter((r) => r[1] === who).length === 1);
+  const potsClubs = uniq(D.PL_POTS.map((r) => r[2]).concat(['Newcastle United', 'Aston Villa', 'Everton']));
+  once.forEach(([s, who, club]) => {
+    if (['1996–97', '1999–2000', '2012–13', '2015–16', '2001–02', '2016–17'].includes(s))
+      add(T, 3, `Which club was ${who} playing for when he was named Premier League Player of the Season in ${s}?`, club, potsClubs, 'shirt');
+  });
+}
+{
+  // ----- Champions League top scorers (Champions League tile) -----
+  const T: Tile = 'championsleague';
+  const names = uniq(D.UCL_SCORERS.flatMap((r) => r[1]).concat(['Thierry Henry', 'Filippo Inzaghi', 'Didier Drogba', 'Zlatan Ibrahimović', 'Mohamed Salah', 'Neymar']));
+  D.UCL_SCORERS.forEach(([s, who, goals], i) => {
+    if (who.length !== 1) return;
+    const y = yearOf(s);
+    const near = around(D.UCL_SCORERS, i, 5, (r) => r[1], ['Thierry Henry', 'Filippo Inzaghi', 'Didier Drogba', 'Zlatan Ibrahimović']);
+    add(T, y >= 2017 ? 2 : y >= 2006 ? 2 : 3, `Who was the Champions League's top scorer in ${s}?`, who[0], near.length >= 4 ? near : names, 'cleat', { person: true });
+  });
+  hand(T, [
+    [2, 'Who scored a record 17 goals in a single Champions League season, in 2013–14?', 'Cristiano Ronaldo', ['Lionel Messi', 'Robert Lewandowski', 'Karim Benzema'], 'cleat', ['ronaldo', 'cristiano']],
+    [3, 'Which three players shared the Champions League top scorer award in 2014–15?', 'Neymar, Ronaldo and Messi', ['Suárez, Neymar and Messi', 'Benzema, Bale and Ronaldo', 'Müller, Lewandowski and Robben'], 'cleat', ['messi ronaldo and neymar', 'ronaldo messi and neymar'], true],
+    [3, 'Which Liberian striker was the Champions League top scorer in 1994–95?', 'George Weah', ['Samuel Eto\'o', 'Didier Drogba', 'Nwankwo Kanu'], 'cleat', ['weah']],
+    [3, 'Which New Zealander shared the Champions League top scorer award in 1993–94?', 'Wynton Rufer', ['Ronald Koeman', 'Chris Wood', 'Ryan Nelsen'], 'cleat', ['rufer']],
+    [2, 'Which two players shared the 2024–25 Champions League top scorer award with 13 goals?', 'Serhou Guirassy and Raphinha', ['Harry Kane and Kylian Mbappé', 'Erling Haaland and Lewandowski', 'Lautaro Martínez and Raphinha'], 'cleat', ['guirassy and raphinha', 'raphinha and guirassy'], true],
+  ]);
+
+  // ----- UEFA Cup / Europa League finals -----
+  const comp = (s: string) => (yearOf(s) >= 2009 ? 'Europa League' : 'UEFA Cup');
+  D.EUROPA.forEach(([s, win, ru, city], i) => {
+    const y = endYear(s);
+    const clubs = around(D.EUROPA, i, 6, (r) => [r[1], r[2]], y >= 2005 ? ['Sevilla', 'Atlético Madrid', 'Chelsea', 'Manchester United', 'Porto', 'Villarreal'] : ['Inter Milan', 'Parma', 'Juventus', 'Liverpool', 'Valencia', 'Ajax']);
+    add(T, y >= 2016 ? 1 : y >= 2001 ? 2 : 3, `Which club won the ${y} ${comp(s)}?`, win, clubs, 'trophy', { prefer: [ru] });
+    add(T, y >= 2016 ? 2 : 3, `Which club did ${win} beat in the ${y} ${comp(s)} final?`, ru, clubs.filter((c) => c !== win), 'medal');
+    if (city) {
+      const cities = uniq(D.EUROPA.map((r) => r[3]).filter(Boolean).concat(['Madrid', 'Berlin', 'London', 'Rome', 'Vienna']));
+      add(T, 3, `In which city was the ${y} ${comp(s)} final played?`, city, cities, 'map');
+    }
+  });
+  hand(T, [
+    [1, 'Which club has won the UEFA Cup and Europa League the most times?', 'Sevilla', ['Atlético Madrid', 'Inter Milan', 'Liverpool'], 'trophy'],
+    [2, 'How many times has Sevilla won the UEFA Cup or Europa League?', '7', ['4', '5', '9'], 'trophy'],
+    [3, 'What was the score when Liverpool beat Alavés in the 2001 UEFA Cup final?', '5–4', ['4–3', '3–2', '6–5'], 'net', [], true],
+    [2, 'Which club beat Manchester United in the 2025 Europa League final?', 'Tottenham Hotspur', ['Athletic Bilbao', 'Chelsea', 'Lazio'], 'medal', ['spurs', 'tottenham']],
+    [2, 'Which Turkish club won the UEFA Cup in 2000?', 'Galatasaray', ['Fenerbahçe', 'Beşiktaş', 'Trabzonspor'], 'trophy'],
+  ]);
+}
+{
+  // ----- Domestic cups (Europe's top leagues tile) -----
+  const T: Tile = 'topleagues';
+  const cup = <R extends [number | string, string, string]>(rows: R[], name: string, label: (r: R) => string, extra: string[], famous: string[]) => {
+    rows.forEach((r, i) => {
+      const [, win, ru] = r;
+      const when = label(r);
+      const y = typeof r[0] === 'number' ? r[0] : endYear(r[0]);
+      const clubs = around(rows, i, 6, (x) => [x[1], x[2]], extra);
+      add(T, famous.includes(when) || y >= 2020 ? 2 : 3, `Which club won the ${when} ${name}?`, win, clubs, 'bigcup', { prefer: [ru] });
+      if (y >= 2005) add(T, 3, `Which club lost the ${when} ${name} final to ${win}?`, ru, clubs.filter((c) => c !== win), 'medal');
+    });
+  };
+  cup(D.COPA_DEL_REY, 'Copa del Rey', (r) => String(r[0]), ['Real Madrid', 'Barcelona', 'Atlético Madrid', 'Sevilla', 'Valencia', 'Athletic Bilbao'], ['2014', '2025']);
+  cup(D.COPPA_ITALIA, 'Coppa Italia', (r) => r[0], ['Juventus', 'Inter Milan', 'AC Milan', 'Roma', 'Lazio', 'Napoli'], ['2024–25']);
+  cup(D.DFB_POKAL, 'DFB-Pokal', (r) => r[0], ['Bayern Munich', 'Borussia Dortmund', 'Werder Bremen', 'Schalke 04', 'VfB Stuttgart', 'Bayer Leverkusen'], ['2011–12']);
+  cup(D.COUPE_DE_FRANCE, 'Coupe de France', (r) => String(r[0]), ['Paris Saint-Germain', 'Marseille', 'Lyon', 'Monaco', 'Nantes', 'Lille'], []);
+  hand(T, [
+    [3, 'Which amateur club from the fourth tier reached the 2000 Coupe de France final?', 'Calais', ['Quevilly', 'Les Herbiers', 'Sedan'], 'medal', ['calais rufc']],
+    [2, 'Which club has won the most Coupe de France titles?', 'Paris Saint-Germain', ['Marseille', 'Lyon', 'Saint-Étienne'], 'bigcup', ['psg']],
+    [2, 'Which club won its first major trophy for 51 years with the 2025 Coppa Italia?', 'Bologna', ['Atalanta', 'Fiorentina', 'Torino'], 'bigcup'],
+    [3, 'Which second-tier club won the 2009 Coupe de France?', 'Guingamp', ['Rennes', 'Sochaux', 'Lorient'], 'bigcup'],
+  ]);
+}
+{
+  // ----- Copa América (Football Knowledge tile) -----
+  const T: Tile = 'football';
+  const teams = ['Brazil', 'Argentina', 'Uruguay', 'Chile', 'Colombia', 'Paraguay', 'Peru', 'Mexico', 'Bolivia', 'Ecuador'];
+  D.COPA_AMERICA.forEach(([y, win, ru, host]) => {
+    if (y !== 2024 && !(y === 2015 || y === 2016)) add(T, y >= 2007 ? 2 : 3, `Which country won the ${y} Copa América?`, win, teams, 'bigcup', { prefer: [ru] });
+    if (y >= 1993) add(T, 3, `Which country lost the ${y} Copa América final to ${win}?`, ru, teams.filter((t) => t !== win), 'medal');
+    if (host && y >= 1991) add(T, 3, `Which country hosted the ${y} Copa América?`, host, teams.concat(['United States', 'Venezuela']), 'globe');
+  });
+}
+
 // ---------------- how seasons and scores are read aloud ----------------
 const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];

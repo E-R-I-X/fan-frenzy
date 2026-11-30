@@ -1,0 +1,66 @@
+// Fan Frenzy's offline helper. Pages always come from the network when there is one (so a new
+// version shows straight away) and fall back to the last copy when offline. The site's own
+// scripts and styles have unique names, so they're kept once fetched. Nothing else is touched.
+const PAGES = 'ff-pages-v1';
+const ASSETS = 'ff-assets-v1';
+const KEEP = [PAGES, ASSETS];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(PAGES).then((c) => c.add('/')).catch(() => {}));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ff-') && !KEEP.includes(k)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+async function trim(name, max) {
+  const c = await caches.open(name);
+  const keys = await c.keys();
+  for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // pages: network first, saved copy when offline
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(PAGES).then((c) => c.put(req, copy)).then(() => trim(PAGES, 30)));
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match(req)) || (await caches.match('/')) || Response.error()),
+    );
+    return;
+  }
+
+  // built scripts, styles and fonts never change once published
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.match(req).then(
+        (hit) =>
+          hit ||
+          fetch(req).then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              event.waitUntil(caches.open(ASSETS).then((c) => c.put(req, copy)).then(() => trim(ASSETS, 200)));
+            }
+            return res;
+          }),
+      ),
+    );
+  }
+});

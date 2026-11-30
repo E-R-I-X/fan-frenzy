@@ -1,0 +1,155 @@
+import type { Question } from '../../types';
+
+/* More of the classic movies, from each film itself. */
+
+export const BARBIE_MERMAIDIA: Question[] = [
+{d:2,q:"In Barbie: Mermaidia, which headstrong mermaid doesn't trust Elina at first?",a:"Nori",alt:[],w:["Nalu","Delphine","Dandelion"],p:"shell"},
+{d:2,q:"In Barbie: Mermaidia, which berry does Laverna's Fungus gang want to find?",a:"The Immunity Berry",alt:["immunity berry"],w:["The True Self Berry","The Moon Berry","The Wishing Berry"],p:"sprig"},
+{d:3,q:"In Barbie: Mermaidia, what does the Immunity Berry do?",a:"Makes you immune to all magic",alt:["immune to magic","protects from magic"],w:["Lets you breathe underwater","Grants a wish","Makes you invisible"],p:"wand",t:0},
+{d:3,q:"In Barbie: Mermaidia, what first lets Elina and Bibble breathe underwater?",a:"Magic seaweed",alt:["seaweed"],w:["A bubble helmet","A pearl necklace","A mermaid's kiss"],p:"bubbles"},
+{d:1,q:"In Barbie: Mermaidia, what does Elina give up to get a mermaid tail?",a:"Her wings",alt:["wings"],w:["Her voice","Her necklace","Her home"],p:"butterfly"},
+{d:3,q:"In Barbie: Mermaidia, which oracle disguises herself as the fairy ferry Shellie?",a:"Delphine",alt:[],w:["Azura","Nori","Mira"],p:"shell"},
+{d:3,q:"In Barbie: Mermaidia, what shows the heroes where Nalu is being held?",a:"The Mirror of the Mist",alt:["mirror of the mist","a mirror"],w:["The Crystal Ball","Azura's necklace","A treasure map"],p:"mirror"},
+{d:3,q:"In Barbie: Mermaidia, where is the Mirror of the Mist found?",a:"The Depths of Despair",alt:["depths of despair"],w:["Crystal Cove","The Carousel of Confusion","The Bog of the Hinterlands"],p:"anchor"},
+{d:2,q:"In Barbie: Mermaidia, how does Bibble distract the Fungi?",a:"By singing opera",alt:["opera","singing"],w:["By dancing","By telling jokes","By hiding their poison"],p:"note"},
+{d:2,q:"In Barbie: Mermaidia, which berry gives Elina her wings back?",a:"The True Self Berry",alt:["true self berry"],w:["The Immunity Berry","A sea grape","A rainbow berry"],p:"butterfly"},
+{d:1,q:"In Barbie: Mermaidia, what does Laverna turn into when she eats the wrong berry?",a:"A toad",alt:["toad","a frog"],w:["A fish","A moth","A mushroom"],p:"flower"},
+{d:3,q:"In Barbie: Mermaidia, what magical mark do Elina and Nori earn for their bravery?",a:"The Crest of Courage",alt:["crest of courage"],w:["The Star of Hope","The Pearl of Light","The Shell of Honour"],p:"shield"},
+];
+
+export const BARBIE_RAINBOW: Question[] = [
+{d:1,q:"In Barbie Fairytopia: Magic of the Rainbow, whose apprentice does Elina become?",a:"Azura's",alt:["azura"],w:["Laverna's","Topaz's","The Enchantress's"],p:"butterfly"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, what is the ritual that brings spring's first rainbow?",a:"The Flight of Spring",alt:["flight of spring"],w:["The Dance of Light","The Rainbow Waltz","The Spring Song"],p:"star"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, where do the apprentices train?",a:"The Crystal Palace",alt:["crystal palace"],w:["The Magic Meadow","The Diamond Castle","Flutterfield"],p:"castle"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, which sparkle fairy dislikes Elina?",a:"Sunburst",alt:[],w:["Glee","Lumina","Shimmer"],p:"star"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, which wood nymph becomes Elina's best friend?",a:"Glee",alt:[],w:["Sunburst","Dandelion","Shimmer"],p:"tree"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, which puffball falls for Bibble?",a:"Dizzle",alt:[],w:["Fizzle","Bobble","Twinkle"],p:"heart"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, which apprentice can talk to animals?",a:"Linden",alt:[],w:["Faben","Lumina","Glee"],p:"bird"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, which tiny pigtail pixie is very full of herself?",a:"Shimmer",alt:[],w:["Sunburst","Lumina","Glee"],p:"star"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, which moon fairy can see the future?",a:"Lumina",alt:[],w:["Shimmer","Glee","Azura"],p:"moon"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, which vain apprentice admires his own looks?",a:"Faben",alt:["faban"],w:["Linden","Topaz","Bibble"],p:"mirror"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, how long a winter does Laverna want to cause?",a:"Ten years",alt:["10 years"],w:["A hundred years","One year","Forever"],p:"hourglass"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, what does Laverna pretend to be to escape exile?",a:"A bewitched frog",alt:["a frog","frog"],w:["A butterfly","A fairy guard","A flower"],p:"flower"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, whom does Laverna disguise herself as in the palace?",a:"Sunburst",alt:[],w:["Azura","Glee","Elina"],p:"mask"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, who is the Enchantress to Laverna?",a:"Her twin sister",alt:["twin sister","sister"],w:["Her mother","Her teacher","Her daughter"],p:"crown"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, where is the real Sunburst trapped?",a:"In a bubble in the river",alt:["in the river","a magic bubble"],w:["In a tree","In a jar","In the bogs"],p:"bubbles"},
+{d:3,q:"In Barbie Fairytopia: Magic of the Rainbow, what does Laverna demand from the Enchantress?",a:"Her crown",alt:["the crown","crown"],w:["Her wand","Elina's wings","The rainbow"],p:"crown"},
+{d:1,q:"In Barbie Fairytopia: Magic of the Rainbow, what colour do Elina's wings turn at the end?",a:"Rainbow",alt:["rainbow colored","rainbow coloured"],w:["Gold","Silver","Pink"],p:"butterfly"},
+{d:2,q:"In Barbie Fairytopia: Magic of the Rainbow, how many apprentices join together to stop Laverna?",a:"Seven",alt:["7"],w:["Three","Five","Twelve"],p:"star"},
+];
+
+export const BARBIE_THUMBELINA: Question[] = [
+{d:1,q:"In Barbie Presents: Thumbelina, what kind of tiny creature is Thumbelina?",a:"A Twillerbee",alt:["twillerbee"],w:["A pixie","A flower fairy","A sprite"],p:"flower"},
+{d:2,q:"In Barbie Presents: Thumbelina, what does the Twillerbees' magic make grow?",a:"Plants",alt:["flowers","plants and flowers"],w:["Hair","Clouds","Crystals"],p:"sprig"},
+{d:2,q:"In Barbie Presents: Thumbelina, who are Thumbelina's two Twillerbee friends?",a:"Janessa and Chrysella",alt:["chrysella and janessa"],w:["Violet and Ashlynn","Lola and Emma","Rosa and Lily"],p:"flower"},
+{d:2,q:"In Barbie Presents: Thumbelina, which spoiled city girl ends up with the flowers in her bedroom?",a:"Makena",alt:[],w:["Violet","Emma","Ashlynn"],p:"house"},
+{d:1,q:"In Barbie Presents: Thumbelina, what do Makena's parents want to build on the Twillerbees' field?",a:"A factory",alt:["factory"],w:["A shopping mall","A zoo","A hotel"],p:"house"},
+{d:2,q:"In Barbie Presents: Thumbelina, which foreman is allergic to flowers?",a:"Myron",alt:[],w:["Evan","Louie","Rick"],p:"flower"},
+{d:2,q:"In Barbie Presents: Thumbelina, what is Makena's dog called?",a:"Poofles",alt:[],w:["Fluffy","Sparkles","Prince"],p:"paw"},
+{d:3,q:"In Barbie Presents: Thumbelina, what does Thumbelina build so she and her friends can fly?",a:"Wing gliders",alt:["gliders","fake wings"],w:["A paper plane","A balloon","A leaf boat"],p:"butterfly"},
+{d:3,q:"In Barbie Presents: Thumbelina, how do the Twillerbees scare away the builders?",a:"Make them think the field is haunted",alt:["haunted","pretend it's haunted"],w:["Set off fireworks","Flood the field","Steal their tools"],p:"mask",t:0},
+{d:3,q:"In Barbie Presents: Thumbelina, what does the field become at the end?",a:"A protected park",alt:["a park","reserved park","park"],w:["A factory","A farm","A school"],p:"tree"},
+{d:3,q:"In Barbie Presents: Thumbelina, what are the flower buds that hold baby Twillerbees called?",a:"Twillerbuds",alt:[],w:["Petalpods","Bloomies","Seedlings"],p:"flower"},
+{d:3,q:"In Barbie Presents: Thumbelina, which bird helps out in the greenhouse?",a:"Lola",alt:[],w:["Azul","Polly","Sky"],p:"bird"},
+];
+
+export const BARBIE_CHARM_SCHOOL: Question[] = [
+{d:1,q:"In Barbie: Princess Charm School, what is Barbie's character called?",a:"Blair Willows",alt:["blair"],w:["Isla Privet","Emily Willows","Sophia Grace"],p:"crown"},
+{d:2,q:"In Barbie: Princess Charm School, what job does Blair have before the school?",a:"Waitress",alt:["a waitress"],w:["Baker","Singer","Seamstress"],p:"teacup"},
+{d:1,q:"In Barbie: Princess Charm School, how does Blair get a place at the school?",a:"She wins a lottery",alt:["lottery","a lottery"],w:["She's a princess","She sings for the queen","She passes an exam"],p:"star",t:0},
+{d:2,q:"In Barbie: Princess Charm School, who entered Blair in the lottery?",a:"Her little sister Emily",alt:["emily"],w:["Her mother","Grace","Prince Nicholas"],p:"heart"},
+{d:2,q:"In Barbie: Princess Charm School, which kingdom is the story set in?",a:"Gardania",alt:[],w:["Parthenia","Apollonia","Flutterfield"],p:"castle"},
+{d:2,q:"In Barbie: Princess Charm School, what is Blair's fairy assistant called?",a:"Grace",alt:[],w:["Harmony","Azura","Twyla"],p:"butterfly"},
+{d:1,q:"In Barbie: Princess Charm School, which teacher is the villain?",a:"Dame Devin",alt:["devin"],w:["Headmistress Privet","Miss Willows","Lady Josette"],p:"mask"},
+{d:2,q:"In Barbie: Princess Charm School, who is Dame Devin's daughter?",a:"Delancy",alt:["delancy devin"],w:["Isla","Hadley","Portia"],p:"crown"},
+{d:2,q:"In Barbie: Princess Charm School, who is Blair really?",a:"Princess Sophia",alt:["sophia"],w:["Princess Isla","Queen Isabella","Princess Delancy"],p:"crown"},
+{d:2,q:"In Barbie: Princess Charm School, what glows when the rightful heir wears it?",a:"The crown",alt:["crown"],w:["A necklace","A ring","A tiara mirror"],p:"crown"},
+{d:3,q:"In Barbie: Princess Charm School, which roommate loves music and DJing?",a:"Isla",alt:["princess isla"],w:["Hadley","Delancy","Josette"],p:"note"},
+{d:3,q:"In Barbie: Princess Charm School, which roommate is the sporty one?",a:"Hadley",alt:["princess hadley"],w:["Isla","Delancy","Grace"],p:"ball"},
+{d:3,q:"In Barbie: Princess Charm School, what does Dame Devin plant in the girls' room?",a:"Jewellery",alt:["jewelry","jewels"],w:["The crown","A letter","Poison"],p:"gem"},
+{d:3,q:"In Barbie: Princess Charm School, who cracks the code to the vault?",a:"Isla",alt:[],w:["Blair","Hadley","Grace"],p:"key"},
+{d:3,q:"In Barbie: Princess Charm School, who places the crown on Blair's head?",a:"Delancy",alt:[],w:["Headmistress Privet","Dame Devin","Prince Nicholas"],p:"crown"},
+{d:3,q:"In Barbie: Princess Charm School, what does Sophia make Delancy at the end?",a:"Her Lady Royal",alt:["lady royal"],w:["Her teacher","Queen","Her bodyguard"],p:"medal"},
+{d:3,q:"In Barbie: Princess Charm School, which prince from the neighbouring academy likes Blair?",a:"Prince Nicholas",alt:["nicholas"],w:["Prince Daniel","Prince Louis","Prince Antonio"],p:"heart"},
+{d:3,q:"In Barbie: Princess Charm School, what kind of dog is Prince?",a:"A golden retriever",alt:["golden retriever"],w:["A poodle","A cocker spaniel","A beagle"],p:"paw"},
+];
+
+export const BARBIE_FAIRYTOPIA_MORE: Question[] = [
+{d:2,q:"In Barbie: Fairytopia, why isn't Elina harmed by Laverna's sickening mist?",a:"She has no wings",alt:["no wings","because she has no wings"],w:["She's wearing a necklace","She's underwater","Bibble protects her"],p:"butterfly",t:0},
+{d:3,q:"In Barbie: Fairytopia, which dryad, a former follower of Laverna, reveals her weakness?",a:"Dahlia",alt:[],w:["Azura","Dandelion","Topaz"],p:"tree"},
+{d:3,q:"In Barbie: Fairytopia, what crystal in Laverna's throne soaks up the guardians' power?",a:"The union point",alt:["union point"],w:["The heart stone","The rainbow gem","The moon crystal"],p:"gem"},
+{d:3,q:"In Barbie: Fairytopia, which creatures chase Elina and Hue for Laverna?",a:"Firebirds",alt:["fire birds"],w:["Bats","Dragons","Wasps"],p:"flame"},
+{d:2,q:"In Barbie: Fairytopia, which merman gives Elina seaweed so she can breathe underwater?",a:"Prince Nalu",alt:["nalu"],w:["Prince Carlos","Prince Daniel","Hue"],p:"shell"},
+{d:3,q:"In Barbie: Fairytopia, which guardian has Laverna already kidnapped at the start?",a:"Topaz",alt:[],w:["Azura","Ruby","Amethyst"],p:"gem"},
+{d:2,q:"In Barbie: Fairytopia, what does Elina throw to shatter Laverna's union point?",a:"Azura's necklace",alt:["the necklace","necklace"],w:["Her wand","A rock","Bibble"],p:"gem"},
+{d:2,q:"In Barbie: Fairytopia, who gives Elina the necklace that grants her wings?",a:"The Enchantress",alt:["enchantress"],w:["Azura","Dahlia","Laverna"],p:"crown"},
+];
+
+export const BARBIE_FAIRY_SECRET: Question[] = [
+{d:2,q:"In Barbie: A Fairy Secret, who is Barbie's rival and co-star?",a:"Raquelle",alt:[],w:["Teresa","Summer","Carrie"],p:"star"},
+{d:2,q:"In Barbie: A Fairy Secret, who are Barbie's stylists who turn out to be fairies?",a:"Carrie and Taylor",alt:["taylor and carrie"],w:["Glee and Dizzle","Isla and Hadley","Janessa and Chrysella"],p:"dress"},
+{d:1,q:"In Barbie: A Fairy Secret, who is kidnapped and taken to the fairy world?",a:"Ken",alt:[],w:["Raquelle","Barbie","Taylor"],p:"heart"},
+{d:2,q:"In Barbie: A Fairy Secret, what is the fairy world called?",a:"Gloss Angeles",alt:[],w:["Fairytopia","Flutterfield","Glitter City"],p:"star"},
+{d:2,q:"In Barbie: A Fairy Secret, which fairy princess wants to marry Ken?",a:"Princess Graciella",alt:["graciella"],w:["Princess Catania","Princess Lumina","Princess Mariposa"],p:"crown"},
+{d:3,q:"In Barbie: A Fairy Secret, which fairy photographer secretly gives Graciella a love potion?",a:"Crystal",alt:[],w:["Liliana","Reena","Taylor"],p:"mask"},
+{d:3,q:"In Barbie: A Fairy Secret, what kind of fairy is Taylor?",a:"A shoe fairy",alt:["shoe fairy","shoes"],w:["A purse fairy","A hair fairy","A hat fairy"],p:"slipper"},
+{d:3,q:"In Barbie: A Fairy Secret, what kind of fairy is Carrie?",a:"A purse fairy",alt:["purse fairy","purses"],w:["A shoe fairy","A dress fairy","A jewel fairy"],p:"dress"},
+{d:3,q:"In Barbie: A Fairy Secret, who is Graciella's jealous boyfriend?",a:"Zane",alt:[],w:["Ken","Graylon","Liam"],p:"sword"},
+{d:3,q:"In Barbie: A Fairy Secret, which city does the Fairy Flyway take the girls to?",a:"Paris",alt:[],w:["London","Malibu","Rome"],p:"tower"},
+{d:3,q:"In Barbie: A Fairy Secret, which famous fashion critic, the oldest fairy on Earth, gives Barbie the antidote?",a:"Liliana Roxelle",alt:["liliana"],w:["Madame Carp","Aunt Millicent","Jacqueline"],p:"dress"},
+{d:3,q:"In Barbie: A Fairy Secret, which shop sells Barbie and Raquelle their fake wings?",a:"Wings and Things",alt:[],w:["Fairy Fashions","Flutter Boutique","Glitz and Glam"],p:"butterfly"},
+{d:2,q:"In Barbie: A Fairy Secret, what breaks the cages and gives Barbie and Raquelle real wings?",a:"They become friends",alt:["their friendship","making up","forgiving each other"],w:["A magic spell","Ken's kiss","The antidote"],p:"heart",t:0},
+{d:3,q:"In Barbie: A Fairy Secret, what are the magic cages Graciella traps the girls in called?",a:"Furyspheres",alt:["fury spheres"],w:["Glitterballs","Bubble jails","Starcages"],p:"bubbles"},
+];
+
+export const BARBIE_POPSTAR: Question[] = [
+{d:1,q:"In Barbie: The Princess & the Popstar, what is the popstar called?",a:"Keira",alt:[],w:["Tori","Erika","Liana"],p:"mic"},
+{d:1,q:"In Barbie: The Princess & the Popstar, what is the princess called?",a:"Princess Tori",alt:["tori","victoria"],w:["Princess Keira","Princess Anneliese","Princess Alexa"],p:"crown"},
+{d:2,q:"In Barbie: The Princess & the Popstar, which kingdom is Tori princess of?",a:"Meribella",alt:[],w:["Gardania","Parthenia","Zinnia"],p:"castle"},
+{d:2,q:"In Barbie: The Princess & the Popstar, which anniversary is the kingdom celebrating?",a:"Its 500th",alt:["500th","500"],w:["Its 100th","Its 1000th","Its 250th"],p:"cupcake"},
+{d:2,q:"In Barbie: The Princess & the Popstar, what magic object lets the girls change outfits?",a:"A microphone",alt:["microphone","magic microphone","mic"],w:["A wand","A mirror","A hairbrush"],p:"mic"},
+{d:2,q:"In Barbie: The Princess & the Popstar, what magic object changes their hairstyles?",a:"A hairbrush",alt:["hairbrush","magic hairbrush"],w:["A comb","A tiara","A ribbon"],p:"brush"},
+{d:2,q:"In Barbie: The Princess & the Popstar, what is the royal family's magic plant?",a:"The diamond gardenia",alt:["diamond gardenia","gardenia"],w:["The crystal rose","The golden lily","The silver tulip"],p:"flower"},
+{d:1,q:"In Barbie: The Princess & the Popstar, which villain is Keira's manager?",a:"Seymour Crider",alt:["crider","seymour"],w:["Rupert","Preminger","Duke Amelio"],p:"mask"},
+{d:3,q:"In Barbie: The Princess & the Popstar, what was Crider before he became a manager?",a:"A child soprano",alt:["a singer","child singer"],w:["A gardener","A prince","A magician"],p:"note"},
+{d:2,q:"In Barbie: The Princess & the Popstar, who is Tori's strict aunt?",a:"Duchess Amelia",alt:["amelia"],w:["Duchess Rowena","Dame Devin","Madame Carp"],p:"crown"},
+{d:3,q:"In Barbie: The Princess & the Popstar, what is Tori's snooty dog called?",a:"Vanessa Victoria Fluffypie",alt:["vanessa","fluffypie"],w:["Princess Puffles","Lady Sparkles","Duchess Fifi"],p:"paw"},
+{d:3,q:"In Barbie: The Princess & the Popstar, what is Keira's bulldog called?",a:"Riff",alt:[],w:["Rock","Beat","Bass"],p:"paw"},
+{d:3,q:"In Barbie: The Princess & the Popstar, which visiting prince falls for Keira while she's disguised as Tori?",a:"Prince Liam",alt:["liam"],w:["Prince Nicholas","Prince Kieran","Prince Stefan"],p:"heart"},
+{d:3,q:"In Barbie: The Princess & the Popstar, what is hurting Meribella's people that Tori sees?",a:"A drought",alt:["drought"],w:["A flood","A war","A plague of mice"],p:"sprig"},
+{d:2,q:"In Barbie: The Princess & the Popstar, what is the one thing that stays the same when the girls swap looks?",a:"Their necklaces",alt:["necklaces","the necklaces"],w:["Their shoes","Their voices","Their eyes"],p:"gem"},
+{d:3,q:"In Barbie: The Princess & the Popstar, how does Crider try to escape with the plant?",a:"In a wingsuit",alt:["wingsuit"],w:["By boat","In a hot-air balloon","On a horse"],p:"wind"},
+{d:2,q:"In Barbie: The Princess & the Popstar, how is the magic plant brought back?",a:"The girls plant their diamonds",alt:["they plant the diamonds","planting diamonds"],w:["A fairy regrows it","Tori sings to it","Crider returns it"],p:"gem",t:0},
+];
+
+export const BARBIE_MERMAID2: Question[] = [
+{d:2,q:"In Barbie in A Mermaid Tale 2, which Australian surfer is Merliah's rival?",a:"Kylie Morgan",alt:["kylie"],w:["Fallon","Hadley","Kayla"],p:"wave"},
+{d:2,q:"In Barbie in A Mermaid Tale 2, which country hosts the surf meet?",a:"Australia",alt:[],w:["Hawaii","Brazil","South Africa"],p:"map"},
+{d:2,q:"In Barbie in A Mermaid Tale 2, what is the ceremony that blesses a royal every twenty years?",a:"The Changing of Tides",alt:["changing of tides"],w:["The Royal Splash","The Coral Crowning","The Moon Tide"],p:"crown"},
+{d:3,q:"In Barbie in A Mermaid Tale 2, which rainbowfish helps Eris?",a:"Alistair",alt:[],w:["Snouts","Zuma","Wilfred"],p:"wave"},
+{d:2,q:"In Barbie in A Mermaid Tale 2, who steals Merliah's necklace and becomes a mermaid?",a:"Kylie",alt:["kylie morgan"],w:["Eris","Hadley","Fallon"],p:"gem"},
+{d:3,q:"In Barbie in A Mermaid Tale 2, where is the ancient city that holds the ceremony?",a:"Aquellia, off New Zealand",alt:["aquellia","new zealand"],w:["Oceana, off Hawaii","Atlantis, off Greece","Coralia, off Fiji"],p:"castle"},
+{d:3,q:"In Barbie in A Mermaid Tale 2, which big fish does Eris force to obey her?",a:"The Stargazers",alt:["stargazers"],w:["The Destinies","Sharks","Swordfish"],p:"wave"},
+{d:3,q:"In Barbie in A Mermaid Tale 2, what does Eris's new spell do?",a:"Makes your worst fear come true",alt:["worst fear","makes fears come true"],w:["Turns you to stone","Freezes the ocean","Steals your voice"],p:"wand",t:0},
+{d:3,q:"In Barbie in A Mermaid Tale 2, what is Queen Calissa's worst fear?",a:"Not being able to swim",alt:["being unable to swim","can't swim"],w:["Having legs","The dark","Being alone"],p:"wave"},
+{d:2,q:"In Barbie in A Mermaid Tale 2, what happens to Eris when her spell bounces back?",a:"Her tail turns into legs",alt:["she gets legs","legs"],w:["She turns to stone","She becomes a fish","She's trapped in ice"],p:"wave",t:0},
+{d:3,q:"In Barbie in A Mermaid Tale 2, what new power does Merliah get from the ceremony?",a:"Making Merillia by touching water",alt:["create merillia","merillia"],w:["Talking to whales","Flying","Controlling storms"],p:"star",t:0},
+{d:2,q:"In Barbie in A Mermaid Tale 2, who wins the surf finals at the end?",a:"Kylie",alt:["kylie morgan"],w:["Merliah","Fallon","Hadley"],p:"trophy"},
+];
+
+export const BARBIE_SECRET_DOOR: Question[] = [
+{d:1,q:"In Barbie and the Secret Door, what is Barbie's character called?",a:"Princess Alexa",alt:["alexa"],w:["Princess Malucia","Princess Tori","Princess Sophia"],p:"crown"},
+{d:2,q:"In Barbie and the Secret Door, where does Alexa find the secret door?",a:"In the royal gardens",alt:["the garden","royal gardens","gardens"],w:["In the library","Behind a painting","In the stables"],p:"key"},
+{d:2,q:"In Barbie and the Secret Door, what appears in Alexa's hair in the magical land?",a:"A magic wand",alt:["a wand","wand"],w:["A tiara","A flower","A butterfly"],p:"wand"},
+{d:2,q:"In Barbie and the Secret Door, which fairy has lost her wings?",a:"Nori",alt:[],w:["Romy","Nola","Glee"],p:"butterfly"},
+{d:2,q:"In Barbie and the Secret Door, which mermaid has legs instead of a tail?",a:"Romy",alt:[],w:["Nori","Merliah","Nalu"],p:"shell"},
+{d:1,q:"In Barbie and the Secret Door, which spoiled princess steals other creatures' magic?",a:"Princess Malucia",alt:["malucia"],w:["Princess Alexa","Duchess Amelia","Princess Graciella"],p:"mask"},
+{d:2,q:"In Barbie and the Secret Door, what does Malucia store stolen magic in?",a:"Her sceptre",alt:["scepter","her scepter","sceptre"],w:["A crystal ball","A jar","Her crown"],p:"wand"},
+{d:2,q:"In Barbie and the Secret Door, which creature is the most magical in the realm?",a:"The Queen Unicorn",alt:["queen unicorn","a unicorn"],w:["The Dragon King","The Fairy Godmother","The Mermaid Queen"],p:"unicorn"},
+{d:3,q:"In Barbie and the Secret Door, what is Malucia's kingdom called?",a:"Zinnia",alt:[],w:["Meribella","Gardania","Hilgovia"],p:"castle"},
+{d:3,q:"In Barbie and the Secret Door, who gives Alexa the storybook that leads her to the door?",a:"Her grandmother",alt:["grandmother","grandma"],w:["Her butler","Her mother","Mr. Primrose"],p:"book"},
+{d:3,q:"In Barbie and the Secret Door, what kind of creature is Grodlin, Malucia's babysitter?",a:"A trog",alt:["trog"],w:["A troll","An ogre","A goblin"],p:"mask"},
+{d:2,q:"In Barbie and the Secret Door, how does Alexa beat Malucia?",a:"She lets Malucia take all her magic until the sceptre bursts",alt:["the sceptre explodes","the scepter explodes","she gives her magic away"],w:["She breaks the wand","She locks her in a tower","She tricks her into a mirror"],p:"wand",t:0},
+{d:3,q:"In Barbie and the Secret Door, which song does Malucia sing about wanting everything?",a:"I Want It All",alt:[],w:["If I Had Magic","You're Here","What's Gonna Happen"],p:"note"},
+{d:3,q:"In Barbie and the Secret Door, which song does Alexa sing wishing for magic?",a:"If I Had Magic",alt:[],w:["I Want It All","We've Got Magic","Here I Am"],p:"note"},
+];

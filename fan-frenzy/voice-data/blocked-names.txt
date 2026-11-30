@@ -1,0 +1,3 @@
+# Names (or parts of names) the hosts should never say. One per line, not case-sensitive.
+# Anything typed in a battle that contains one of these is read as "Player 2" (and so on) instead.
+# player-names.json in this folder is kept up to date by the GitHub Action. Don't edit that one by hand.

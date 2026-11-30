@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { GLIMMER } from './host';
 import { BARBIE_QUESTIONS } from './questions';
+import { BARBIE_MERMAIDIA, BARBIE_RAINBOW, BARBIE_THUMBELINA, BARBIE_CHARM_SCHOOL, BARBIE_FAIRYTOPIA_MORE, BARBIE_FAIRY_SECRET, BARBIE_POPSTAR, BARBIE_MERMAID2, BARBIE_SECRET_DOOR } from './more';
 
 export const barbie: ShowConfig = {
   id: 'barbie',
@@ -8,7 +9,7 @@ export const barbie: ShowConfig = {
   kind: 'Animated movies',
   place: 'the classic animated movies',
   theme: 'dream',
-  questions: BARBIE_QUESTIONS,
+  questions: [...BARBIE_QUESTIONS, ...BARBIE_MERMAIDIA, ...BARBIE_RAINBOW, ...BARBIE_THUMBELINA, ...BARBIE_CHARM_SCHOOL, ...BARBIE_FAIRYTOPIA_MORE, ...BARBIE_FAIRY_SECRET, ...BARBIE_POPSTAR, ...BARBIE_MERMAID2, ...BARBIE_SECRET_DOOR],
   host: GLIMMER,
   ranks: [
     { title: 'Queen', line: 'Royalty of every kingdom, from Parthenia to Paris.' },

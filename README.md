@@ -2,12 +2,12 @@
 
 Trivia for cartoon, movie, TV and football fans.
 
-- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 170 and 430 questions, with episode-by-episode questions for most shows, all from the shows and films themselves (no spin-offs).
-- **Football:** one ticket on the home page that opens four quizzes, over a thousand questions in all, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
-  - **Premier League**
-  - **Champions League** (European Cup and Champions League finals)
-  - **Europe's Top Leagues** (La Liga, Serie A, the Bundesliga and Ligue 1)
-  - **Football Knowledge** (World Cups, the Euros, AFCON, the Ballon d'Or and the Laws of the Game)
+- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode (film by film for Barbie), all from the shows and films themselves (no spin-offs).
+- **Football:** one ticket on the home page that opens four quizzes, over 1,500 questions in all, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
+  - **Premier League** (plus FA Cup finals and Player of the Season)
+  - **Champions League** (European Cup and Champions League finals, top scorers, and the UEFA Cup and Europa League)
+  - **Europe's Top Leagues** (La Liga, Serie A, the Bundesliga and Ligue 1, plus their cup finals)
+  - **Football Knowledge** (World Cups, the Euros, AFCON, the Copa América, the Ballon d'Or and the Laws of the Game)
 
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
@@ -251,7 +251,7 @@ In a team battle, players are put on Team Red and Team Blue in the order they jo
 ### Football questions
 
 The football questions are made from fact tables rather than typed one by one:
-- `scripts/football/data.ts` holds the facts (champions, finals, top scorers, World Cups, Ballon d'Or and so on).
+- `scripts/football/data.ts` holds the facts (champions, finals, cup finals, top scorers, World Cups, the Copa América, Ballon d'Or and so on).
 - `scripts/football/build.ts` turns them into questions for the four quizzes.
 
 To add a new season, add a row to the right table and run `npx tsx scripts/football/build.ts`. Then push, and the Action records the new lines.

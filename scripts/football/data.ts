@@ -403,3 +403,123 @@ export const BALLON_DOR_WOMEN: [number, string][] = [
   [2018, 'Ada Hegerberg'], [2019, 'Megan Rapinoe'], [2021, 'Alexia Putellas'], [2022, 'Alexia Putellas'],
   [2023, 'Aitana Bonmatí'], [2024, 'Aitana Bonmatí'], [2025, 'Aitana Bonmatí'], [2026, 'Alexia Putellas'],
 ];
+
+// ---------------- More tables (added November 2026, each checked against its Wikipedia list) ----------------
+// FA Cup finals: year, winner, runner-up
+export const FA_CUP: [number, string, string][] = [
+  [1990, 'Manchester United', 'Crystal Palace'], [1991, 'Tottenham Hotspur', 'Nottingham Forest'], [1992, 'Liverpool', 'Sunderland'],
+  [1993, 'Arsenal', 'Sheffield Wednesday'], [1994, 'Manchester United', 'Chelsea'], [1995, 'Everton', 'Manchester United'],
+  [1996, 'Manchester United', 'Liverpool'], [1997, 'Chelsea', 'Middlesbrough'], [1998, 'Arsenal', 'Newcastle United'],
+  [1999, 'Manchester United', 'Newcastle United'], [2000, 'Chelsea', 'Aston Villa'], [2001, 'Liverpool', 'Arsenal'],
+  [2002, 'Arsenal', 'Chelsea'], [2003, 'Arsenal', 'Southampton'], [2004, 'Manchester United', 'Millwall'],
+  [2005, 'Arsenal', 'Manchester United'], [2006, 'Liverpool', 'West Ham United'], [2007, 'Chelsea', 'Manchester United'],
+  [2008, 'Portsmouth', 'Cardiff City'], [2009, 'Chelsea', 'Everton'], [2010, 'Chelsea', 'Portsmouth'],
+  [2011, 'Manchester City', 'Stoke City'], [2012, 'Chelsea', 'Liverpool'], [2013, 'Wigan Athletic', 'Manchester City'],
+  [2014, 'Arsenal', 'Hull City'], [2015, 'Arsenal', 'Aston Villa'], [2016, 'Manchester United', 'Crystal Palace'],
+  [2017, 'Arsenal', 'Chelsea'], [2018, 'Chelsea', 'Manchester United'], [2019, 'Manchester City', 'Watford'],
+  [2020, 'Arsenal', 'Chelsea'], [2021, 'Leicester City', 'Chelsea'], [2022, 'Liverpool', 'Chelsea'],
+  [2023, 'Manchester City', 'Manchester United'], [2024, 'Manchester United', 'Manchester City'], [2025, 'Crystal Palace', 'Manchester City'],
+  [2026, 'Manchester City', 'Chelsea'],
+];
+
+// Premier League Player of the Season: season, player, club
+export const PL_POTS: [string, string, string][] = [
+  ['1994–95', 'Alan Shearer', 'Blackburn Rovers'], ['1995–96', 'Peter Schmeichel', 'Manchester United'], ['1996–97', 'Juninho Paulista', 'Middlesbrough'],
+  ['1997–98', 'Michael Owen', 'Liverpool'], ['1998–99', 'Dwight Yorke', 'Manchester United'], ['1999–2000', 'Kevin Phillips', 'Sunderland'],
+  ['2000–01', 'Patrick Vieira', 'Arsenal'], ['2001–02', 'Freddie Ljungberg', 'Arsenal'], ['2002–03', 'Ruud van Nistelrooy', 'Manchester United'],
+  ['2003–04', 'Thierry Henry', 'Arsenal'], ['2004–05', 'Frank Lampard', 'Chelsea'], ['2005–06', 'Thierry Henry', 'Arsenal'],
+  ['2006–07', 'Cristiano Ronaldo', 'Manchester United'], ['2007–08', 'Cristiano Ronaldo', 'Manchester United'], ['2008–09', 'Nemanja Vidić', 'Manchester United'],
+  ['2009–10', 'Wayne Rooney', 'Manchester United'], ['2010–11', 'Nemanja Vidić', 'Manchester United'], ['2011–12', 'Vincent Kompany', 'Manchester City'],
+  ['2012–13', 'Gareth Bale', 'Tottenham Hotspur'], ['2013–14', 'Luis Suárez', 'Liverpool'], ['2014–15', 'Eden Hazard', 'Chelsea'],
+  ['2015–16', 'Jamie Vardy', 'Leicester City'], ['2016–17', "N'Golo Kanté", 'Chelsea'], ['2017–18', 'Mohamed Salah', 'Liverpool'],
+  ['2018–19', 'Virgil van Dijk', 'Liverpool'], ['2019–20', 'Kevin De Bruyne', 'Manchester City'], ['2020–21', 'Rúben Dias', 'Manchester City'],
+  ['2021–22', 'Kevin De Bruyne', 'Manchester City'], ['2022–23', 'Erling Haaland', 'Manchester City'], ['2023–24', 'Phil Foden', 'Manchester City'],
+  ['2024–25', 'Mohamed Salah', 'Liverpool'], ['2025–26', 'Bruno Fernandes', 'Manchester United'],
+];
+
+// Champions League top scorer(s) by season: season, players, goals
+export const UCL_SCORERS: [string, string[], number][] = [
+  ['1992–93', ['Romário'], 7], ['1993–94', ['Ronald Koeman', 'Wynton Rufer'], 8], ['1994–95', ['George Weah'], 7],
+  ['1995–96', ['Jari Litmanen'], 9], ['1996–97', ['Milinko Pantić'], 5], ['1997–98', ['Alessandro Del Piero'], 10],
+  ['1998–99', ['Andriy Shevchenko', 'Dwight Yorke'], 8], ['1999–2000', ['Mário Jardel', 'Rivaldo', 'Raúl'], 10], ['2000–01', ['Raúl'], 7],
+  ['2001–02', ['Ruud van Nistelrooy'], 10], ['2002–03', ['Ruud van Nistelrooy'], 12], ['2003–04', ['Fernando Morientes'], 9],
+  ['2004–05', ['Ruud van Nistelrooy'], 8], ['2005–06', ['Andriy Shevchenko'], 9], ['2006–07', ['Kaká'], 10],
+  ['2007–08', ['Cristiano Ronaldo'], 8], ['2008–09', ['Lionel Messi'], 9], ['2009–10', ['Lionel Messi'], 8],
+  ['2010–11', ['Lionel Messi'], 12], ['2011–12', ['Lionel Messi'], 14], ['2012–13', ['Cristiano Ronaldo'], 12],
+  ['2013–14', ['Cristiano Ronaldo'], 17], ['2014–15', ['Neymar', 'Cristiano Ronaldo', 'Lionel Messi'], 10], ['2015–16', ['Cristiano Ronaldo'], 16],
+  ['2016–17', ['Cristiano Ronaldo'], 12], ['2017–18', ['Cristiano Ronaldo'], 15], ['2018–19', ['Lionel Messi'], 12],
+  ['2019–20', ['Robert Lewandowski'], 15], ['2020–21', ['Erling Haaland'], 10], ['2021–22', ['Karim Benzema'], 15],
+  ['2022–23', ['Erling Haaland'], 12], ['2023–24', ['Harry Kane', 'Kylian Mbappé'], 8], ['2024–25', ['Serhou Guirassy', 'Raphinha'], 13],
+  ['2025–26', ['Kylian Mbappé'], 15],
+];
+
+// UEFA Cup / Europa League finals: season, winner, runner-up, city (one-match finals only, else '')
+export const EUROPA: [string, string, string, string][] = [
+  ['1989–90', 'Juventus', 'Fiorentina', ''], ['1990–91', 'Inter Milan', 'Roma', ''], ['1991–92', 'Ajax', 'Torino', ''],
+  ['1992–93', 'Juventus', 'Borussia Dortmund', ''], ['1993–94', 'Inter Milan', 'Austria Salzburg', ''], ['1994–95', 'Parma', 'Juventus', ''],
+  ['1995–96', 'Bayern Munich', 'Bordeaux', ''], ['1996–97', 'Schalke 04', 'Inter Milan', ''], ['1997–98', 'Inter Milan', 'Lazio', 'Paris'],
+  ['1998–99', 'Parma', 'Marseille', 'Moscow'], ['1999–2000', 'Galatasaray', 'Arsenal', 'Copenhagen'], ['2000–01', 'Liverpool', 'Alavés', 'Dortmund'],
+  ['2001–02', 'Feyenoord', 'Borussia Dortmund', 'Rotterdam'], ['2002–03', 'Porto', 'Celtic', 'Seville'], ['2003–04', 'Valencia', 'Marseille', 'Gothenburg'],
+  ['2004–05', 'CSKA Moscow', 'Sporting CP', 'Lisbon'], ['2005–06', 'Sevilla', 'Middlesbrough', 'Eindhoven'], ['2006–07', 'Sevilla', 'Espanyol', 'Glasgow'],
+  ['2007–08', 'Zenit Saint Petersburg', 'Rangers', 'Manchester'], ['2008–09', 'Shakhtar Donetsk', 'Werder Bremen', 'Istanbul'], ['2009–10', 'Atlético Madrid', 'Fulham', 'Hamburg'],
+  ['2010–11', 'Porto', 'Braga', 'Dublin'], ['2011–12', 'Atlético Madrid', 'Athletic Bilbao', 'Bucharest'], ['2012–13', 'Chelsea', 'Benfica', 'Amsterdam'],
+  ['2013–14', 'Sevilla', 'Benfica', 'Turin'], ['2014–15', 'Sevilla', 'Dnipro', 'Warsaw'], ['2015–16', 'Sevilla', 'Liverpool', 'Basel'],
+  ['2016–17', 'Manchester United', 'Ajax', ''], ['2017–18', 'Atlético Madrid', 'Marseille', ''], ['2018–19', 'Chelsea', 'Arsenal', 'Baku'],
+  ['2019–20', 'Sevilla', 'Inter Milan', 'Cologne'], ['2020–21', 'Villarreal', 'Manchester United', 'Gdańsk'], ['2021–22', 'Eintracht Frankfurt', 'Rangers', 'Seville'],
+  ['2022–23', 'Sevilla', 'Roma', 'Budapest'], ['2023–24', 'Atalanta', 'Bayer Leverkusen', 'Dublin'], ['2024–25', 'Tottenham Hotspur', 'Manchester United', 'Bilbao'],
+  ['2025–26', 'Aston Villa', 'SC Freiburg', 'Istanbul'],
+];
+
+// Domestic cup finals: season (or year), winner, runner-up
+export const COPA_DEL_REY: [number, string, string][] = [
+  [1995, 'Deportivo La Coruña', 'Valencia'], [1996, 'Atlético Madrid', 'Barcelona'], [1997, 'Barcelona', 'Real Betis'], [1998, 'Barcelona', 'Mallorca'],
+  [1999, 'Valencia', 'Atlético Madrid'], [2000, 'Espanyol', 'Atlético Madrid'], [2001, 'Zaragoza', 'Celta Vigo'], [2002, 'Deportivo La Coruña', 'Real Madrid'],
+  [2003, 'Mallorca', 'Recreativo'], [2004, 'Zaragoza', 'Real Madrid'], [2005, 'Real Betis', 'Osasuna'], [2006, 'Espanyol', 'Zaragoza'],
+  [2007, 'Sevilla', 'Getafe'], [2008, 'Valencia', 'Getafe'], [2009, 'Barcelona', 'Athletic Bilbao'], [2010, 'Sevilla', 'Atlético Madrid'],
+  [2011, 'Real Madrid', 'Barcelona'], [2012, 'Barcelona', 'Athletic Bilbao'], [2013, 'Atlético Madrid', 'Real Madrid'], [2014, 'Real Madrid', 'Barcelona'],
+  [2015, 'Barcelona', 'Athletic Bilbao'], [2016, 'Barcelona', 'Sevilla'], [2017, 'Barcelona', 'Alavés'], [2018, 'Barcelona', 'Sevilla'],
+  [2019, 'Valencia', 'Barcelona'], [2020, 'Real Sociedad', 'Athletic Bilbao'], [2021, 'Barcelona', 'Athletic Bilbao'], [2022, 'Real Betis', 'Valencia'],
+  [2023, 'Real Madrid', 'Osasuna'], [2024, 'Athletic Bilbao', 'Mallorca'], [2025, 'Barcelona', 'Real Madrid'], [2026, 'Real Sociedad', 'Atlético Madrid'],
+];
+export const COPPA_ITALIA: [string, string, string][] = [
+  ['1995–96', 'Fiorentina', 'Atalanta'], ['1996–97', 'Vicenza', 'Napoli'], ['1997–98', 'Lazio', 'AC Milan'], ['1998–99', 'Parma', 'Fiorentina'],
+  ['1999–2000', 'Lazio', 'Inter Milan'], ['2000–01', 'Fiorentina', 'Parma'], ['2001–02', 'Parma', 'Juventus'], ['2002–03', 'AC Milan', 'Roma'],
+  ['2003–04', 'Lazio', 'Juventus'], ['2004–05', 'Inter Milan', 'Roma'], ['2005–06', 'Inter Milan', 'Roma'], ['2006–07', 'Roma', 'Inter Milan'],
+  ['2007–08', 'Roma', 'Inter Milan'], ['2008–09', 'Lazio', 'Sampdoria'], ['2009–10', 'Inter Milan', 'Roma'], ['2010–11', 'Inter Milan', 'Palermo'],
+  ['2011–12', 'Napoli', 'Juventus'], ['2012–13', 'Lazio', 'Roma'], ['2013–14', 'Napoli', 'Fiorentina'], ['2014–15', 'Juventus', 'Lazio'],
+  ['2015–16', 'Juventus', 'AC Milan'], ['2016–17', 'Juventus', 'Lazio'], ['2017–18', 'Juventus', 'AC Milan'], ['2018–19', 'Lazio', 'Atalanta'],
+  ['2019–20', 'Napoli', 'Juventus'], ['2020–21', 'Juventus', 'Atalanta'], ['2021–22', 'Inter Milan', 'Juventus'], ['2022–23', 'Inter Milan', 'Fiorentina'],
+  ['2023–24', 'Juventus', 'Atalanta'], ['2024–25', 'Bologna', 'AC Milan'], ['2025–26', 'Inter Milan', 'Lazio'],
+];
+export const DFB_POKAL: [string, string, string][] = [
+  ['1994–95', 'Borussia Mönchengladbach', 'VfL Wolfsburg'], ['1995–96', 'FC Kaiserslautern', 'Karlsruher SC'], ['1996–97', 'VfB Stuttgart', 'Energie Cottbus'],
+  ['1997–98', 'Bayern Munich', 'MSV Duisburg'], ['1998–99', 'Werder Bremen', 'Bayern Munich'], ['1999–2000', 'Bayern Munich', 'Werder Bremen'],
+  ['2000–01', 'Schalke 04', 'Union Berlin'], ['2001–02', 'Schalke 04', 'Bayer Leverkusen'], ['2002–03', 'Bayern Munich', 'FC Kaiserslautern'],
+  ['2003–04', 'Werder Bremen', 'Alemannia Aachen'], ['2004–05', 'Bayern Munich', 'Schalke 04'], ['2005–06', 'Bayern Munich', 'Eintracht Frankfurt'],
+  ['2006–07', 'FC Nürnberg', 'VfB Stuttgart'], ['2007–08', 'Bayern Munich', 'Borussia Dortmund'], ['2008–09', 'Werder Bremen', 'Bayer Leverkusen'],
+  ['2009–10', 'Bayern Munich', 'Werder Bremen'], ['2010–11', 'Schalke 04', 'MSV Duisburg'], ['2011–12', 'Borussia Dortmund', 'Bayern Munich'],
+  ['2012–13', 'Bayern Munich', 'VfB Stuttgart'], ['2013–14', 'Bayern Munich', 'Borussia Dortmund'], ['2014–15', 'VfL Wolfsburg', 'Borussia Dortmund'],
+  ['2015–16', 'Bayern Munich', 'Borussia Dortmund'], ['2016–17', 'Borussia Dortmund', 'Eintracht Frankfurt'], ['2017–18', 'Eintracht Frankfurt', 'Bayern Munich'],
+  ['2018–19', 'Bayern Munich', 'RB Leipzig'], ['2019–20', 'Bayern Munich', 'Bayer Leverkusen'], ['2020–21', 'Borussia Dortmund', 'RB Leipzig'],
+  ['2021–22', 'RB Leipzig', 'SC Freiburg'], ['2022–23', 'RB Leipzig', 'Eintracht Frankfurt'], ['2023–24', 'Bayer Leverkusen', 'FC Kaiserslautern'],
+  ['2024–25', 'VfB Stuttgart', 'Arminia Bielefeld'], ['2025–26', 'Bayern Munich', 'VfB Stuttgart'],
+];
+export const COUPE_DE_FRANCE: [number, string, string][] = [
+  [1995, 'Paris Saint-Germain', 'Strasbourg'], [1996, 'Auxerre', 'Nîmes'], [1997, 'Nice', 'Guingamp'], [1998, 'Paris Saint-Germain', 'Lens'],
+  [1999, 'Nantes', 'Sedan'], [2000, 'Nantes', 'Calais'], [2001, 'Strasbourg', 'Amiens'], [2002, 'Lorient', 'Bastia'],
+  [2003, 'Auxerre', 'Paris Saint-Germain'], [2004, 'Paris Saint-Germain', 'Châteauroux'], [2005, 'Auxerre', 'Sedan'], [2006, 'Paris Saint-Germain', 'Marseille'],
+  [2007, 'Sochaux', 'Marseille'], [2008, 'Lyon', 'Paris Saint-Germain'], [2009, 'Guingamp', 'Rennes'], [2010, 'Paris Saint-Germain', 'Monaco'],
+  [2011, 'Lille', 'Paris Saint-Germain'], [2012, 'Lyon', 'Quevilly'], [2013, 'Bordeaux', 'Evian'], [2014, 'Guingamp', 'Rennes'],
+  [2015, 'Paris Saint-Germain', 'Auxerre'], [2016, 'Paris Saint-Germain', 'Marseille'], [2017, 'Paris Saint-Germain', 'Angers'], [2018, 'Paris Saint-Germain', 'Les Herbiers'],
+  [2019, 'Rennes', 'Paris Saint-Germain'], [2020, 'Paris Saint-Germain', 'Saint-Étienne'], [2021, 'Paris Saint-Germain', 'Monaco'], [2022, 'Nantes', 'Nice'],
+  [2023, 'Toulouse', 'Nantes'], [2024, 'Paris Saint-Germain', 'Lyon'], [2025, 'Paris Saint-Germain', 'Reims'], [2026, 'Lens', 'Nice'],
+];
+
+// Copa América: year, winner, runner-up, host ('' when played home and away)
+export const COPA_AMERICA: [number, string, string, string][] = [
+  [1975, 'Peru', 'Colombia', ''], [1979, 'Paraguay', 'Chile', ''], [1983, 'Uruguay', 'Brazil', ''], [1987, 'Uruguay', 'Chile', 'Argentina'],
+  [1989, 'Brazil', 'Uruguay', 'Brazil'], [1991, 'Argentina', 'Brazil', 'Chile'], [1993, 'Argentina', 'Mexico', 'Ecuador'], [1995, 'Uruguay', 'Brazil', 'Uruguay'],
+  [1997, 'Brazil', 'Bolivia', 'Bolivia'], [1999, 'Brazil', 'Uruguay', 'Paraguay'], [2001, 'Colombia', 'Mexico', 'Colombia'], [2004, 'Brazil', 'Argentina', 'Peru'],
+  [2007, 'Brazil', 'Argentina', 'Venezuela'], [2011, 'Uruguay', 'Paraguay', 'Argentina'], [2015, 'Chile', 'Argentina', 'Chile'], [2016, 'Chile', 'Argentina', 'United States'],
+  [2019, 'Brazil', 'Peru', 'Brazil'], [2021, 'Argentina', 'Brazil', 'Brazil'], [2024, 'Argentina', 'Colombia', 'United States'],
+];

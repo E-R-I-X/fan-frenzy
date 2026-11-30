@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { LUMI } from './host';
 import { SPONGEBOB_QUESTIONS } from './questions';
+import { SPONGEBOB_S1, SPONGEBOB_S2, SPONGEBOB_S3, SPONGEBOB_S4, SPONGEBOB_S5, SPONGEBOB_S6 } from './episodes';
 
 export const spongebob: ShowConfig = {
   id: 'spongebob',
@@ -8,7 +9,7 @@ export const spongebob: ShowConfig = {
   kind: 'Cartoon',
   place: 'Bikini Bottom',
   theme: 'sea',
-  questions: SPONGEBOB_QUESTIONS,
+  questions: [...SPONGEBOB_QUESTIONS, ...SPONGEBOB_S1, ...SPONGEBOB_S2, ...SPONGEBOB_S3, ...SPONGEBOB_S4, ...SPONGEBOB_S5, ...SPONGEBOB_S6],
   host: LUMI,
   ranks: [
     { title: 'Ocean legend', line: 'Bikini Bottom should name a street after you.' },

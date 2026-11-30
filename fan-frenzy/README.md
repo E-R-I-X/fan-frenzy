@@ -1,0 +1,266 @@
+# Fan Frenzy
+
+Trivia for cartoon, movie, TV and football fans.
+
+- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode (film by film for Barbie), all from the shows and films themselves (no spin-offs).
+- **Football:** one ticket on the home page that opens four quizzes, over 1,500 questions in all, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
+  - **Premier League** (plus FA Cup finals and Player of the Season)
+  - **Champions League** (European Cup and Champions League finals, top scorers, and the UEFA Cup and Europa League)
+  - **Europe's Top Leagues** (La Liga, Serie A, the Bundesliga and Ligue 1, plus their cup finals)
+  - **Football Knowledge** (World Cups, the Euros, AFCON, the Copa América, the Ballon d'Or and the Laws of the Game)
+
+- **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
+- **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
+- **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard. Playing on consecutive days builds a streak.
+  - A third of every quiz's questions (at each difficulty) are kept for the daily challenge only. They never come up in solo rounds, survival, mixed rounds or battles, so the daily is always fresh.
+  - The daily works through all of its questions before any repeat.
+- **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard.
+- **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question.
+- **Live battles:**
+  - Create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
+  - The battle's host picks how many questions (5 to 30), and the quiz host calls out players by name.
+  - **Teams:** the battle's host can switch on Team Red against Team Blue. A team scores the average of its players' points, so uneven teams are fair.
+  - **Rematch:** the battle's host starts a rematch with new questions in one tap. Other players can ask for one.
+  - **Mixed battles:** start a battle from the Mixed page with any quizzes you like. Each question is read by its own show's host, in that show's scenery.
+  - **Leave and come back:** if you switch apps, lock your phone or lose signal, you stay in the battle. Coming back puts you straight back in, on the same question. The game also offers a **Rejoin** button on the quiz's page. If the host steps away, everyone waits up to two minutes for them to return.
+- **Share your score:** after a round, share a spoiler-free grid of ✅/❌ squares to WhatsApp or anywhere else.
+- **Badges:** 16 to earn (perfect rounds, streaks, survival, playing every quiz, winning a battle). They're kept on the player's device and shown on the home page.
+- **Install on your phone:** the site can be added to the home screen and opens full screen like an app. Chrome on Android shows an **Install** button on the home page. iPhones get a short how-to.
+- **Report a question:** a link under every answer. Reports go to a private table only you can read.
+- **Vote for the next show:** a list on the home page, plus a box to suggest anything that isn't listed.
+- **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
+- **Voice:**
+  - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
+  - You can say your answer, or just the letter.
+  - A hands-free mode opens the mic by itself.
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous. For football, Pip the whistle hosts the Premier League, Jules the trophy hosts the Champions League, Kix the boot hosts Europe's Top Leagues and Bola the ball hosts Football Knowledge.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous). Each football quiz has its own stadium: floodlit (Premier League), a starry night (Champions League), golden hour (Top Leagues) and a sunny pitch (Football Knowledge).
+
+Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
+
+---
+
+## 1. Push the code to GitHub from your phone (Termux)
+
+1. Install **Termux**. F-Droid or Termux's GitHub releases are the recommended sources.
+2. Open Termux and run these commands one line at a time:
+
+```bash
+pkg update -y && pkg upgrade -y
+pkg install -y git gh unzip
+termux-setup-storage          # tap "Allow" so Termux can see your Downloads
+cd ~
+unzip ~/storage/downloads/fan-frenzy.zip
+cd fan-frenzy
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+gh auth login
+```
+
+3. `gh auth login` asks you some questions. Choose **GitHub.com**, then **HTTPS**, then **Yes** to authenticate Git, then **Login with a web browser**. It shows a code. Open https://github.com/login/device, paste the code and approve.
+4. Create the repo and push:
+
+```bash
+git init -b main
+git add .
+git commit -m "First version of Fan Frenzy"
+gh repo create fan-frenzy --public --source=. --remote=origin --push
+```
+
+**Already made an empty repo on GitHub?** Use these two lines instead of `gh repo create`:
+
+```bash
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+**Pushing changes later:**
+
+```bash
+cd ~/fan-frenzy
+git add .
+git commit -m "Describe what changed"
+git pull --rebase origin main
+git push
+```
+
+`git pull --rebase origin main` brings down the voice recordings that GitHub adds for you (see "Host voices" below). Without it, `git push` is refused.
+
+## Host voices
+
+The hosts' voices are recorded ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), a free, open-source voice (Apache 2.0). Every line a host can say is saved as a small MP3 in `public/voice/<voice>/`. The app plays these pieces back to back, so reading starts straight away and sounds the same on every phone and browser.
+
+You don't run anything yourself. When you push changes to questions or host lines, the **Record host voices** GitHub Action (`.github/workflows/voice.yml`):
+1. lists the lines that don't have a recording yet (`scripts/voice/lines.ts`),
+2. records them (`scripts/voice/speak.py`),
+3. commits the MP3s, which makes Vercel redeploy.
+
+Each run records for up to 100 minutes, then saves what it has. The hourly schedule picks up where it left off, so a big batch of new questions (like this version's) finishes over several runs, taking a few hours in all. The first run records every line. Later runs only record what's new. GitHub gives private repos 2,000 free Action minutes a month, which covers this. Public repos have no limit. To check on it, open the repo on GitHub and tap **Actions**. To run it by hand, choose **Record host voices**, then **Run workflow**.
+
+- Each host picks a voice with `voice` in its host pack (Lumi `af_heart`, Ember `af_bella`, Kestrel `am_michael`, Glimmer `bf_emma`, Corvin `bm_george`, Bitsy `am_puck`, Zap `am_fenrir`, Encore `af_sarah`, Gadget `af_kore`, Mimi `bf_isabella`, Pip `bm_fable`, Jules `af_aoede`, Kix `af_nova`, Bola `am_michael`). Changing it records everything again in the new voice.
+- If a name comes out wrong, add a respelling to `pronounce` in the show's `index.ts`, e.g. `Aang: 'Ahng'`. It only changes the recordings.
+- Anything else with no recording is read by the phone's own voice if it has one, or skipped.
+- **Where the recordings are served from:** they ship with the site in `public/voice/`, which is fine on Vercel's free plan (it keeps about 10 GB of deployments and deletes the oldest ones by itself). To serve them from somewhere else later, copy the voice folders there, allow other sites to load them (CORS) and set `NEXT_PUBLIC_VOICE_BASE` on Vercel to that address. Nothing needs to change in the code.
+
+### Players' names in battles
+
+The hosts say players' names in their own recorded voice:
+- **Common names** (about 380 Nigerian and international names, listed in `scripts/voice/names.ts`) are recorded in every host's voice.
+- **Any other name** typed in a battle or on a leaderboard is saved in Supabase (the `player_names` table). Every hour the Action fetches new names and records them.
+- **Until a name is recorded**, the host says "Player 1", "Player 2" and so on (in the order players joined) instead. The speech bubble always shows the real name.
+- Rude names are never recorded. To block more words, add them to `voice-data/blocked-names.txt`, one per line.
+
+For the hourly name pickup, add two **repository secrets** on GitHub (**Settings → Secrets and variables → Actions → New repository secret**):
+
+| Name | Value |
+| --- | --- |
+| `SUPABASE_URL` | your Project URL |
+| `SUPABASE_ANON_KEY` | your publishable / anon key (the same one the site uses, never the secret key) |
+
+Without them, the common names still work and everything else is read as "Player 2" and so on.
+
+`voice-data/player-names.json` is kept up to date by the Action, so don't edit it by hand. The hourly check takes under a minute when there's nothing new.
+
+## 2. Set up Supabase (free). This turns on battles, leaderboards and Ask the crowd
+
+1. Go to https://supabase.com and create a new project. Pick the region closest to your players.
+2. Open **SQL Editor → New query**.
+3. Paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
+   - Tip: on GitHub, open the file and use the "Copy raw file" button.
+4. Open the project's **Connect** / **API keys** page and copy two things:
+   - the **Project URL**
+   - the **publishable** key (older projects call it the **anon** key)
+   - Never use the secret / service_role key in this app.
+
+**Already set up from an earlier version?** You only need the new part: paste [`supabase/v8.sql`](supabase/v8.sql) into a new query and press **Run**. It adds survival scores, question reports and show votes. It's safe to run twice.
+
+Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
+
+Without Supabase the game still works: solo, daily, survival, mixed rounds, voice, badges and 50:50 all run on the device. The online features just hide themselves.
+
+### Reading reports and suggestions
+
+In Supabase, open **Table Editor**:
+- `question_reports`: each report has the quiz, the question, the reason (wrong, unclear, typo or other) and any note. Fix the question in `lib/shows/<id>/questions.ts`, then delete the row.
+- `show_suggestions`: shows people typed into "Not on the list?".
+- `show_votes`: the vote counts. To add a choice, add a row (`id` in lower case with dashes, e.g. `the-owl-house`, and a `name`). To remove one, delete its row.
+
+Players can send these but can't read them through the site.
+
+## 3. Deploy on Vercel
+
+1. Go to https://vercel.com and sign in with GitHub.
+2. Choose **Add New → Project** and import your `fan-frenzy` repo. It's detected as Next.js automatically.
+3. Under **Environment Variables**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | your Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | your publishable / anon key |
+
+4. Press **Deploy**. Every `git push` redeploys automatically.
+5. If you add or change the variables after deploying, open **Deployments**, then the **⋯** menu on the latest deployment, then **Redeploy**. The keys are built into the site, so a redeploy is needed.
+6. To see visitors and page views, open your project's **Analytics** tab and press **Enable** if it asks. The site already includes Vercel Web Analytics (in `app/layout.tsx`), so numbers appear after the next deploy. It uses no cookies.
+
+## Running it on a computer (optional)
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in your Supabase values
+npm run dev                  # http://localhost:3000
+npm test                     # answer checking, no-repeat decks, daily seeding, scoring, question bank checks
+npm run typecheck
+```
+
+This project was written without being able to run `next build` first, so `next.config.ts` has `typescript.ignoreBuildErrors: true`. That way a stray type error can't block your first deploy. Once `npm run typecheck` passes on your machine, set it to `false`.
+
+## How it's organised
+
+```
+app/
+  page.tsx              home page (ticket booth theme)
+  [show]/page.tsx       one page per quiz, e.g. /spongebob, /premier-league
+  mix/page.tsx          mixed rounds
+  manifest.ts           lets phones install the site like an app (icons in public/icons)
+  globals.css           all styles, including each show's theme
+components/
+  ShowApp.tsx           switches between menu, game, battle, results, leaderboard
+  ShowMenu.tsx          the show's home: modes, daily challenge, battles, voice settings
+  Game.tsx              solo and daily rounds (timer, lifelines, voice answers, host)
+  Battle.tsx            live battles over Supabase Realtime
+  TimerFrame.tsx        picks the timer for the theme: Porthole (sea), Medallion (scroll), or the dials in Dial.tsx
+  ShowScene.tsx         picks the ticket/menu picture: SeaScene, ScrollScene, or the scenes in Scenes.tsx
+  HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx, Ember.tsx, Hosts.tsx)
+  MixApp.tsx            mixed rounds: pick quizzes, then play
+  FootballTicket.tsx    the home page's Football ticket that opens the four football quizzes
+  HubStats.tsx, InstallApp.tsx, VotePanel.tsx   home page: streak and badges, install, voting
+  ShareBar.tsx, ReportQuestion.tsx, BadgeToast.tsx
+  Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
+lib/
+  shows/                one folder per show: questions, host lines, ranks and medals
+  answer.ts             typo-tolerant answer checking and spoken-answer matching
+  deck.ts               no-repeat question dealing, survival and mixed decks
+  badges.ts             badges and the daily streak (kept on the device)
+  share.ts              the "share your score" text
+  daily.ts              the daily challenge (same seed for everyone each day)
+  speech.ts             read aloud (recorded host voice) and listening
+  voice-keys.ts         how lines are matched to their recordings
+  host.ts               picks the host's lines
+  online.ts, supabase.ts  leaderboards, crowd stats and saved player names
+scripts/voice/          lists and records the host lines and players' names (run by GitHub Actions)
+scripts/football/       the football facts (data.ts) and the script that turns them into questions (build.ts)
+public/sw.js            small offline helper: pages load from the network and fall back to the last copy offline
+public/voice/           the recordings (added by GitHub Actions)
+voice-data/             players' names to record (kept up to date by GitHub Actions) and the blocked-names list
+supabase/schema.sql     database tables, security rules and functions (everything, for a new project)
+supabase/v8.sql         just the v8 additions, for a project set up before
+tests/                  npm test
+```
+
+### Adding a show
+
+1. Copy `lib/shows/spongebob/` to `lib/shows/<id>/`.
+2. Write the questions (`d`, `q`, `a`, `alt`, `w`, `p`). See the comment at the top of `questions.ts`.
+3. Write a host pack (`host.ts`) and fill in the config (`index.ts`).
+4. Add it to `SHOWS` in `lib/shows/index.ts`. It appears on the home page and at `/<id>`.
+5. For a new look, add a theme (add its name to `ThemeId` in `lib/types.ts`):
+   - a `[data-theme='…']` block in `globals.css`
+   - a backdrop in `components/Backdrop.tsx`
+   - a picture in `components/ShowScene.tsx`
+   - a timer in `components/TimerFrame.tsx` (keep the ring radius at 93)
+   - a host drawing in `components/HostBubble.tsx`
+6. Any new pictures (`p`) go in `lib/sprites.ts`. `npm test` checks every question uses one that exists.
+
+### How battles work
+
+The player who creates a battle is its host:
+- Their device deals the questions, collects answers and broadcasts the results.
+- Everyone else's device just shows them.
+
+Players who step away (switching apps, a locked screen, lost signal or a reload) stay in the battle:
+- Their place and score are saved on the device for three hours, and the battle's code is kept in the address bar.
+- When they come back, the app reconnects by itself and catches up: the lobby, the current question with the time left, or the results.
+- While a player is away, the host doesn't wait for their answer.
+- If the host steps away, everyone sees "Waiting for … to come back". When the host returns, the battle carries on from where it was. Only if the host is gone for more than two minutes does the battle end.
+- Pressing **Leave** really leaves, and forgets the saved battle.
+
+In a mixed battle, the host picks the quizzes. Every player then sees each question in its own show's scenery, with that show's host and voice.
+
+In a team battle, players are put on Team Red and Team Blue in the order they joined, and anyone can switch before the start. The teams are fixed when the battle starts. A rematch keeps the same teams and deals questions that haven't come up yet in that battle.
+
+### Football questions
+
+The football questions are made from fact tables rather than typed one by one:
+- `scripts/football/data.ts` holds the facts (champions, finals, cup finals, top scorers, World Cups, the Copa América, Ballon d'Or and so on).
+- `scripts/football/build.ts` turns them into questions for the four quizzes.
+
+To add a new season, add a row to the right table and run `npx tsx scripts/football/build.ts`. Then push, and the Action records the new lines.
+
+### Good to know
+
+- **Voice:**
+  - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
+  - Answering out loud works in Chrome, Edge and Safari.
+- **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
+- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, the UEFA Champions League and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
+- **Badges, streaks and bests** are kept in the browser on each device. Clearing the browser's data resets them.

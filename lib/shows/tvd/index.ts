@@ -1,6 +1,6 @@
 import type { ShowConfig } from '../../types';
 import { CORVIN } from './host';
-import { TVD_S1, TVD_S2, TVD_S3, TVD_S4, TVD_S5 } from './episodes';
+import { TVD_S1, TVD_S2, TVD_S3, TVD_S4, TVD_S5, TVD_S6, TVD_S7, TVD_S8 } from './episodes';
 import { TVD_QUESTIONS } from './questions';
 
 export const tvd: ShowConfig = {
@@ -9,7 +9,7 @@ export const tvd: ShowConfig = {
   kind: 'TV series',
   place: 'Mystic Falls',
   theme: 'night',
-  questions: [...TVD_QUESTIONS, ...TVD_S1, ...TVD_S2, ...TVD_S3, ...TVD_S4, ...TVD_S5],
+  questions: [...TVD_QUESTIONS, ...TVD_S1, ...TVD_S2, ...TVD_S3, ...TVD_S4, ...TVD_S5, ...TVD_S6, ...TVD_S7, ...TVD_S8],
   host: CORVIN,
   ranks: [
     { title: 'Original', line: 'Ancient, powerful and unforgettable.' },

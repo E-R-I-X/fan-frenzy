@@ -1,0 +1,46 @@
+import type { RefObject } from 'react';
+import type { ThemeId } from '@/lib/types';
+import { Cabinet, Emblem, Gauge, Locket, MacaronDial, Marquee, Matchday, PocketWatch, Radar } from './Dial';
+import Medallion from './Medallion';
+import Porthole from './Porthole';
+
+export { RING } from './Porthole';
+
+/** Picks the timer that fits the show's theme. All of them use the same ring size, so the countdown works the same. */
+export default function TimerFrame(props: {
+  theme: ThemeId;
+  sprite: string;
+  secs: number;
+  hurry: boolean;
+  reading: boolean;
+  ringRef: RefObject<SVGCircleElement | null>;
+}) {
+  const { theme, ...rest } = props;
+  switch (theme) {
+    case 'scroll':
+      return <Medallion {...rest} />;
+    case 'wall':
+      return <Gauge {...rest} />;
+    case 'dream':
+      return <Locket {...rest} />;
+    case 'night':
+      return <PocketWatch {...rest} />;
+    case 'arcade':
+      return <Cabinet {...rest} />;
+    case 'hero':
+      return <Emblem {...rest} />;
+    case 'stage':
+      return <Marquee {...rest} />;
+    case 'lair':
+      return <Radar {...rest} />;
+    case 'paris':
+      return <MacaronDial {...rest} />;
+    case 'floodlit':
+    case 'starnight':
+    case 'golden':
+    case 'pitch':
+      return <Matchday {...rest} variant={theme} />;
+    default:
+      return <Porthole {...rest} />;
+  }
+}
