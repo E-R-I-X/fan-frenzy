@@ -3,7 +3,7 @@
 Trivia for cartoon, movie, TV and football fans.
 
 - **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode (film by film for Barbie), all from the shows and films themselves (no spin-offs).
-- **Football:** one ticket on the home page that opens four quizzes, over 1,500 questions in all, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
+- **Football:** one ticket on the home page that opens four quizzes, about 1,750 questions in all, including headline matches (who scored the winner, who was sent off, who made the big save, who got the hat-trick), checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
   - **Premier League** (plus FA Cup finals and Player of the Season)
   - **Champions League** (European Cup and Champions League finals, top scorers, and the UEFA Cup and Europa League)
   - **Europe's Top Leagues** (La Liga, Serie A, the Bundesliga and Ligue 1, plus their cup finals)

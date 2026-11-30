@@ -27,6 +27,13 @@ export const SPOKEN: Record<string, string> = {
  "2002–03": "two thousand and two to oh three",
  "2003–04": "two thousand and three to oh four",
  "1992–93": "nineteen ninety-two to ninety-three",
+ "3–3": "three three",
+ "5–0": "five nil",
+ "4–0": "four nil",
+ "3–0": "three nil",
+ "6–2": "six two",
+ "4–1": "four one",
+ "3–2": "three two",
  "1990–91": "nineteen ninety to ninety-one",
  "1991–92": "nineteen ninety-one to ninety-two",
  "1993–94": "nineteen ninety-three to ninety-four",
@@ -62,5 +69,7 @@ export const SPOKEN: Record<string, string> = {
  "1986–87": "nineteen eighty-six to eighty-seven",
  "1987–88": "nineteen eighty-seven to eighty-eight",
  "1988–89": "nineteen eighty-eight to eighty-nine",
- "1989–90": "nineteen eighty-nine to ninety"
+ "1989–90": "nineteen eighty-nine to ninety",
+ "4–2": "four two",
+ "5–2": "five two"
 };

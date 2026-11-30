@@ -29,6 +29,7 @@ export const SPOKEN: Record<string, string> = {
  "2021–22": "twenty twenty-one to twenty-two",
  "2022–23": "twenty twenty-two to twenty-three",
  "2025–26": "twenty twenty-five to twenty-six",
+ "6–1": "six one",
  "5–3": "five three",
  "2023–24": "twenty twenty-three to twenty-four",
  "1992–93": "nineteen ninety-two to ninety-three",
