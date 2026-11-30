@@ -1,4 +1,4 @@
--- ========== Fan Frenzy v12: challenges, player profiles, play counts and the admin dashboard ==========
+-- ========== Fan Frenzy v12: challenges, player profiles, analytics and the admin dashboard ==========
 -- Paste this whole file into Supabase → SQL Editor → New query, then press Run. Safe to run more than once.
 -- Then set your admin passphrase (see the last section) so you can open /admin.
 

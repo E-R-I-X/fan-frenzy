@@ -253,14 +253,18 @@ export function ChallengeBoard({ challenge: c, entries, me }: { challenge: Chall
                 </button>
               ) : null}
               <span className="who">
-                {r.name}
-                {r.you ? ' (you)' : ''}
+                <span className="nm">
+                  {r.name}
+                  {r.you ? ' (you)' : ''}
+                </span>
+                {r.tag ? <small className="tagchip">{r.tag}</small> : null}
               </span>
-              {r.tag ? <small className="tagchip">{r.tag}</small> : null}
-              <small>
-                {r.correct}/{r.total}
-              </small>
-              <b>{pts(r.score)}</b>
+              <span className="nums">
+                <b>{pts(r.score)}</b>
+                <small>
+                  {r.correct}/{r.total}
+                </small>
+              </span>
             </li>
           );
         })}
