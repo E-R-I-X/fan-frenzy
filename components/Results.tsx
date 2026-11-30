@@ -1,14 +1,17 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import BadgeToast from './BadgeToast';
+import { ChallengeMaker, ChallengeVersus, type ChallengePlay } from './Challenge';
 import HostBubble from './HostBubble';
 import ReportQuestion from './ReportQuestion';
 import ShareBar from './ShareBar';
 import Sprite from './Sprite';
+import { logEvent } from '@/lib/analytics';
 import { recordRound, type Badge } from '@/lib/badges';
 import { saveDailyResult, untilTomorrow } from '@/lib/daily';
 import { resultLine, survivalLine } from '@/lib/host';
 import { postScore } from '@/lib/online';
+import { getProfile, queueSync } from '@/lib/profile';
 import { bestKey, rankIndex, ROUND_SIZE } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { shareText } from '@/lib/share';
@@ -34,6 +37,8 @@ export default function Results({
   onMenu,
   onBoard,
   ownerOf,
+  challenge,
+  onChallenge,
 }: {
   show: ShowConfig;
   result: RoundResult;
@@ -43,10 +48,15 @@ export default function Results({
   onBoard: () => void;
   /** Mixed rounds: which show each question came from. */
   ownerOf?: (qi: number) => ShowConfig;
+  /** Challenge rounds: the challenge that was played. */
+  challenge?: ChallengePlay;
+  /** Opens a challenge's page (after making one). */
+  onChallenge?: (code: string) => void;
 }) {
   const settings = useSettings();
   const survival = result.kind === 'survival';
   const mix = !!ownerOf;
+  const isChallenge = result.kind === 'challenge' && !!challenge;
   const rank = survival ? survivalRank(result.correct) : rankIndex(result.correct, result.total);
   const r = show.ranks[rank];
   const [hostText] = useState(() => (survival ? survivalLine(show.host, rank, result.correct) : resultLine(show.host, rank, result.correct, result.total)));
@@ -63,8 +73,20 @@ export default function Results({
     sfx.fanfare();
     const played = mix ? [...new Set(result.log.map((l) => ownerOf!(l.qi).id))] : [show.id];
     setBadges(recordRound(result, show.questions, played, SHOWS, mix));
+    queueSync();
+    const secs = result.log.length ? result.log.reduce((n, l) => n + l.secs, 0) / result.log.length : undefined;
+    logEvent('round_end', {
+      show: mix ? 'mix' : result.show,
+      kind: mix ? 'mix' : result.kind,
+      mode: result.mode,
+      n: result.total,
+      score: result.score,
+      correct: result.correct,
+      secs,
+      info: { streak: result.bestStreak },
+    });
     if (result.kind === 'daily') saveDailyResult(result);
-    else {
+    else if (result.kind !== 'challenge') {
       const all = load<Record<string, number>>(BEST_KEY, {});
       const key = survival ? `${result.show}-survival` : bestKey(result.show, result.mode, result.total);
       const prev = all[key] || 0;
@@ -80,7 +102,7 @@ export default function Results({
 
   const avg = result.log.length ? result.log.reduce((n, l) => n + l.secs, 0) / result.log.length : 0;
   // only standard rounds go on the leaderboards, so everyone is scored the same way
-  const postable = !mix && (survival || result.total === ROUND_SIZE);
+  const postable = !mix && !isChallenge && (survival || result.total === ROUND_SIZE);
   const share = shareText({
     title: `${show.name}${result.kind === 'daily' ? ` · Daily ${result.day ?? ''}` : survival ? ' · Survival' : ''}`.trim(),
     score: result.score,
@@ -96,8 +118,9 @@ export default function Results({
     if (!n) return;
     updateSettings({ name: n });
     setPost('posting');
-    const ok = await postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct });
+    const ok = await postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, profileId: getProfile().id });
     setPost(ok ? 'posted' : 'error');
+    queueSync(0);
   }
 
   return (
@@ -136,9 +159,11 @@ export default function Results({
               <span>Average answer time</span>
             </div>
             <div>
-              <b>{result.kind === 'daily' ? untilTomorrow() : best.value.toLocaleString('en-US')}</b>
+              <b>{isChallenge ? challenge!.challenge.score.toLocaleString('en-US') : result.kind === 'daily' ? untilTomorrow() : best.value.toLocaleString('en-US')}</b>
               <span>
-                {result.kind === 'daily'
+                {isChallenge
+                  ? `${challenge!.challenge.name}'s score`
+                  : result.kind === 'daily'
                   ? 'Until the next daily challenge'
                   : survival
                     ? 'Your best survival score'
@@ -151,7 +176,9 @@ export default function Results({
 
           <BadgeToast badges={badges} />
 
-          {onlineReady && mix ? (
+          {isChallenge ? (
+            <ChallengeVersus show={show} result={result} play={challenge!} />
+          ) : onlineReady && mix ? (
             <p className="note">Mixed rounds aren&apos;t on the leaderboards, because everyone picks different quizzes.</p>
           ) : onlineReady && !postable ? (
             <p className="note">The all-time leaderboard is for 10-question rounds, so everyone is scored the same way.</p>
@@ -189,9 +216,9 @@ export default function Results({
             ) : (
               <>
                 <button type="button" className="btn btn-sun" onClick={onAgain}>
-                  Play again
+                  {isChallenge ? 'Play a normal round' : 'Play again'}
                 </button>
-                {survival ? null : (
+                {survival || isChallenge ? null : (
                   <button type="button" className="btn" onClick={onSwitch}>
                     {result.mode === 'mcq' ? 'Try straight answers' : 'Try multiple choice'}
                   </button>
@@ -203,7 +230,9 @@ export default function Results({
             )}
           </div>
 
-          <ShareBar text={share} path={mix ? '/mix' : `/${show.id}`} />
+          {!mix && onChallenge ? <ChallengeMaker show={show} result={result} onOpen={onChallenge} /> : null}
+
+          {isChallenge ? null : <ShareBar text={share} path={mix ? '/mix' : `/${show.id}`} />}
 
           <h2 className="sub">Your answers</h2>
           <ol className="review">

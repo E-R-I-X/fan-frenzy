@@ -1,8 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Avatar from './Avatar';
 import { BackIcon } from './Battle';
+import ProfileCard from './ProfileCard';
 import { dayKey } from '@/lib/daily';
 import { topScores, type ScoreRow } from '@/lib/online';
+import { fetchProfiles, getProfile, type PublicProfile } from '@/lib/profile';
 import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundKind, ShowConfig } from '@/lib/types';
 
@@ -17,6 +20,9 @@ export default function Leaderboard({ show, onBack, start }: { show: ShowConfig;
   const [tab, setTab] = useState(start && TABS.some((t) => t.id === start) ? start : TABS[0].id);
   const [rows, setRows] = useState<ScoreRow[] | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
+  const [open, setOpen] = useState<PublicProfile | null>(null);
+  const myId = getProfile().id;
 
   useEffect(() => {
     if (!onlineReady) return;
@@ -27,6 +33,7 @@ export default function Leaderboard({ show, onBack, start }: { show: ShowConfig;
       if (!alive) return;
       setRows(r);
       setState(r ? 'ready' : 'error');
+      if (r) fetchProfiles(r.map((x) => x.profile_id)).then((m) => alive && setProfiles(m));
     });
     return () => {
       alive = false;
@@ -57,16 +64,26 @@ export default function Leaderboard({ show, onBack, start }: { show: ShowConfig;
               {state === 'ready' && rows && !rows.length ? <p className="note">No scores yet. Be the first!</p> : null}
               {state === 'ready' && rows && rows.length ? (
                 <ol className="board">
-                  {rows.map((r, i) => (
-                    <li key={`${r.name}-${r.created_at}-${i}`} className={i < 3 ? `top${i + 1}` : ''}>
+                  {rows.map((r, i) => {
+                    const p = r.profile_id ? profiles[r.profile_id] : undefined;
+                    return (
+                    <li key={`${r.name}-${r.created_at}-${i}`} className={`${i < 3 ? `top${i + 1}` : ''}${r.profile_id && r.profile_id === myId ? ' me' : ''}`}>
                       <span className="place">{i + 1}</span>
+                      {p ? (
+                        <button type="button" className="who-btn" aria-label={`See ${r.name}'s profile`} onClick={() => setOpen(p)}>
+                          <Avatar name={p.avatar} color={p.color} size="xs" />
+                        </button>
+                      ) : null}
                       <span className="who">{r.name}</span>
                       <small>{tab === 'survival' ? `${r.correct} right` : `${r.correct}/10`}</small>
                       <b>{r.score.toLocaleString('en-US')}</b>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ol>
               ) : null}
+              {state === 'ready' && Object.keys(profiles).length ? <p className="note">Tap a picture to see that player&apos;s profile.</p> : null}
+              {open ? <ProfileCard profile={open} onClose={() => setOpen(null)} /> : null}
             </>
           )}
         </div>

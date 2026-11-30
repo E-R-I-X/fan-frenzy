@@ -13,7 +13,10 @@ import Switch from './Switch';
 import Options from './Options';
 import TimerFrame, { RING } from './TimerFrame';
 import { FlameIcon, SpeechIcon, spokenQuestion } from './Game';
-import { recordBattleWin, type Badge } from '@/lib/badges';
+import Avatar from './Avatar';
+import { logEvent } from '@/lib/analytics';
+import { recordBattleEnd, type Badge } from '@/lib/badges';
+import { avatarColor, getProfile, queueSync } from '@/lib/profile';
 import { eligible, mixRound, qid } from '@/lib/deck';
 import { burst } from '@/lib/fx';
 import { fitting, line, leadLine } from '@/lib/host';
@@ -31,7 +34,6 @@ import type { Difficulty, Question, ShowConfig, ThemeId } from '@/lib/types';
 
 const DURATION = 15000;
 const REVEAL_PAUSE = 4500;
-const COLORS = ['#ff6b5b', '#ffd23f', '#2fd8a6', '#8fd3ff', '#e879c6', '#ff9f43', '#a3e635', '#c4b5fd'];
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 type Team = 'red' | 'blue';
@@ -51,6 +53,8 @@ interface Player {
   teams?: boolean;
   /** Set by the host of a mixed battle: the quizzes in it. */
   mix?: string[];
+  /** The player's profile picture. */
+  av?: string;
 }
 interface Spec {
   qids: string[];
@@ -248,7 +252,8 @@ export default function Battle({
   if (!stateRef.current) {
     stateRef.current = {
       pid: randomId(12),
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      // the colour of your profile picture, so you look the same everywhere
+      color: avatarColor(getProfile().color),
       name: getSettings().name,
       codeInput: (initialCode || '').toUpperCase().slice(0, 4),
       code: '',
@@ -314,6 +319,7 @@ export default function Battle({
       team: s.myTeam,
       teams: s.isHost ? s.teamsOn : undefined,
       mix: s.isHost && isMix ? s.mix : undefined,
+      av: getProfile().avatar,
     });
   }
 
@@ -495,7 +501,11 @@ export default function Battle({
       s.host = tie ? line(from.host.battle.tie) : line(from.host.battle.win, { name: nameOf(ranked[0]?.[0] || '') });
       won = !tie && ranked[0]?.[0] === s.pid && (ranked[0]?.[1] || 0) > 0;
     }
-    if (won) s.badges = recordBattleWin();
+    if (!quiet) {
+      s.badges = recordBattleEnd(won);
+      queueSync();
+      logEvent('battle_end', { show: room, mode: 'mcq', n: Object.keys(totals).length, score: totals[s.pid] || 0, won, info: { teams: !!teams } });
+    }
     rerender();
     if (quiet) return;
     sfx.fanfare();
@@ -531,6 +541,7 @@ export default function Battle({
       void rememberName(name);
       s.hostSeen = asHost;
       s.phase = 'connecting';
+      logEvent(asHost ? 'battle_host' : 'battle_join', { show: room });
     } else if (s.phase === 'setup') s.phase = 'connecting';
     s.error = '';
     s.code = code;
@@ -806,6 +817,7 @@ export default function Battle({
     H.lastReveal = null;
     send('spec', H.spec);
     persist();
+    logEvent('battle_start', { show: room, mode: 'mcq', n: s.players.length, info: { teams: !!s.teamsOn, mix: isMix, questions: qids.length } });
     clearTimeout(H.timer);
     H.timer = setTimeout(() => hostQuestion(0), 2600);
   }
@@ -1098,7 +1110,7 @@ export default function Battle({
     const canStart = s.isHost && s.players.length >= 2 && (!s.teamsOn || bothTeams);
     const playerRow = (p: Player) => (
       <li key={p.pid} className={isAway(p.pid) ? 'away' : ''}>
-        <i style={{ background: p.color }} />
+        <Dot p={p} bg={p.color} />
         <span>
           {p.name}
           {p.pid === s.pid ? ' (you)' : ''}
@@ -1254,7 +1266,7 @@ export default function Battle({
               {ranked.map((p, n) => (
                 <li key={p.pid} className={!teams && p.pid === top?.pid ? 'win' : ''}>
                   <span className="place">{n + 1}</span>
-                  <i style={{ background: teams && s.spec?.teams?.[p.pid] ? TEAMS[s.spec.teams[p.pid]].color : p.color }} />
+                  <Dot p={p} bg={teams && s.spec?.teams?.[p.pid] ? TEAMS[s.spec.teams[p.pid]].color : p.color} />
                   <span className="who">
                     {p.name}
                     {p.pid === s.pid ? ' (you)' : ''}
@@ -1373,7 +1385,7 @@ export default function Battle({
                   const pickNow = s.reveal?.picks[p.pid];
                   return (
                     <li key={p.pid} className={isAway(p.pid) ? 'away' : ''}>
-                      <i style={{ background: s.spec?.teams?.[p.pid] ? TEAMS[s.spec.teams[p.pid]].color : p.color }} />
+                      <Dot p={p} bg={s.spec?.teams?.[p.pid] ? TEAMS[s.spec.teams[p.pid]].color : p.color} />
                       <span className="who">
                         {p.name}
                         {p.pid === s.pid ? ' (you)' : ''}
@@ -1431,4 +1443,9 @@ export function BackIcon() {
       <path d="M12 4l-6 6 6 6" />
     </svg>
   );
+}
+
+/** A player's picture in the lobby and scoreboards (a plain dot for players on older versions). */
+function Dot({ p, bg }: { p: Player; bg: string }) {
+  return p.av ? <Avatar name={p.av} color={bg} size="xs" /> : <i style={{ background: bg }} />;
 }

@@ -24,6 +24,9 @@ Trivia for cartoon, movie, TV and football fans.
   - **Mixed battles:** start a battle from the Mixed page with any quizzes you like. Each question is read by its own show's host, in that show's scenery.
   - **Leave and come back:** if you switch apps, lock your phone or lose signal, you stay in the battle. Coming back puts you straight back in, on the same question. The game also offers a **Rejoin** button on the quiz's page. If the host steps away, everyone waits up to two minutes for them to return.
 - **Share your score:** after a round, share a spoiler-free grid of ✅/❌ squares to WhatsApp or anywhere else.
+- **Challenge a friend:** after a solo round, tap **Get a challenge link** and send it. Whoever opens it plays the very same questions, in the same order, with the options in the same order. They then see a head-to-head (you vs them, question by question) and a scoreboard of everyone who has taken that challenge. A challenge can only be played once per device. Your challenges and how they went are listed on your profile.
+- **Profiles** (`/me`, the round picture at the top of every page): pick a picture and colour, set your name and favourite quiz, and see your numbers (rounds, % right, best streak, daily streak, battles won), your most-played quizzes, badges and the challenges you've sent. Your picture shows on leaderboards, challenges and in battles. Tap someone's picture to see their card.
+- **Admin dashboard** (`/admin`, passphrase only, see below): players, new and returning players, visits, rounds, finish rates, accuracy, the busiest days and hours, every quiz side by side, how people play (modes, round lengths, survival, mixed, challenges), challenge and battle funnels, sharing, installs, where visitors come from, phones vs computers, voice settings, question-by-question accuracy (including answers that may be wrong), question reports, and a CSV download of the raw events for Excel or Power BI.
 - **Badges:** 16 to earn (perfect rounds, streaks, survival, playing every quiz, winning a battle). They're kept on the player's device and shown on the home page.
 - **Install on your phone:** the site can be added to the home screen and opens full screen like an app. Chrome on Android shows an **Install** button on the home page. iPhones get a short how-to.
 - **Report a question:** a link under every answer. Reports go to a private table only you can read.
@@ -132,16 +135,37 @@ Without them, the common names still work and everything else is read as "Player
    - the **publishable** key (older projects call it the **anon** key)
    - Never use the secret / service_role key in this app.
 
-**Already set up from an earlier version?** You only need the new part: paste [`supabase/v8.sql`](supabase/v8.sql) into a new query and press **Run**. It adds survival scores, question reports and show votes. It's safe to run twice.
+**Already set up from an earlier version?** You only need the new parts, each in a new query, then **Run**. Both are safe to run twice:
+- [`supabase/v8.sql`](supabase/v8.sql) (if you haven't already): survival scores, question reports and show votes.
+- [`supabase/v12.sql`](supabase/v12.sql): challenges, player profiles, the event log and the admin dashboard.
 
 Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
 
 Without Supabase the game still works: solo, daily, survival, mixed rounds, voice, badges and 50:50 all run on the device. The online features just hide themselves.
 
+### Admin dashboard
+
+The dashboard lives at `/admin` on your site (for example `https://your-site.vercel.app/admin`). It isn't linked from anywhere.
+
+1. After running `supabase/v12.sql`, open a **new query** in the SQL Editor and run this line with your own passphrase (at least 10 characters, and not one you use anywhere else):
+   ```sql
+   select public.set_admin_passphrase('your-own-passphrase-here');
+   ```
+   Run it again with a new passphrase whenever you want to change it.
+2. Open `/admin`, type the passphrase and you're in. It's remembered until you close the tab (or press **Lock**).
+
+How it stays private:
+- The passphrase is stored only as a scrambled hash, in a table the site can't read. The site never has a secret key: the dashboard asks the database, which checks the passphrase itself.
+- After 10 wrong tries in a row, the dashboard locks for 15 minutes.
+
+What it counts: the site keeps a private log of what happens (a round started or finished, a battle, a challenge, a share, an install, a report, a vote). Each entry has the random id the site gave that phone or computer, never a name, email or IP address, so a "player" on the dashboard means one device. The log only starts once this version is live and `v12.sql` has been run. Days and hours are shown in your phone's time zone.
+
+**Download CSV** gives the raw log for the chosen period (up to 50,000 rows): one row per event, with the time (UTC), device, event, quiz, kind of round, mode, number of questions, score, right answers, average answer time, win/loss, and extra details as JSON.
+
 ### Reading reports and suggestions
 
 In Supabase, open **Table Editor**:
-- `question_reports`: each report has the quiz, the question, the reason (wrong, unclear, typo or other) and any note. Fix the question in `lib/shows/<id>/questions.ts`, then delete the row.
+- `question_reports`: each report has the quiz, the question, the reason (wrong, unclear, typo or other) and any note. Fix the question in `lib/shows/<id>/questions.ts`, then delete the row (or use **Mark as dealt with** on the dashboard).
 - `show_suggestions`: shows people typed into "Not on the list?".
 - `show_votes`: the vote counts. To add a choice, add a row (`id` in lower case with dashes, e.g. `the-owl-house`, and a `name`). To remove one, delete its row.
 
@@ -264,3 +288,4 @@ To add a new season, add a row to the right table and run `npx tsx scripts/footb
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
 - **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, the UEFA Champions League and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
 - **Badges, streaks and bests** are kept in the browser on each device. Clearing the browser's data resets them.
+- **Profiles belong to a device.** There are no accounts: the device keeps a secret key that proves the profile is its own, so nobody else can change it. Clearing the browser's data starts a fresh profile.

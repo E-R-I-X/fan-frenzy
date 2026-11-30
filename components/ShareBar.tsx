@@ -1,9 +1,11 @@
 'use client';
 // Share a score: the phone's share sheet, WhatsApp, or copy to paste anywhere.
 import { useState } from 'react';
+import { logEvent } from '@/lib/analytics';
 import { copyText, nativeShare, shareUrl, whatsappLink } from '@/lib/share';
 
-export default function ShareBar({ text, path, label = 'Share your score' }: { text: string; path: string; label?: string }) {
+export default function ShareBar({ text, path, label = 'Share your score', what = 'score' }: { text: string; path: string; label?: string; what?: string }) {
+  const logged = (via: string) => logEvent('share', { info: { via, what, page: path.split('?')[0].slice(0, 40) } });
   const [copied, setCopied] = useState(false);
   const url = shareUrl(path);
   const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -16,11 +18,11 @@ export default function ShareBar({ text, path, label = 'Share your score' }: { t
       </pre>
       <div className="row">
         {canNative ? (
-          <button type="button" className="btn btn-sun" onClick={() => void nativeShare(text, url)}>
+          <button type="button" className="btn btn-sun" onClick={async () => (await nativeShare(text, url)) === 'shared' && logged('native')}>
             <ShareIcon /> Share
           </button>
         ) : null}
-        <a className="btn wa" href={whatsappLink(text, url)} target="_blank" rel="noopener noreferrer">
+        <a className="btn wa" href={whatsappLink(text, url)} target="_blank" rel="noopener noreferrer" onClick={() => logged('whatsapp')}>
           <WhatsAppIcon /> WhatsApp
         </a>
         <button
@@ -28,6 +30,7 @@ export default function ShareBar({ text, path, label = 'Share your score' }: { t
           className="btn"
           onClick={async () => {
             if (await copyText(`${text}\n${url}`)) {
+              logged('copy');
               setCopied(true);
               setTimeout(() => setCopied(false), 1800);
             }

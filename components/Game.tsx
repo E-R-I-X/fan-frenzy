@@ -471,7 +471,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
             <TimerFrame theme={owner(s.idx).theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'live'} reading={s.phase === 'intro' && settings.read} ringRef={ringRef} />
             <div className="meta">
               <span className="pill">
-                {kind === 'daily' ? 'Daily · ' : ''}
+                {kind === 'daily' ? 'Daily · ' : kind === 'challenge' ? 'Challenge · ' : ''}
                 {survival ? `Survival · Question ${s.idx + 1}` : `Question ${s.idx + 1} of ${ids.length}`}
               </span>
               {ownerOf ? <span className="from">{owner(s.idx).name}</span> : null}

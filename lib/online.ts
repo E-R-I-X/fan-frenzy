@@ -7,6 +7,7 @@ export interface ScoreRow {
   score: number;
   correct: number;
   created_at: string;
+  profile_id?: string | null;
 }
 
 /** Counts how many players picked each option, for "Ask the crowd". */
@@ -47,11 +48,12 @@ export async function postScore(entry: {
   name: string;
   score: number;
   correct: number;
+  profileId?: string | null;
 }): Promise<boolean> {
   const sb = supabase();
-  if (!sb) return false;
+  if (!sb || entry.kind === 'challenge') return false;
   void rememberName(entry.name);
-  const { error } = await sb.from('scores').insert({
+  const row = {
     show: entry.show,
     mode: entry.mode,
     kind: entry.kind,
@@ -59,19 +61,28 @@ export async function postScore(entry: {
     name: entry.name.trim().slice(0, 20),
     score: Math.round(entry.score),
     correct: entry.correct,
-  });
+  };
+  let { error } = await sb.from('scores').insert(entry.profileId ? { ...row, profile_id: entry.profileId } : row);
+  // databases set up before v12 have no profile_id column yet: post the score without it
+  if (error && entry.profileId) ({ error } = await sb.from('scores').insert(row));
   return !error;
 }
 
 export async function topScores(show: string, kind: RoundKind, mode: Mode, day?: string): Promise<ScoreRow[] | null> {
   const sb = supabase();
   if (!sb) return null;
-  let q = sb.from('scores').select('name, score, correct, created_at').eq('show', show).eq('kind', kind).eq('mode', mode);
-  if (kind === 'daily' && day) q = q.eq('day', day);
-  const { data, error } = await q.order('score', { ascending: false }).order('created_at', { ascending: true }).limit(20);
+  const run = async (cols: string) => {
+    let q = sb.from('scores').select(cols).eq('show', show).eq('kind', kind).eq('mode', mode);
+    if (kind === 'daily' && day) q = q.eq('day', day);
+    return q.order('score', { ascending: false }).order('created_at', { ascending: true }).limit(20);
+  };
+  let { data, error } = await run('name, score, correct, created_at, profile_id');
+  // before v12.sql has been run there's no profile_id column
+  if (error) ({ data, error } = await run('name, score, correct, created_at'));
   if (error || !data) return null;
-  return data as ScoreRow[];
+  return data as unknown as ScoreRow[];
 }
+
 
 export type ReportReason = 'wrong' | 'unclear' | 'typo' | 'other';
 

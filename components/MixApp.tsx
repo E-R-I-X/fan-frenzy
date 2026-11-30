@@ -9,6 +9,7 @@ import Game from './Game';
 import Results from './Results';
 import { GridIcon, TypeIcon } from './ShowMenu';
 import SiteHeader from './SiteHeader';
+import { logEvent } from '@/lib/analytics';
 import { mixRound } from '@/lib/deck';
 import { MIX_RANKS } from '@/lib/mix';
 import { MODES, ROUND_LENGTHS } from '@/lib/scoring';
@@ -94,7 +95,9 @@ export default function MixApp() {
     preloadVoicePacks([...new Set(chosen.map((s) => s.host.voice))]);
     setVoicePack(chosen[0].host.voice);
     sfx.go();
-    setScreen({ name: 'play', deck: buildDeck(chosen, mode, getSettings().length), key: Date.now() });
+    const deck = buildDeck(chosen, mode, getSettings().length);
+    logEvent('round_start', { show: 'mix', kind: 'mix', mode, n: deck.ids.length, info: { quizzes: chosen.length, picks: chosen.map((s) => s.id).join(',').slice(0, 300) } });
+    setScreen({ name: 'play', deck, key: Date.now() });
   };
 
   const back = () => {
@@ -235,7 +238,10 @@ export default function MixApp() {
               setTheme(screen.deck.show.theme);
               setScreen({ name: 'results', deck: screen.deck, result });
             }}
-            onQuit={back}
+            onQuit={() => {
+              logEvent('round_quit', { show: 'mix', kind: 'mix', mode: screen.deck.mode, n: screen.deck.ids.length });
+              back();
+            }}
           />
         ) : null}
         {screen.name === 'results' && owner ? (

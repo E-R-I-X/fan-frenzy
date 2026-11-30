@@ -2,6 +2,7 @@
 // "Report this question": a tiny private form. Reports go to the question_reports table.
 import { useState } from 'react';
 import { qid } from '@/lib/deck';
+import { logEvent } from '@/lib/analytics';
 import { reportQuestion, type ReportReason } from '@/lib/online';
 import { load, save } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
@@ -36,7 +37,10 @@ export default function ReportQuestion({ show, question, compact = false }: { sh
   async function send() {
     setState('sending');
     const ok = await reportQuestion({ show, qid: id, question: question.q, reason, note });
-    if (ok) save(SENT_KEY, [...load<string[]>(SENT_KEY, []), `${show}:${id}`].slice(-300));
+    if (ok) {
+      save(SENT_KEY, [...load<string[]>(SENT_KEY, []), `${show}:${id}`].slice(-300));
+      logEvent('report', { show, info: { reason } });
+    }
     setState(ok ? 'sent' : 'error');
   }
 

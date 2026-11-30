@@ -40,6 +40,17 @@ interface Stats {
   days: string[];
   /** Badge id → day earned. */
   earned: Record<string, string>;
+  /** Rounds finished (any kind except battles). */
+  rounds: number;
+  /** Questions answered in those rounds. */
+  answered: number;
+  /** Longest run of right answers in one round. */
+  bestStreak: number;
+  /** Live battles finished, and won. */
+  battles: number;
+  wins: number;
+  /** Rounds finished per quiz (a mixed round counts for each quiz in it). */
+  per: Record<string, number>;
 }
 
 const KEY = 'ff-stats';
@@ -47,7 +58,24 @@ const FOOTBALL = ['premier-league', 'champions-league', 'top-leagues', 'football
 
 function stats(): Stats {
   const s = load<Partial<Stats>>(KEY, {});
-  return { shows: s.shows ?? [], correct: s.correct ?? 0, expert: s.expert ?? 0, days: s.days ?? [], earned: s.earned ?? {} };
+  return {
+    shows: s.shows ?? [],
+    correct: s.correct ?? 0,
+    expert: s.expert ?? 0,
+    days: s.days ?? [],
+    earned: s.earned ?? {},
+    rounds: s.rounds ?? 0,
+    answered: s.answered ?? 0,
+    bestStreak: s.bestStreak ?? 0,
+    battles: s.battles ?? 0,
+    wins: s.wins ?? (s.earned?.champion ? 1 : 0),
+    per: s.per ?? {},
+  };
+}
+
+/** Everything kept about this player's games (for the profile page). */
+export function playerStats(): Readonly<Stats> {
+  return stats();
 }
 
 export function earnedBadges(): Record<string, string> {
@@ -83,6 +111,10 @@ export function recordRound(r: RoundResult, questions: { d: number }[], played: 
   const fresh: Badge[] = [];
   s.shows = [...new Set([...s.shows, ...played])];
   s.correct += r.correct;
+  s.rounds += 1;
+  s.answered += r.log.length;
+  s.bestStreak = Math.max(s.bestStreak, r.bestStreak);
+  for (const id of played) s.per[id] = (s.per[id] || 0) + 1;
   s.expert += r.log.filter((l) => l.ok && questions[l.qi]?.d === 3).length;
   if (r.kind === 'daily' && r.day && !s.days.includes(r.day)) s.days = [...s.days, r.day].slice(-400);
 
@@ -106,11 +138,20 @@ export function recordRound(r: RoundResult, questions: { d: number }[], played: 
   return fresh;
 }
 
-/** Records a battle win. */
-export function recordBattleWin(): Badge[] {
+/** Records a finished live battle, and returns the Champion badge if it's the first win. */
+export function recordBattleEnd(won: boolean): Badge[] {
   const s = stats();
   const fresh: Badge[] = [];
-  award(s, 'champion', fresh);
+  s.battles += 1;
+  if (won) {
+    s.wins += 1;
+    award(s, 'champion', fresh);
+  }
   save(KEY, s);
   return fresh;
+}
+
+/** Records a battle win. */
+export function recordBattleWin(): Badge[] {
+  return recordBattleEnd(true);
 }

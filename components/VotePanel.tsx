@@ -1,6 +1,7 @@
 'use client';
 // "Vote for the next show": pick from the list, or suggest one that isn't there (suggestions stay private).
 import { useEffect, useState, type FormEvent } from 'react';
+import { logEvent } from '@/lib/analytics';
 import { showVotes, suggestShow, voteShow, type ShowVote } from '@/lib/online';
 import { load, save } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
@@ -34,6 +35,7 @@ export default function VotePanel() {
     const ok = await voteShow(id);
     setBusy('');
     if (!ok) return;
+    logEvent('vote', { info: { id } });
     const next = [...voted, id];
     setVoted(next);
     save(VOTED_KEY, next);

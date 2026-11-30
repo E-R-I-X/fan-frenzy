@@ -3,11 +3,14 @@
 import { useEffect, useState } from 'react';
 import Backdrop from './Backdrop';
 import Battle from './Battle';
+import { ChallengeIntro, type ChallengePlay } from './Challenge';
 import Game from './Game';
 import Leaderboard from './Leaderboard';
 import Results from './Results';
 import ShowMenu from './ShowMenu';
 import SiteHeader from './SiteHeader';
+import { logEvent } from '@/lib/analytics';
+import { cleanCode, roundSeed, seededOpts } from '@/lib/challenge';
 import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
 import { drawRound, survivalDeck } from '@/lib/deck';
 import { getSettings } from '@/lib/settings';
@@ -18,10 +21,12 @@ import type { Mode, RoundResult } from '@/lib/types';
 
 type Screen =
   | { name: 'menu' }
-  | { name: 'play'; mode: Mode; ids: number[]; key: number }
+  | { name: 'play'; mode: Mode; ids: number[]; opts: string[][]; seed: number; key: number }
+  | { name: 'challenge'; code: string }
+  | { name: 'challengePlay'; play: ChallengePlay; key: number }
   | { name: 'daily'; ids: number[]; opts: string[][]; day: string; key: number }
   | { name: 'survival'; ids: number[]; key: number }
-  | { name: 'results'; result: RoundResult }
+  | { name: 'results'; result: RoundResult; challenge?: ChallengePlay }
   | { name: 'battle'; code?: string }
   | { name: 'board'; tab?: string };
 
@@ -34,10 +39,13 @@ export default function ShowApp({ showId }: { showId: string }) {
     setVoicePack(show.host.voice);
   }, [show.host.voice]);
 
-  // invite links look like /spongebob?battle=ABCD
+  // invite links look like /spongebob?battle=ABCD, challenge links like /spongebob?challenge=K7Q2MX
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get('battle');
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get('battle');
+    const ch = cleanCode(q.get('challenge'));
     if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4) });
+    else if (ch) setScreen({ name: 'challenge', code: ch });
   }, []);
 
   useEffect(() => {
@@ -46,12 +54,33 @@ export default function ShowApp({ showId }: { showId: string }) {
 
   const play = (mode: Mode) => {
     sfx.go();
-    setScreen({ name: 'play', mode, ids: drawRound(show.id, show.questions, mode, Math.random, getSettings().length), key: Date.now() });
+    const ids = drawRound(show.id, show.questions, mode, Math.random, getSettings().length);
+    // options are shuffled from a seed, so this exact round can be sent to a friend as a challenge
+    const seed = roundSeed();
+    logEvent('round_start', { show: show.id, kind: 'solo', mode, n: ids.length });
+    setScreen({ name: 'play', mode, ids, opts: ids.map((i) => seededOpts(show.questions[i], seed)), seed, key: Date.now() });
   };
 
   const survival = () => {
     sfx.go();
+    logEvent('round_start', { show: show.id, kind: 'survival', mode: 'mcq' });
     setScreen({ name: 'survival', ids: survivalDeck(show.questions), key: Date.now() });
+  };
+
+  const openChallenge = (code: string) => {
+    window.history.replaceState(null, '', `${window.location.pathname}?challenge=${code}`);
+    setScreen({ name: 'challenge', code });
+  };
+
+  const playChallenge = (p: ChallengePlay) => {
+    sfx.go();
+    logEvent('round_start', { show: show.id, kind: 'challenge', mode: p.challenge.mode, n: p.ids.length });
+    setScreen({ name: 'challengePlay', play: p, key: Date.now() });
+  };
+
+  const quit = (kind: string, mode: Mode, n?: number) => () => {
+    logEvent('round_quit', { show: show.id, kind, mode, n });
+    menu();
   };
 
   const daily = () => {
@@ -59,6 +88,7 @@ export default function ShowApp({ showId }: { showId: string }) {
     if (dailyResult(show.id, day)) return setScreen({ name: 'board' });
     const { ids, opts } = dailyRound(show.id, show.questions, day);
     sfx.go();
+    logEvent('round_start', { show: show.id, kind: 'daily', mode: 'mcq', n: ids.length });
     setScreen({ name: 'daily', ids, opts, day, key: Date.now() });
   };
 
@@ -84,10 +114,32 @@ export default function ShowApp({ showId }: { showId: string }) {
           />
         ) : null}
         {screen.name === 'play' ? (
-          <Game key={screen.key} show={show} mode={screen.mode} kind="solo" ids={screen.ids} onFinish={(result) => setScreen({ name: 'results', result })} onQuit={menu} />
+          <Game
+            key={screen.key}
+            show={show}
+            mode={screen.mode}
+            kind="solo"
+            ids={screen.ids}
+            fixedOpts={screen.opts}
+            onFinish={(result) => setScreen({ name: 'results', result: { ...result, seed: screen.seed } })}
+            onQuit={quit('solo', screen.mode, screen.ids.length)}
+          />
         ) : null}
         {screen.name === 'survival' ? (
-          <Game key={screen.key} show={show} mode="mcq" kind="survival" ids={screen.ids} onFinish={(result) => setScreen({ name: 'results', result })} onQuit={menu} />
+          <Game key={screen.key} show={show} mode="mcq" kind="survival" ids={screen.ids} onFinish={(result) => setScreen({ name: 'results', result })} onQuit={quit('survival', 'mcq')} />
+        ) : null}
+        {screen.name === 'challenge' ? <ChallengeIntro show={show} code={screen.code} onPlay={playChallenge} onBack={menu} /> : null}
+        {screen.name === 'challengePlay' ? (
+          <Game
+            key={screen.key}
+            show={show}
+            mode={screen.play.challenge.mode}
+            kind="challenge"
+            ids={screen.play.ids}
+            fixedOpts={screen.play.opts}
+            onFinish={(result) => setScreen({ name: 'results', result: { ...result, challenge: screen.play.challenge.code }, challenge: screen.play })}
+            onQuit={quit('challenge', screen.play.challenge.mode, screen.play.ids.length)}
+          />
         ) : null}
         {screen.name === 'daily' ? (
           <Game
@@ -99,17 +151,19 @@ export default function ShowApp({ showId }: { showId: string }) {
             fixedOpts={screen.opts}
             day={screen.day}
             onFinish={(result) => setScreen({ name: 'results', result })}
-            onQuit={menu}
+            onQuit={quit('daily', 'mcq', screen.ids.length)}
           />
         ) : null}
         {screen.name === 'results' ? (
           <Results
             show={show}
             result={screen.result}
+            challenge={screen.challenge}
+            onChallenge={openChallenge}
             onAgain={() => (screen.result.kind === 'survival' ? survival() : play(screen.result.mode))}
             onSwitch={() => play(screen.result.mode === 'mcq' ? 'type' : 'mcq')}
             onMenu={menu}
-            onBoard={() => setScreen({ name: 'board', tab: screen.result.kind === 'solo' ? screen.result.mode : screen.result.kind })}
+            onBoard={() => setScreen({ name: 'board', tab: screen.result.kind === 'solo' || screen.result.kind === 'challenge' ? screen.result.mode : screen.result.kind })}
           />
         ) : null}
         {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} onExit={menu} /> : null}

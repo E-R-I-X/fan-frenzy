@@ -1,0 +1,245 @@
+'use client';
+// Your profile: pick a picture and colour, set your name and favourite quiz, and see your numbers,
+// badges, most-played quizzes and the challenges you've sent.
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import Avatar from './Avatar';
+import Backdrop from './Backdrop';
+import { ProfileNumbers } from './ProfileCard';
+import SiteHeader from './SiteHeader';
+import Sprite from './Sprite';
+import { logEvent } from '@/lib/analytics';
+import { BADGES, earnedBadges, playerStats } from '@/lib/badges';
+import { challengePath, madeChallenges } from '@/lib/challenge';
+import { AVATAR_COLORS, AVATARS, favouriteShow, publicStats, queueSync, syncProfile, updateProfile, useProfile } from '@/lib/profile';
+import { updateSettings, useSettings } from '@/lib/settings';
+import { SHOWS, getShow } from '@/lib/shows';
+import { onlineReady, supabase } from '@/lib/supabase';
+
+interface ChallengeSummary {
+  played: number;
+  beat: number;
+}
+
+export default function ProfileApp() {
+  const profile = useProfile();
+  const settings = useSettings();
+  const [ready, setReady] = useState(false);
+  const [name, setName] = useState('');
+  const [online, setOnline] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [summaries, setSummaries] = useState<Record<string, ChallengeSummary>>({});
+  const [edited, setEdited] = useState(false);
+
+  // everything here comes from this device, so wait until we're in the browser
+  useEffect(() => {
+    setReady(true);
+    setName(settings.name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const stats = useMemo(() => (ready ? publicStats() : {}), [ready, profile, settings.name]);
+  const per = ready ? playerStats().per : {};
+  const earned = ready ? earnedBadges() : {};
+  const made = ready ? madeChallenges() : [];
+  const fav = ready ? favouriteShow(profile) : '';
+  const most = Object.entries(per)
+    .map(([id, n]) => ({ id, n, name: id === 'mix' ? 'Mixed rounds' : (getShow(id)?.name ?? id) }))
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 6);
+  const top = Math.max(1, ...most.map((m) => m.n));
+
+  // how your challenges went: how many friends played, and how many beat you
+  useEffect(() => {
+    const sb = supabase();
+    if (!ready || !sb || !made.length) return;
+    const codes = made.slice(0, 30).map((m) => m.code);
+    void (async () => {
+      const { data } = await sb.from('challenge_results').select('code, score, correct').in('code', codes).limit(1000);
+      const out: Record<string, ChallengeSummary> = {};
+      for (const m of made) out[m.code] = { played: 0, beat: 0 };
+      for (const r of (data || []) as { code: string; score: number; correct: number }[]) {
+        const mine = made.find((m) => m.code === r.code);
+        if (!mine) continue;
+        out[r.code].played++;
+        if (r.score > mine.score || (r.score === mine.score && r.correct > mine.correct)) out[r.code].beat++;
+      }
+      setSummaries(out);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  function change(patch: Parameters<typeof updateProfile>[0]) {
+    updateProfile(patch);
+    if (!edited) {
+      setEdited(true);
+      logEvent('profile', { info: { first: !settings.name } });
+    }
+  }
+
+  async function saveName() {
+    const n = name.trim().slice(0, 20);
+    if (n === settings.name) return;
+    updateSettings({ name: n });
+    queueSync(0);
+  }
+
+  async function saveNow() {
+    await saveName();
+    setOnline('saving');
+    setOnline((await syncProfile()) ? 'saved' : 'error');
+  }
+
+  return (
+    <div className="app" data-theme="hub">
+      <Backdrop theme="hub" />
+      <SiteHeader />
+      <main className="band">
+        <div className="wrap narrow">
+          <Link className="pill back" href="/">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            Home
+          </Link>
+
+          <div className="card panel profile">
+            <div className="pcard-top">
+              {ready ? <Avatar name={profile.avatar} color={profile.color} size="lg" label="Your picture" /> : <span className="av av-lg" />}
+              <div className="grow">
+                <label className="field-label" htmlFor="p-name">
+                  Your name
+                </label>
+                <input
+                  id="p-name"
+                  value={name}
+                  maxLength={20}
+                  placeholder="Pick a name"
+                  autoComplete="nickname"
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={() => void saveName()}
+                />
+                <small className="note">Used on leaderboards, challenges and battles.</small>
+              </div>
+            </div>
+
+            <h2 className="sub">Your picture</h2>
+            <div className="avgrid" role="radiogroup" aria-label="Picture">
+              {AVATARS.map((a) => (
+                <button key={a} type="button" role="radio" aria-checked={ready && profile.avatar === a} aria-label={a} className={ready && profile.avatar === a ? 'on' : ''} onClick={() => change({ avatar: a })}>
+                  <Avatar name={a} color={profile.color} size="sm" />
+                </button>
+              ))}
+            </div>
+            <div className="colgrid" role="radiogroup" aria-label="Colour">
+              {AVATAR_COLORS.map((c, i) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={ready && profile.color === i}
+                  aria-label={`Colour ${i + 1}`}
+                  className={ready && profile.color === i ? 'on' : ''}
+                  style={{ background: c }}
+                  onClick={() => change({ color: i })}
+                />
+              ))}
+            </div>
+
+            <label className="field-label" htmlFor="p-fav">
+              Favourite quiz
+            </label>
+            <select id="p-fav" value={ready ? profile.fav : ''} onChange={(e) => change({ fav: e.target.value })}>
+              <option value="">{fav && !profile.fav ? `Most played (${getShow(fav)?.name ?? fav})` : 'Most played'}</option>
+              {SHOWS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+
+            {onlineReady ? (
+              <div className="row publicrow">
+                <p className="note">
+                  Other players see your picture, name, favourite quiz and the numbers below when they tap your name on a leaderboard or challenge.
+                </p>
+                <button type="button" className="btn" disabled={!name.trim() || online === 'saving'} onClick={() => void saveNow()}>
+                  {online === 'saving' ? 'Saving…' : online === 'saved' ? 'Saved!' : 'Update my public card'}
+                </button>
+                {online === 'error' ? <p className="error">Couldn&apos;t save right now. It will try again after your next round.</p> : null}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="card panel">
+            <h2 className="sub">Your numbers</h2>
+            <ProfileNumbers stats={stats} />
+            {ready && !stats.rounds ? <p className="note">Play a round and your numbers will start filling in.</p> : null}
+          </div>
+
+          {most.length ? (
+            <div className="card panel">
+              <h2 className="sub">Most played</h2>
+              <ol className="mostlist">
+                {most.map((m) => (
+                  <li key={m.id}>
+                    <span className="ml-name">{m.name}</span>
+                    <span className="ml-bar" aria-hidden="true">
+                      <i style={{ width: `${(m.n / top) * 100}%` }} />
+                    </span>
+                    <b>
+                      {m.n} {m.n === 1 ? 'round' : 'rounds'}
+                    </b>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+
+          <div className="card panel">
+            <h2 className="sub">
+              Badges · {BADGES.filter((b) => earned[b.id]).length}/{BADGES.length}
+            </h2>
+            <ul className="badge-list all">
+              {BADGES.map((b) => (
+                <li key={b.id} className={earned[b.id] ? 'got' : 'not'}>
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <Sprite name={b.icon} />
+                  </svg>
+                  <div>
+                    <b>{b.name}</b>
+                    <small>{earned[b.id] ? `Earned ${earned[b.id]}` : b.how}</small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {made.length ? (
+            <div className="card panel">
+              <h2 className="sub">Challenges you&apos;ve sent</h2>
+              <ul className="madelist">
+                {made.map((m) => {
+                  const sum = summaries[m.code];
+                  return (
+                    <li key={m.code}>
+                      <Link href={challengePath(m.show, m.code)}>
+                        <b>{getShow(m.show)?.name ?? m.show}</b>
+                        <small>
+                          You: {m.correct}/{m.total} · {m.score.toLocaleString('en-US')} points ·{' '}
+                          {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        </small>
+                        <span className="madestat">
+                          {sum ? (sum.played ? `${sum.played} played · ${sum.beat ? `${sum.beat} beat you` : 'nobody has beaten you'}` : 'Nobody has played it yet') : ''}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      </main>
+    </div>
+  );
+}

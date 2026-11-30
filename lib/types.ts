@@ -1,6 +1,6 @@
 export type Difficulty = 1 | 2 | 3;
 export type Mode = 'mcq' | 'type';
-export type RoundKind = 'solo' | 'daily' | 'survival';
+export type RoundKind = 'solo' | 'daily' | 'survival' | 'challenge';
 export type ThemeId = 'sea' | 'scroll' | 'wall' | 'dream' | 'night' | 'arcade' | 'hero' | 'stage' | 'lair' | 'paris' | 'floodlit' | 'starnight' | 'golden' | 'pitch';
 
 export interface Question {
@@ -80,4 +80,8 @@ export interface RoundResult {
   total: number;
   bestStreak: number;
   log: LogEntry[];
+  /** Solo rounds: the seed that shuffled the options, so a friend can get the very same round. */
+  seed?: number;
+  /** Challenge rounds: the challenge's code. */
+  challenge?: string;
 }
