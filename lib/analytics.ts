@@ -35,10 +35,36 @@ export interface EventProps {
   info?: Record<string, string | number | boolean | null>;
 }
 
+const STAFF_KEY = 'ff-staff';
+
+/** A device that has opened the admin dashboard. Its visits and games are left out of the numbers. */
+export function isStaffDevice(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(STAFF_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setStaffDevice(on: boolean): void {
+  try {
+    if (on) window.localStorage.setItem(STAFF_KEY, '1');
+    else window.localStorage.removeItem(STAFF_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+
+function notCounted(): boolean {
+  if (typeof window === 'undefined') return true;
+  const page = window.location.pathname.replace(/\/+$/, '');
+  return page === '/admin' || page.startsWith('/admin/') || isStaffDevice();
+}
+
 /** Sends one event. Never throws and never holds anything up. */
 export function logEvent(event: EventName, p: EventProps = {}): void {
   const sb = supabase();
-  if (!sb || typeof window === 'undefined') return;
+  if (!sb || notCounted()) return;
   try {
     void sb
       .rpc('log_event', {
@@ -65,7 +91,7 @@ export function logEvent(event: EventName, p: EventProps = {}): void {
 
 /** Once per visit: which page people land on, where they came from, and how they play. */
 export function logSession(): void {
-  if (typeof window === 'undefined') return;
+  if (notCounted()) return;
   try {
     if (sessionStorage.getItem('ff-session')) return;
     sessionStorage.setItem('ff-session', '1');

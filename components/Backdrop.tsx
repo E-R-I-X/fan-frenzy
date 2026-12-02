@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
-import type { ThemeId } from '@/lib/types';
+import type { FootballTheme, ThemeId } from '@/lib/types';
+
+const FOOTBALL_THEMES = new Set<string>(['floodlit', 'starnight', 'golden', 'pitch', 'sunset', 'azure', 'crimson', 'riviera', 'eagles', 'amber', 'continental']);
 
 /** Full-screen background for each theme. The hub's sunburst is pure CSS (see .bg-hub). */
 export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
@@ -13,7 +15,7 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'stage') return <Theater />;
   if (theme === 'lair') return <Lair />;
   if (theme === 'paris') return <ParisSky />;
-  if (theme === 'floodlit' || theme === 'starnight' || theme === 'golden' || theme === 'pitch') return <Stadium variant={theme} />;
+  if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
     const size = 6 + ((i * 37) % 18);
     return (
@@ -319,9 +321,9 @@ const ROOFS = (() => {
 })();
 
 /** Football themes: sky, a curve of stands full of fans, floodlights, and a striped pitch. */
-function Stadium({ variant }: { variant: 'floodlit' | 'starnight' | 'golden' | 'pitch' }) {
+function Stadium({ variant }: { variant: FootballTheme }) {
   const twinkles =
-    variant === 'starnight'
+    variant === 'starnight' || variant === 'riviera'
       ? Array.from({ length: 16 }, (_, i) => (
           <span key={i} style={{ left: `${(i * 37 + 7) % 96}%`, top: `${(i * 23 + 5) % 45}%`, animationDelay: `-${(i * 0.7).toFixed(1)}s` }} />
         ))

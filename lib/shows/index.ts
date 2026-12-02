@@ -1,22 +1,73 @@
 import type { ShowConfig } from '../types';
+import { bundesliga } from './bundesliga';
+import { championsleague } from './championsleague';
+import { europaleague } from './europaleague';
+import { euros } from './euros';
+import { laliga } from './laliga';
+import { ligue1 } from './ligue1';
+import { npfl } from './npfl';
+import { premierleague } from './premierleague';
+import { seriea } from './seriea';
+import { worldcup } from './worldcup';
 import { aot } from './aot';
 import { avatar } from './avatar';
 import { barbie } from './barbie';
-import { championsLeague } from './championsleague';
-import { footballQuiz } from './football';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
 import { miraculous } from './miraculous';
-import { premierLeague } from './premierleague';
 import { spongebob } from './spongebob';
 import { thundermans } from './thundermans';
-import { topLeagues } from './topleagues';
 import { tvd } from './tvd';
 import { victorious } from './victorious';
 
-export const SHOWS: ShowConfig[] = [spongebob, avatar, aot, barbie, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous, premierLeague, championsLeague, topLeagues, footballQuiz];
+export const SHOWS: ShowConfig[] = [
+  spongebob, avatar, aot, barbie, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous,
+  premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup,
+];
+
+/** The quizzes in a family, such as all the football competitions. */
+export function familyOf(id: string): ShowConfig[] {
+  return SHOWS.filter((s) => s.family?.id === id);
+}
 
 
 export function getShow(id: string) {
   return SHOWS.find((s) => s.id === id);
 }
+
+/** The home page's categories. */
+export type Group = 'Cartoons' | 'Anime' | 'TV' | 'Movies' | 'Football';
+export const GROUPS: Group[] = ['Cartoons', 'Anime', 'TV', 'Movies', 'Football'];
+
+export function groupOf(show: Pick<ShowConfig, 'kind'>): Group {
+  const k = show.kind.toLowerCase();
+  if (k.includes('football')) return 'Football';
+  if (k.includes('anime')) return 'Anime';
+  if (k.includes('movie') || k.includes('film')) return 'Movies';
+  if (k.includes('animated') || k.includes('cartoon')) return 'Cartoons';
+  return 'TV';
+}
+
+/** Other words people might type in the home page search. */
+export const SEARCH_WORDS: Record<string, string> = {
+  spongebob: 'sponge bob squarepants bikini bottom patrick squidward krusty krab nickelodeon',
+  avatar: 'last airbender aang atla zuko katara toph nickelodeon',
+  'attack-on-titan': 'aot shingeki no kyojin eren levi mikasa titans',
+  barbie: 'barbie movies princess fairytopia mermaidia',
+  'the-vampire-diaries': 'tvd vampire vampires elena damon stefan mystic falls',
+  'game-shakers': 'gameshakers babe kenzie double g nickelodeon',
+  'the-thundermans': 'thundermans phoebe max superheroes nickelodeon',
+  victorious: 'tori vega hollywood arts nickelodeon',
+  'henry-danger': 'captain man kid danger swellview nickelodeon',
+  miraculous: 'ladybug cat noir marinette adrien paris',
+  "premier-league": "epl england english pl fa cup arsenal chelsea liverpool manchester united city tottenham newcastle",
+  "la-liga": "spain spanish laliga primera division real madrid barcelona barca atletico clasico sevilla valencia",
+  "serie-a": "italy italian calcio juventus juve inter milan ac milan napoli roma lazio atalanta scudetto",
+  bundesliga: "germany german bayern munich dortmund bvb leverkusen leipzig schalke pokal",
+  "ligue-1": "france french psg paris saint germain marseille lyon monaco lille ligue1",
+  npfl: "nigeria nigerian naija premier football league enyimba rangers kano pillars shooting stars remo stars rivers united",
+  "champions-league": "ucl european cup europe big ears real madrid finals",
+  "europa-league": "uel uefa cup europe thursday sevilla",
+  euros: "euro european championship euro 2024 euro 2020 euro 2016 nations",
+  "world-cup": "fifa world cup mundial 2026 2022 qatar brazil argentina super eagles",
+};

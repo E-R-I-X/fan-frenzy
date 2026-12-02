@@ -190,7 +190,7 @@ export const ZAP: HostPack = {
     hint: [
       "A hint. Half points, but you're still a hero.",
       "A little help from your sidekick.",
-      "Hint unlocked. Read those letters carefully.",
+      "Hint unlocked. Count those spaces carefully.",
     ],
   },
   results: {

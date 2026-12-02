@@ -196,7 +196,7 @@ export const EMBER: HostPack = {
     hint: [
       "Here's a hint. Half points, but full honor.",
       "A little nudge, from one friend to another.",
-      "Hint unlocked! Read those letters carefully.",
+      "Hint unlocked! Count those spaces carefully.",
     ],
   },
   results: {

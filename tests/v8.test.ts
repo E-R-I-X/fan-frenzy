@@ -10,11 +10,18 @@ import type { LogEntry, RoundResult } from '../lib/types';
 
 const log = (oks: boolean[]): LogEntry[] => oks.map((ok, qi) => ({ qi, given: '', ok, pts: ok ? 100 : 0, secs: 3, lifeline: false }));
 
-test('football quizzes are on the site, with plenty of questions', () => {
-  const football = SHOWS.filter((s) => s.kind === 'Football');
-  assert.deepEqual(football.map((s) => s.id).sort(), ['champions-league', 'football', 'premier-league', 'top-leagues']);
-  const total = football.reduce((n, s) => n + s.questions.length, 0);
-  assert.ok(total >= 1000, `only ${total} football questions`);
+test('football is ten quizzes in one family, with new-style questions at every level', () => {
+  const football = SHOWS.filter((s) => s.family?.id === 'football');
+  assert.deepEqual(
+    football.map((s) => s.id).sort(),
+    ['bundesliga', 'champions-league', 'europa-league', 'euros', 'la-liga', 'ligue-1', 'npfl', 'premier-league', 'serie-a', 'world-cup'],
+  );
+  for (const s of football) {
+    assert.equal(s.family?.id, 'football', `${s.id} shares the football daily`);
+    assert.ok(s.questions.length >= 90, `${s.id} has only ${s.questions.length} questions`);
+    // warm-up questions are a minority: these quizzes are meant for fans
+    assert.ok(s.questions.filter((q) => q.d === 1).length <= s.questions.length * 0.4, `${s.id} has too many easy questions`);
+  }
 });
 
 test('show ids are unique and safe in a web address', () => {

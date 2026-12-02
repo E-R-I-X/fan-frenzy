@@ -2,10 +2,12 @@
 // Challenge a friend: make a link after a solo round, accept one, and see the head-to-head.
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Avatar from './Avatar';
+import BadgeToast from './BadgeToast';
 import { BackIcon } from './Battle';
 import ProfileCard from './ProfileCard';
 import ShareBar from './ShareBar';
 import { logEvent } from '@/lib/analytics';
+import { recordChallengeMade, recordChallengePlayed, type Badge } from '@/lib/badges';
 import {
   challengePath,
   compare,
@@ -40,6 +42,7 @@ export function ChallengeMaker({ show, result, onOpen }: { show: ShowConfig; res
   const [name, setName] = useState(settings.name);
   const [state, setState] = useState<'idle' | 'making' | 'error'>('idle');
   const [code, setCode] = useState<string | null>(null);
+  const [badges, setBadges] = useState<Badge[]>([]);
   if (!onlineReady || result.kind !== 'solo' || result.seed == null || result.log.length < 5) return null;
 
   async function make(e: FormEvent) {
@@ -52,6 +55,7 @@ export function ChallengeMaker({ show, result, onOpen }: { show: ShowConfig; res
     if (c) {
       setCode(c);
       setState('idle');
+      setBadges(recordChallengeMade());
       queueSync(0);
       logEvent('challenge_make', { show: show.id, mode: result.mode, n: result.total, score: result.score, correct: result.correct });
     } else setState('error');
@@ -72,6 +76,7 @@ export function ChallengeMaker({ show, result, onOpen }: { show: ShowConfig; res
             Your challenge is ready. Whoever opens the link gets these exact {result.total} questions, then sees how they did against you.
           </p>
           <ShareBar text={text} path={challengePath(show.id, code)} label="Send your challenge" what="challenge" />
+          <BadgeToast badges={badges} />
           <button type="button" className="btn" onClick={() => onOpen(code)}>
             See who&apos;s played it
           </button>
@@ -283,6 +288,7 @@ export function ChallengeVersus({ show, result, play }: { show: ShowConfig; resu
   const [post, setPost] = useState<'idle' | 'posting' | 'posted' | 'error'>(settings.name ? 'posting' : 'idle');
   const [entries, setEntries] = useState<ChallengeEntry[]>([]);
   const [myProfile, setMyProfile] = useState<PublicProfile | null>(null);
+  const [badges, setBadges] = useState<Badge[]>([]);
   const me: ChallengeEntry = useMemo(
     () => ({ name: (name || 'You').trim(), profile_id: getProfile().id, score: Math.round(result.score), correct: result.correct, total: result.total, marks: marksOf(result.log), created_at: new Date().toISOString() }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -311,6 +317,7 @@ export function ChallengeVersus({ show, result, play }: { show: ShowConfig; resu
     once.current = true;
     // remember it straight away, so the same link can't be replayed for a better score
     rememberPlayed(c.code, me);
+    setBadges(recordChallengePlayed(verdict > 0));
     logEvent('challenge_play', { show: show.id, mode: c.mode, n: result.total, score: result.score, correct: result.correct, won: verdict > 0, info: { code: c.code, tie: verdict === 0 } });
     if (settings.name) void send(settings.name);
     fetchProfiles([c.profile_id]).then((m) => setMyProfile(c.profile_id ? (m[c.profile_id] ?? null) : null));
@@ -329,6 +336,7 @@ export function ChallengeVersus({ show, result, play }: { show: ShowConfig; resu
   return (
     <div className="card versus">
       <h2 className="sub">{verdict > 0 ? `You beat ${c.name}!` : verdict < 0 ? `${c.name} wins this time` : `It's a tie with ${c.name}!`}</h2>
+      <BadgeToast badges={badges} />
       <div className="vs-row">
         <div className={`vs-side${verdict > 0 ? ' win' : ''}`}>
           <Avatar name={p.avatar} color={p.color} size="md" />

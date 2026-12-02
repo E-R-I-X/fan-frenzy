@@ -190,7 +190,7 @@ export const GADGET: HostPack = {
     hint: [
       "A hint. Half points, but the mission continues.",
       "A little help from mission control.",
-      "Hint unlocked. Read those letters carefully.",
+      "Hint unlocked. Count those spaces carefully.",
     ],
   },
   results: {

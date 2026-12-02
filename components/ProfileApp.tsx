@@ -29,6 +29,7 @@ export default function ProfileApp() {
   const [online, setOnline] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [summaries, setSummaries] = useState<Record<string, ChallengeSummary>>({});
   const [edited, setEdited] = useState(false);
+  const [peek, setPeek] = useState<string | null>(null);
 
   // everything here comes from this device, so wait until we're in the browser
   useEffect(() => {
@@ -130,6 +131,69 @@ export default function ProfileApp() {
                 </button>
               ))}
             </div>
+            <h2 className="sub" id="badges">
+              Badge pictures · {BADGES.filter((b) => earned[b.id]).length}/{BADGES.length}
+            </h2>
+            <p className="note">Every badge you earn unlocks its picture. Tap a locked one to see how to earn it.</p>
+            <div className="avgrid badgegrid" role="radiogroup" aria-label="Badge pictures">
+              {BADGES.map((b) => {
+                const got = ready && !!earned[b.id];
+                const on = ready && profile.avatar === b.icon;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={got ? `${b.name} badge picture` : `${b.name}, locked: ${b.how}`}
+                    className={`${on ? 'on' : ''}${got ? '' : ' locked'}${peek === b.id ? ' peek' : ''}`}
+                    onClick={() => {
+                      setPeek(b.id);
+                      if (got) change({ avatar: b.icon });
+                    }}
+                  >
+                    <Avatar name={b.icon} color={got ? profile.color : '#d9cbd9'} size="sm" />
+                    {got ? null : (
+                      <span className="lock" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16">
+                          <rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor" />
+                          <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" />
+                        </svg>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {peek ? (
+              (() => {
+                const b = BADGES.find((x) => x.id === peek)!;
+                const got = !!earned[b.id];
+                return (
+                  <p className={`badge-peek${got ? ' got' : ''}`} role="status">
+                    <b>{b.name}</b> {got ? `· earned ${earned[b.id]}. ${profile.avatar === b.icon ? 'It’s your picture now.' : ''}` : `· ${b.how}`}
+                  </p>
+                );
+              })()
+            ) : null}
+            <details className="badge-all">
+              <summary>All badges and how to earn them</summary>
+              <ul className="badge-list all">
+                {BADGES.map((b) => (
+                  <li key={b.id} className={earned[b.id] ? 'got' : 'not'}>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <Sprite name={b.icon} />
+                    </svg>
+                    <div>
+                      <b>{b.name}</b>
+                      <small>{earned[b.id] ? `Earned ${earned[b.id]}` : b.how}</small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+
+            <h2 className="sub">Colour</h2>
             <div className="colgrid" role="radiogroup" aria-label="Colour">
               {AVATAR_COLORS.map((c, i) => (
                 <button
@@ -194,25 +258,6 @@ export default function ProfileApp() {
               </ol>
             </div>
           ) : null}
-
-          <div className="card panel">
-            <h2 className="sub">
-              Badges · {BADGES.filter((b) => earned[b.id]).length}/{BADGES.length}
-            </h2>
-            <ul className="badge-list all">
-              {BADGES.map((b) => (
-                <li key={b.id} className={earned[b.id] ? 'got' : 'not'}>
-                  <svg viewBox="0 0 120 120" aria-hidden="true">
-                    <Sprite name={b.icon} />
-                  </svg>
-                  <div>
-                    <b>{b.name}</b>
-                    <small>{earned[b.id] ? `Earned ${earned[b.id]}` : b.how}</small>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
 
           {made.length ? (
             <div className="card panel">

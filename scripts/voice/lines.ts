@@ -7,7 +7,8 @@
 import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MIX_RANKS } from '../../lib/mix';
-import { SHOWS } from '../../lib/shows';
+import { familyPool } from '../../lib/family';
+import { familyOf, SHOWS } from '../../lib/shows';
 import type { ShowConfig } from '../../lib/types';
 import { hashWords, tokens, wordPattern } from '../../lib/voice-keys';
 import { allNames } from './names';
@@ -48,13 +49,18 @@ function walk(value: unknown, path: string[], visit: (s: string) => void) {
 
 export function linesFor(show: ShowConfig): Line[] {
   const voice = show.host.voice;
+  // a family's shared daily challenge is read by whichever member's host you open it from,
+  // so each member's host also records the whole family's daily questions
+  const members = show.family ? familyOf(show.family.id) : [];
+  const daily = show.family ? familyPool(show.family.id, members) : [];
+  const pronounce = show.family ? Object.assign({}, ...members.map((m) => m.pronounce ?? {})) : show.pronounce;
   const lines = new Map<string, Line>();
   const add = (text: string) => {
     const t = text.replace(/^[\s.,!?;:]+/, '').trim();
     const words = tokens(t).words;
     if (!words.length) return;
     const key = hashWords(words.join(' '));
-    if (!lines.has(key)) lines.set(key, { voice, key, say: respell(t, show.pronounce), words: words.length });
+    if (!lines.has(key)) lines.set(key, { voice, key, say: respell(t, pronounce), words: words.length });
   };
   const template = (t: string) => {
     const slots = [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
@@ -71,7 +77,7 @@ export function linesFor(show: ShowConfig): Line[] {
   };
 
   walk(show.host, [], template);
-  for (const q of show.questions) {
+  for (const q of [...show.questions, ...daily]) {
     add(q.q);
     add(q.a);
     q.w.forEach(add);

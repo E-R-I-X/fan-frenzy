@@ -10,7 +10,7 @@ import Results from './Results';
 import { GridIcon, TypeIcon } from './ShowMenu';
 import SiteHeader from './SiteHeader';
 import { logEvent } from '@/lib/analytics';
-import { mixRound } from '@/lib/deck';
+import { mixRound, survivalDeck } from '@/lib/deck';
 import { MIX_RANKS } from '@/lib/mix';
 import { MODES, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
@@ -19,7 +19,7 @@ import { sfx } from '@/lib/sfx';
 import { preloadVoicePacks, setVoicePack } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
-import type { Mode, RoundResult, ShowConfig, ThemeId } from '@/lib/types';
+import type { Mode, RoundKind, RoundResult, ShowConfig, ThemeId } from '@/lib/types';
 
 const PICK_KEY = 'ff-mix';
 
@@ -29,6 +29,7 @@ interface Deck {
   offsets: number[];
   ids: number[];
   mode: Mode;
+  kind: Extract<RoundKind, 'solo' | 'survival'>;
 }
 
 type Screen =
@@ -43,14 +44,17 @@ function mixConfig(picked: ShowConfig[]): ShowConfig {
   return { ...first, id: 'mix', name: 'Mixed round', kind: 'Mix', place: 'all your picks', questions: picked.flatMap((s) => s.questions), ranks: MIX_RANKS, medals: ['trophy', 'star', 'screen'] };
 }
 
-function buildDeck(picked: ShowConfig[], mode: Mode, length: number): Deck {
+function buildDeck(picked: ShowConfig[], mode: Mode, length: number, kind: Deck['kind'] = 'solo'): Deck {
   const offsets: number[] = [];
   let at = 0;
   picked.forEach((s) => {
     offsets.push(at);
     at += s.questions.length;
   });
-  return { show: mixConfig(picked), banks: picked, offsets, ids: mixRound(picked, mode, length), mode };
+  const show = mixConfig(picked);
+  // survival runs through every picked quiz at once, getting harder as it goes
+  const ids = kind === 'survival' ? survivalDeck(show.questions) : mixRound(picked, mode, length);
+  return { show, banks: picked, offsets, ids, mode, kind };
 }
 
 function ownerFinder(deck: Deck) {
@@ -66,6 +70,7 @@ export default function MixApp() {
   const [screen, setScreen] = useState<Screen>({ name: 'pick' });
   const [theme, setTheme] = useState<ThemeId | 'hub'>('hub');
   const [rejoin, setRejoin] = useState<string | null>(null);
+  const [best, setBest] = useState(0);
 
   useEffect(() => {
     const saved = load<string[]>(PICK_KEY, []).filter((id) => SHOWS.some((s) => s.id === id));
@@ -75,6 +80,10 @@ export default function MixApp() {
     if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4), ids: [] });
     else setRejoin(savedBattle('mix')?.code ?? null);
   }, []);
+
+  useEffect(() => {
+    if (screen.name === 'pick') setBest(load<Record<string, number>>('ff-best', {})['mix-survival'] ?? 0);
+  }, [screen.name]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -89,14 +98,20 @@ export default function MixApp() {
     save(PICK_KEY, next);
   };
 
-  const start = (mode: Mode) => {
+  const start = (mode: Mode, kind: Deck['kind'] = 'solo') => {
     const chosen = SHOWS.filter((s) => picked.includes(s.id));
     if (chosen.length < 2) return;
     preloadVoicePacks([...new Set(chosen.map((s) => s.host.voice))]);
     setVoicePack(chosen[0].host.voice);
     sfx.go();
-    const deck = buildDeck(chosen, mode, getSettings().length);
-    logEvent('round_start', { show: 'mix', kind: 'mix', mode, n: deck.ids.length, info: { quizzes: chosen.length, picks: chosen.map((s) => s.id).join(',').slice(0, 300) } });
+    const deck = buildDeck(chosen, kind === 'survival' ? 'mcq' : mode, getSettings().length, kind);
+    logEvent('round_start', {
+      show: 'mix',
+      kind: kind === 'survival' ? 'survival' : 'mix',
+      mode: deck.mode,
+      n: kind === 'survival' ? undefined : deck.ids.length,
+      info: { quizzes: chosen.length, picks: chosen.map((s) => s.id).join(',').slice(0, 300) },
+    });
     setScreen({ name: 'play', deck, key: Date.now() });
   };
 
@@ -114,8 +129,8 @@ export default function MixApp() {
   };
 
   const groups: { title: string; shows: ShowConfig[] }[] = [
-    { title: 'Cartoons, movies & TV', shows: SHOWS.filter((s) => s.kind !== 'Football') },
-    { title: 'Football', shows: SHOWS.filter((s) => s.kind === 'Football') },
+    { title: 'Cartoons, movies & TV', shows: SHOWS.filter((s) => !s.kind.startsWith('Football')) },
+    { title: 'Football', shows: SHOWS.filter((s) => s.kind.startsWith('Football')) },
   ];
 
   return (
@@ -127,7 +142,7 @@ export default function MixApp() {
           <section className="band">
             <div className="wrap narrow">
               <Link className="pill back" href="/">
-                <BackIcon /> All shows
+                <BackIcon /> All quizzes
               </Link>
               {rejoin ? (
                 <div className="card panel rejoin">
@@ -202,6 +217,21 @@ export default function MixApp() {
                     </button>
                   ))}
                 </div>
+                <div className="mixsurvival">
+                  <h2 className="sub">Survival</h2>
+                  <p className="note">
+                    Questions from all your picks until you get three wrong. They get harder as you go.
+                    {best ? (
+                      <>
+                        {' '}
+                        Your best: <b>{best.toLocaleString('en-US')}</b>.
+                      </>
+                    ) : null}
+                  </p>
+                  <button type="button" className="btn btn-sun" disabled={picked.length < 2} onClick={() => start('mcq', 'survival')}>
+                    Play mixed survival
+                  </button>
+                </div>
                 {onlineReady ? (
                   <div className="mixbattle">
                     <h2 className="sub">Battle friends with this mix</h2>
@@ -229,7 +259,7 @@ export default function MixApp() {
             key={screen.key}
             show={screen.deck.show}
             mode={screen.deck.mode}
-            kind="solo"
+            kind={screen.deck.kind}
             ids={screen.deck.ids}
             ownerOf={owner}
             onQuestion={(i) => setTheme(owner(screen.deck.ids[i]).theme)}
@@ -239,7 +269,7 @@ export default function MixApp() {
               setScreen({ name: 'results', deck: screen.deck, result });
             }}
             onQuit={() => {
-              logEvent('round_quit', { show: 'mix', kind: 'mix', mode: screen.deck.mode, n: screen.deck.ids.length });
+              logEvent('round_quit', { show: 'mix', kind: screen.deck.kind === 'survival' ? 'survival' : 'mix', mode: screen.deck.mode, n: screen.deck.kind === 'survival' ? undefined : screen.deck.ids.length });
               back();
             }}
           />
@@ -249,7 +279,7 @@ export default function MixApp() {
             show={screen.deck.show}
             result={screen.result}
             ownerOf={owner}
-            onAgain={() => start(screen.deck.mode)}
+            onAgain={() => start(screen.deck.mode, screen.deck.kind)}
             onSwitch={() => start(screen.deck.mode === 'mcq' ? 'type' : 'mcq')}
             onMenu={back}
             onBoard={back}

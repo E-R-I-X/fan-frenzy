@@ -190,7 +190,7 @@ export const BITSY: HostPack = {
     hint: [
       "Hint unlocked. Half points, but you're still in the game.",
       "Here's a cheat code. Just a small one.",
-      "A little hint. Read those letters carefully.",
+      "A little hint. Count those spaces carefully.",
     ],
   },
   results: {

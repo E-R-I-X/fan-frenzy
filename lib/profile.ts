@@ -8,16 +8,9 @@ import { getSettings } from './settings';
 import { load, save } from './storage';
 import { supabase } from './supabase';
 
-/** Pictures you can pick (names from lib/sprites.ts). */
-export const AVATARS = [
-  'cat', 'unicorn', 'dragon', 'octopus', 'crab', 'whale', 'jellyfish', 'snail',
-  'butterfly', 'bird', 'paw', 'star', 'crown', 'flame', 'bolt', 'moon',
-  'gem', 'heart', 'ball', 'trophy', 'mic', 'gamepad', 'pizza', 'cupcake',
-  'burger', 'helmet', 'mask', 'wand', 'shell', 'acorn', 'balloon', 'lotus',
-] as const;
+import { AVATAR_COLORS, AVATARS } from './avatars';
 
-/** Background colours for the picture. */
-export const AVATAR_COLORS = ['#ff6b5b', '#ffd23f', '#2fd8a6', '#8fd3ff', '#e879c6', '#ff9f43', '#a3e635', '#c4b5fd', '#4aa8ff', '#f472b6', '#34d399', '#fbbf24'];
+export { AVATAR_COLORS, AVATARS };
 
 export interface Profile {
   /** Public id, shown with your scores. */
@@ -71,20 +64,60 @@ function uuid(): string {
 let state: Profile | null = null;
 const listeners = new Set<() => void>();
 
+// A copy of this device's id and key in a long-lived cookie, so the same phone keeps the same id
+// (and isn't counted as a new player) if its saved data is cleared or the browser blocks storage.
+const COOKIE = 'ff-id';
+
+function readCookie(): { id: string; key: string } | null {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)ff-id=([^;]+)/);
+    if (!m) return null;
+    const [id, key] = decodeURIComponent(m[1]).split('.');
+    return /^[0-9a-f-]{36}$/i.test(id) && key && key.length >= 16 ? { id, key } : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCookie(id: string, key: string): void {
+  try {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${COOKIE}=${encodeURIComponent(`${id}.${key}`)}; Max-Age=63072000; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    /* cookies blocked: local storage still works */
+  }
+}
+
 export function getProfile(): Profile {
   if (state) return state;
+  const client = typeof window !== 'undefined';
   const saved = load<Partial<Profile> | null>(KEY, null);
+  const backup = client && (!saved?.id || !saved?.key) ? readCookie() : null;
   const fresh = !saved?.id || !saved?.key;
   state = {
-    id: saved?.id || uuid(),
-    key: saved?.key || `${uuid()}${uuid()}`.replace(/-/g, ''),
-    avatar: saved?.avatar && (AVATARS as readonly string[]).includes(saved.avatar) ? saved.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
+    id: saved?.id || backup?.id || uuid(),
+    key: saved?.key || backup?.key || `${uuid()}${uuid()}`.replace(/-/g, ''),
+    avatar: saved?.avatar && ((AVATARS as readonly string[]).includes(saved.avatar) || BADGES.some((x) => x.icon === saved.avatar)) ? saved.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
     color: typeof saved?.color === 'number' && saved.color >= 0 && saved.color < AVATAR_COLORS.length ? saved.color : Math.floor(Math.random() * AVATAR_COLORS.length),
     fav: saved?.fav || '',
     since: saved?.since || new Date().toISOString().slice(0, 10),
   };
-  if (fresh && typeof window !== 'undefined') save(KEY, state);
+  if (client) {
+    if (fresh) save(KEY, state);
+    const c = readCookie();
+    if (!c || c.id !== state.id || c.key !== state.key) writeCookie(state.id, state.key);
+  }
   return state;
+}
+
+// keep every open tab on the same profile
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    state = null;
+    getProfile();
+    listeners.forEach((fn) => fn());
+  });
 }
 
 export function updateProfile(patch: Partial<Omit<Profile, 'id' | 'key'>>): void {

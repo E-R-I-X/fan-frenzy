@@ -77,7 +77,7 @@ export default function Results({
     const secs = result.log.length ? result.log.reduce((n, l) => n + l.secs, 0) / result.log.length : undefined;
     logEvent('round_end', {
       show: mix ? 'mix' : result.show,
-      kind: mix ? 'mix' : result.kind,
+      kind: mix && result.kind !== 'survival' ? 'mix' : result.kind,
       mode: result.mode,
       n: result.total,
       score: result.score,

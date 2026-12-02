@@ -28,6 +28,13 @@ export default function ShowScene({ theme, uid }: { theme: ThemeId; uid: string 
     case 'starnight':
     case 'golden':
     case 'pitch':
+    case 'sunset':
+    case 'azure':
+    case 'crimson':
+    case 'riviera':
+    case 'eagles':
+    case 'amber':
+    case 'continental':
       return <StadiumScene uid={uid} variant={theme} />;
     default:
       return <SeaScene uid={uid} />;

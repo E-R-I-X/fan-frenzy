@@ -1,6 +1,6 @@
 'use client';
 // Everything that happens inside one show: menu, solo, daily and survival rounds, battles, results, leaderboard.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Backdrop from './Backdrop';
 import Battle from './Battle';
 import { ChallengeIntro, type ChallengePlay } from './Challenge';
@@ -14,7 +14,8 @@ import { cleanCode, roundSeed, seededOpts } from '@/lib/challenge';
 import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
 import { drawRound, survivalDeck } from '@/lib/deck';
 import { getSettings } from '@/lib/settings';
-import { getShow } from '@/lib/shows';
+import { familyDailyShow, hasDaily } from '@/lib/family';
+import { familyOf, getShow } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
 import { setVoicePack } from '@/lib/speech';
 import type { Mode, RoundResult } from '@/lib/types';
@@ -32,6 +33,8 @@ type Screen =
 
 export default function ShowApp({ showId }: { showId: string }) {
   const show = getShow(showId)!;
+  // the daily challenge's quiz: this one, or its family's shared daily (all the football quizzes share one)
+  const dshow = useMemo(() => (show.family ? familyDailyShow(show, familyOf(show.family.id)) : show), [show]);
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
 
   // start loading the host's recorded voice straight away
@@ -79,16 +82,17 @@ export default function ShowApp({ showId }: { showId: string }) {
   };
 
   const quit = (kind: string, mode: Mode, n?: number) => () => {
-    logEvent('round_quit', { show: show.id, kind, mode, n });
+    logEvent('round_quit', { show: kind === 'daily' ? dshow.id : show.id, kind, mode, n });
     menu();
   };
 
   const daily = () => {
     const day = dayKey();
-    if (dailyResult(show.id, day)) return setScreen({ name: 'board' });
-    const { ids, opts } = dailyRound(show.id, show.questions, day);
+    if (!hasDaily(show)) return;
+    if (dailyResult(dshow.id, day)) return setScreen({ name: 'board', tab: 'daily' });
+    const { ids, opts } = dailyRound(dshow.id, dshow.questions, day, show.family ? 'all' : 'daily');
     sfx.go();
-    logEvent('round_start', { show: show.id, kind: 'daily', mode: 'mcq', n: ids.length });
+    logEvent('round_start', { show: dshow.id, kind: 'daily', mode: 'mcq', n: ids.length });
     setScreen({ name: 'daily', ids, opts, day, key: Date.now() });
   };
 
@@ -144,7 +148,7 @@ export default function ShowApp({ showId }: { showId: string }) {
         {screen.name === 'daily' ? (
           <Game
             key={screen.key}
-            show={show}
+            show={dshow}
             mode="mcq"
             kind="daily"
             ids={screen.ids}
@@ -156,7 +160,7 @@ export default function ShowApp({ showId }: { showId: string }) {
         ) : null}
         {screen.name === 'results' ? (
           <Results
-            show={show}
+            show={screen.result.kind === 'daily' ? dshow : show}
             result={screen.result}
             challenge={screen.challenge}
             onChallenge={openChallenge}
@@ -167,7 +171,7 @@ export default function ShowApp({ showId }: { showId: string }) {
           />
         ) : null}
         {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} onExit={menu} /> : null}
-        {screen.name === 'board' ? <Leaderboard show={show} onBack={menu} start={screen.tab} /> : null}
+        {screen.name === 'board' ? <Leaderboard show={show} dailyId={hasDaily(show) ? dshow.id : null} onBack={menu} start={screen.tab} /> : null}
       </main>
     </div>
   );

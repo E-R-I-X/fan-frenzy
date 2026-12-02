@@ -16,8 +16,10 @@ const TABS: { id: string; label: string; kind: RoundKind; mode: Mode }[] = [
   { id: 'survival', label: 'Survival', kind: 'survival', mode: 'mcq' },
 ];
 
-export default function Leaderboard({ show, onBack, start }: { show: ShowConfig; onBack: () => void; start?: string }) {
-  const [tab, setTab] = useState(start && TABS.some((t) => t.id === start) ? start : TABS[0].id);
+export default function Leaderboard({ show, onBack, start, dailyId = show.id }: { show: ShowConfig; onBack: () => void; start?: string; dailyId?: string | null }) {
+  // the daily tab shows the family's shared daily board; quizzes without a daily challenge don't have one
+  const tabs = dailyId ? TABS : TABS.filter((t) => t.id !== 'daily');
+  const [tab, setTab] = useState(start && tabs.some((t) => t.id === start) ? start : tabs[0].id);
   const [rows, setRows] = useState<ScoreRow[] | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
@@ -26,10 +28,10 @@ export default function Leaderboard({ show, onBack, start }: { show: ShowConfig;
 
   useEffect(() => {
     if (!onlineReady) return;
-    const t = TABS.find((x) => x.id === tab)!;
+    const t = tabs.find((x) => x.id === tab)!;
     let alive = true;
     setState('loading');
-    topScores(show.id, t.kind, t.mode, dayKey()).then((r) => {
+    topScores(t.kind === 'daily' && dailyId ? dailyId : show.id, t.kind, t.mode, dayKey()).then((r) => {
       if (!alive) return;
       setRows(r);
       setState(r ? 'ready' : 'error');
@@ -38,7 +40,7 @@ export default function Leaderboard({ show, onBack, start }: { show: ShowConfig;
     return () => {
       alive = false;
     };
-  }, [tab, show.id]);
+  }, [tab, show.id, dailyId]);
 
   return (
     <section className="band">
@@ -53,9 +55,9 @@ export default function Leaderboard({ show, onBack, start }: { show: ShowConfig;
           ) : (
             <>
               <div className="tabs" role="tablist">
-                {TABS.map((t) => (
+                {tabs.map((t) => (
                   <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-                    {t.label}
+                    {t.id === 'daily' && show.family ? `Today's ${show.family.name.toLowerCase()} challenge` : t.label}
                   </button>
                 ))}
               </div>

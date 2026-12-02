@@ -1,7 +1,9 @@
 export type Difficulty = 1 | 2 | 3;
 export type Mode = 'mcq' | 'type';
 export type RoundKind = 'solo' | 'daily' | 'survival' | 'challenge';
-export type ThemeId = 'sea' | 'scroll' | 'wall' | 'dream' | 'night' | 'arcade' | 'hero' | 'stage' | 'lair' | 'paris' | 'floodlit' | 'starnight' | 'golden' | 'pitch';
+export type ThemeId = 'sea' | 'scroll' | 'wall' | 'dream' | 'night' | 'arcade' | 'hero' | 'stage' | 'lair' | 'paris' | FootballTheme;
+/** The football quizzes share a stadium picture; each competition gets its own sky and colours. */
+export type FootballTheme = 'floodlit' | 'starnight' | 'golden' | 'pitch' | 'sunset' | 'azure' | 'crimson' | 'riviera' | 'eagles' | 'amber' | 'continental';
 
 export interface Question {
   d: Difficulty;
@@ -59,6 +61,11 @@ export interface ShowConfig {
   medals: [string, string, string];
   /** Respellings that help the recorded voice say names, e.g. { Aang: 'Ahng' }. Only changes the recordings. */
   pronounce?: Record<string, string>;
+  /**
+   * Quizzes in a family (the football competitions, later the Marvel and DC films) share one daily
+   * challenge and one daily leaderboard, drawn from all of their daily questions.
+   */
+  family?: { id: string; name: string };
 }
 
 export interface LogEntry {

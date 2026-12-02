@@ -1,12 +1,11 @@
 'use client';
-// Your daily streak and badges, on the home page. Kept on this device.
+// Your daily streak and badge count, on the home page. The badges themselves live on your profile page.
 import { useEffect, useState } from 'react';
-import Sprite from './Sprite';
+import Link from 'next/link';
 import { BADGES, dailyStreak, earnedBadges } from '@/lib/badges';
 
 export default function HubStats() {
   const [data, setData] = useState<{ streak: number; earned: Record<string, string> } | null>(null);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     setData({ streak: dailyStreak(), earned: earnedBadges() });
@@ -34,26 +33,11 @@ export default function HubStats() {
           </b>
           <small>badges</small>
         </div>
-        <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Hide badges' : 'See badges'}
-        </button>
+        <Link className="btn seebadges" href="/me#badges">
+          See badges
+        </Link>
       </div>
       {data.streak ? null : <p className="note">Play any daily challenge to start a streak.</p>}
-      {open ? (
-        <ul className="badge-list all">
-          {BADGES.map((b) => (
-            <li key={b.id} className={data.earned[b.id] ? 'got' : 'not'}>
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <Sprite name={b.icon} />
-              </svg>
-              <div>
-                <b>{b.name}</b>
-                <small>{b.how}</small>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </div>
   );
 }

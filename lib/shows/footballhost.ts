@@ -1,7 +1,7 @@
 import type { HostPack } from '../types';
 
 /*
-  Shared lines for the four football hosts (Pip, Jules, Kix and Bola), all original characters.
+  Shared lines for the football host (Bola), an original character.
   Each host adds a few lines of its own. Lines are read aloud, so keep them short and free of symbols.
 */
 interface Flavor {
@@ -58,7 +58,7 @@ export function footballHost(f: Flavor): HostPack {
       fifty: ['Fifty fifty! Two wrong answers sent off.', 'Two answers just got a red card.', 'Half the options are gone. Choose wisely.'],
       crowd: ['Asking the crowd. Here is how other fans answered.', 'The terraces have spoken. Will you trust them?', 'Listen to the fans. Here is what everyone picked.'],
       crowdEmpty: ['Not enough fans have answered this yet. Keep your lifeline.', 'The stands are empty for this one. Your lifeline is safe.'],
-      hint: ['A hint. Half points, but you are still in the game.', 'A little help from the coach.', 'Hint unlocked. Read those letters carefully.'],
+      hint: ['A hint. Half points, but you are still in the game.', 'A little help from the coach.', 'Hint unlocked. Count those spaces carefully.'],
     },
     results: {
       perfect: ['A perfect ten! Champions!', 'Ten out of ten! A clean sheet of answers.', 'Flawless! Lift that trophy.'],

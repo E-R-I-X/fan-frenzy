@@ -190,7 +190,7 @@ export const ENCORE: HostPack = {
     hint: [
       "A hint. Half points, but the show goes on.",
       "A little prompt from the wings.",
-      "Hint unlocked. Read those letters carefully.",
+      "Hint unlocked. Count those spaces carefully.",
     ],
   },
   results: {

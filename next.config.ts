@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
     // cleanly (on a laptop), set this to false so Vercel catches type errors for you.
     ignoreBuildErrors: true,
   },
+  // Old football quiz pages that no longer exist go to the home page, where the Football tab lists
+  // all ten competitions. (Not permanent, so a quiz can come back under the same address later.)
+  async redirects() {
+    return ['top-leagues', 'football'].map((id) => ({ source: `/${id}`, destination: '/', permanent: false }));
+  },
   // The hosts' recorded voices (public/voice) rarely change, so phones can keep them for a week.
   async headers() {
     return [

@@ -190,7 +190,7 @@ export const CORVIN: HostPack = {
     hint: [
       "A hint. Half points, but full dignity.",
       "A little nudge, from one friend to another.",
-      "Hint unlocked. Read those letters carefully.",
+      "Hint unlocked. Count those spaces carefully.",
     ],
   },
   results: {

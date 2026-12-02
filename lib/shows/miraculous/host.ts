@@ -190,7 +190,7 @@ export const MIMI: HostPack = {
     hint: [
       "A hint. Half points, but still a hero.",
       "A little nudge from a friend.",
-      "Hint unlocked. Read those letters carefully.",
+      "Hint unlocked. Count those spaces carefully.",
     ],
   },
   results: {

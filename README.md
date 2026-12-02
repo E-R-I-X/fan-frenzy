@@ -3,18 +3,20 @@
 Trivia for cartoon, movie, TV and football fans.
 
 - **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode (film by film for Barbie), all from the shows and films themselves (no spin-offs).
-- **Football:** one ticket on the home page that opens four quizzes, about 1,750 questions in all, including headline matches (who scored the winner, who was sent off, who made the big save, who got the hat-trick), checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
-  - **Premier League** (plus FA Cup finals and Player of the Season)
-  - **Champions League** (European Cup and Champions League finals, top scorers, and the UEFA Cup and Europa League)
-  - **Europe's Top Leagues** (La Liga, Serie A, the Bundesliga and Ligue 1, plus their cup finals)
-  - **Football Knowledge** (World Cups, the Euros, AFCON, the Copa América, the Ballon d'Or and the Laws of the Game)
+- **Football:** ten quizzes, about 1,300 hand-written questions in all, for fans rather than beginners: headline matches (who scored the winner, who was sent off, who missed the penalty), transfers, academies, grounds, coaches and records, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
+  - **Premier League** (with the FA Cup), **La Liga**, **Serie A**, **Bundesliga**, **Ligue 1** and the **NPFL** (Nigeria Premier Football League)
+  - **Champions League** (and the European Cup), **Europa League** (and the UEFA Cup), the **Euros** and the **World Cup**
+  - The ten share one **football daily challenge** (see below).
 
+- **Home page:** a search bar and category tabs (Cartoons, Anime, TV, Movies, Football) that stay at the top, small cards two to a row, the mixed round near the top, and a **Jump back in** row with the quizzes you play most. Search knows other names too: "Spain" finds La Liga, "Enyimba" finds the NPFL.
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
 - **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard. Playing on consecutive days builds a streak.
   - A third of every quiz's questions (at each difficulty) are kept for the daily challenge only. They never come up in solo rounds, survival, mixed rounds or battles, so the daily is always fresh.
   - The daily works through all of its questions before any repeat.
-- **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard.
+  - **Families share a daily:** the ten football quizzes have one football daily challenge and one daily leaderboard, drawn from all ten competitions' daily questions, so it lasts for months. (Marvel and DC films will work the same way.)
+  - A quiz on its own gets a daily challenge once it has at least 240 questions, so small quizzes don't repeat their daily too soon.
+- **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard. **Mixed survival** on the `/mix` page does the same with any quizzes you pick.
 - **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question.
 - **Live battles:**
   - Create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
@@ -27,17 +29,17 @@ Trivia for cartoon, movie, TV and football fans.
 - **Challenge a friend:** after a solo round, tap **Get a challenge link** and send it. Whoever opens it plays the very same questions, in the same order, with the options in the same order. They then see a head-to-head (you vs them, question by question) and a scoreboard of everyone who has taken that challenge. A challenge can only be played once per device. Your challenges and how they went are listed on your profile.
 - **Profiles** (`/me`, the round picture at the top of every page): pick a picture and colour, set your name and favourite quiz, and see your numbers (rounds, % right, best streak, daily streak, battles won), your most-played quizzes, badges and the challenges you've sent. Your picture shows on leaderboards, challenges and in battles. Tap someone's picture to see their card.
 - **Admin dashboard** (`/admin`, passphrase only, see below): players, new and returning players, visits, rounds, finish rates, accuracy, the busiest days and hours, every quiz side by side, how people play (modes, round lengths, survival, mixed, challenges), challenge and battle funnels, sharing, installs, where visitors come from, phones vs computers, voice settings, question-by-question accuracy (including answers that may be wrong), question reports, and a CSV download of the raw events for Excel or Power BI.
-- **Badges:** 16 to earn (perfect rounds, streaks, survival, playing every quiz, winning a battle). They're kept on the player's device and shown on the home page.
+- **Badges:** 39 to earn (perfect rounds, streaks, survival, speed, daily streaks, football, battles, challenges, night owl and early bird, and Collector for earning 20). They're kept on the player's device and shown on the profile page, where each one also unlocks its picture to use as your profile picture.
 - **Install on your phone:** the site can be added to the home screen and opens full screen like an app. Chrome on Android shows an **Install** button on the home page. iPhones get a short how-to.
 - **Report a question:** a link under every answer. Reports go to a private table only you can read.
 - **Vote for the next show:** a list on the home page, plus a box to suggest anything that isn't listed.
-- **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode.
+- **Lifelines:** 50:50 and Ask the crowd (shows how other players answered), once per round each. Hints in straight-answer mode show the answer's shape as blanks (a blank for every letter, and the word lengths), never the answer itself.
 - **Voice:**
   - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
-- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous. For football, Pip the whistle hosts the Premier League, Jules the trophy hosts the Champions League, Kix the boot hosts Europe's Top Leagues and Bola the ball hosts Football Knowledge.
-- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous). Each football quiz has its own stadium: floodlit (Premier League), a starry night (Champions League), golden hour (Top Leagues) and a sunny pitch (Football Knowledge).
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous. For football, Pip the whistle hosts the Premier League, Kix the boot hosts La Liga, Serie A, the Bundesliga and Ligue 1, Jules the trophy hosts the Champions League and Europa League, and Bola the ball hosts the NPFL, the Euros and the World Cup.
+- **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous). Each football quiz has its own stadium and colours: floodlit purple (Premier League), a starry night (Champions League), a Spanish sunset (La Liga), a blue Italian sky (Serie A), a red evening with a yellow wall (Bundesliga), a Riviera night (Ligue 1), green-and-white bunting (NPFL), amber Thursday nights (Europa League), flags of many nations (Euros) and golden hour (World Cup).
 
 Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
 
@@ -138,6 +140,7 @@ Without them, the common names still work and everything else is read as "Player
 **Already set up from an earlier version?** You only need the new parts, each in a new query, then **Run**. Both are safe to run twice:
 - [`supabase/v8.sql`](supabase/v8.sql) (if you haven't already): survival scores, question reports and show votes.
 - [`supabase/v12.sql`](supabase/v12.sql): challenges, player profiles, the event log and the admin dashboard.
+- [`supabase/v13.sql`](supabase/v13.sql): the dashboard leaves out the admin page and your own devices.
 
 Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
 
@@ -159,6 +162,8 @@ How it stays private:
 - After 10 wrong tries in a row, the dashboard locks for 15 minutes.
 
 What it counts: the site keeps a private log of what happens (a round started or finished, a battle, a challenge, a share, an install, a report, a vote). Each entry has the random id the site gave that phone or computer, never a name, email or IP address, so a "player" on the dashboard means one device. The log only starts once this version is live and `v12.sql` has been run. Days and hours are shown in your phone's time zone.
+
+Since v13 (run `v13.sql`), the numbers leave out the admin page and your own devices: any phone or computer that opens the dashboard is marked as yours, and the **Count them** / **Stop counting them** link at the top of the dashboard switches that for the device you're on. Each device keeps one id: it's also kept in a cookie, so a phone that blocks or loses the site's saved data still counts as the same player. The same person on two browsers (say WhatsApp's or X's built-in browser and then Chrome) still counts as two devices, because there are no accounts.
 
 **Download CSV** gives the raw log for the chosen period (up to 50,000 rows): one row per event, with the time (UTC), device, event, quiz, kind of round, mode, number of questions, score, right answers, average answer time, win/loss, and extra details as JSON.
 
@@ -216,7 +221,7 @@ components/
   ShowScene.tsx         picks the ticket/menu picture: SeaScene, ScrollScene, or the scenes in Scenes.tsx
   HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx, Ember.tsx, Hosts.tsx)
   MixApp.tsx            mixed rounds: pick quizzes, then play
-  FootballTicket.tsx    the home page's Football ticket that opens the four football quizzes
+  HubQuizzes.tsx        the home page's quiz list: search, category tabs, Jump back in, the mixed round
   HubStats.tsx, InstallApp.tsx, VotePanel.tsx   home page: streak and badges, install, voting
   ShareBar.tsx, ReportQuestion.tsx, BadgeToast.tsx
   Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
@@ -232,7 +237,7 @@ lib/
   host.ts               picks the host's lines
   online.ts, supabase.ts  leaderboards, crowd stats and saved player names
 scripts/voice/          lists and records the host lines and players' names (run by GitHub Actions)
-scripts/football/       the football facts (data.ts) and the script that turns them into questions (build.ts)
+scripts/football/       the hand-written football questions (comps/ and new/) and the script that checks and builds them (build.ts)
 public/sw.js            small offline helper: pages load from the network and fall back to the last copy offline
 public/voice/           the recordings (added by GitHub Actions)
 voice-data/             players' names to record (kept up to date by GitHub Actions) and the blocked-names list
@@ -274,11 +279,12 @@ In a team battle, players are put on Team Red and Team Blue in the order they jo
 
 ### Football questions
 
-The football questions are made from fact tables rather than typed one by one:
-- `scripts/football/data.ts` holds the facts (champions, finals, cup finals, top scorers, World Cups, the Copa América, Ballon d'Or and so on).
-- `scripts/football/build.ts` turns them into questions for the four quizzes.
+The football questions are written by hand, one list per competition:
+- `scripts/football/comps/<quiz>.ts` holds the questions kept from earlier versions, and `scripts/football/new/<quiz>.ts` the newer ones.
+- `scripts/football/build.ts` checks every question (three different wrong answers that the answer checker won't accept, no question asked twice across all of football, a known picture) and writes `lib/shows/<quiz>/questions.ts` for the ten quizzes.
+- `scripts/football/spare.ts` keeps good questions that fit none of the ten (AFCON, the Copa América, the Ballon d'Or, the Laws of the Game), ready for a future quiz.
 
-To add a new season, add a row to the right table and run `npx tsx scripts/football/build.ts`. Then push, and the Action records the new lines.
+To add questions, add lines to the right list and run `npx tsx scripts/football/build.ts`. Then push, and the Action records the new lines.
 
 ### Good to know
 
@@ -286,6 +292,6 @@ To add a new season, add a row to the right table and run `npx tsx scripts/footb
   - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
-- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, the UEFA Champions League and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
+- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, La Liga, Serie A, the Bundesliga, Ligue 1, the NPFL, the UEFA Champions League, the UEFA Europa League, the UEFA European Championship, the FIFA World Cup and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
 - **Badges, streaks and bests** are kept in the browser on each device. Clearing the browser's data resets them.
 - **Profiles belong to a device.** There are no accounts: the device keeps a secret key that proves the profile is its own, so nobody else can change it. Clearing the browser's data starts a fresh profile.

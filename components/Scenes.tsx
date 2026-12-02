@@ -1,5 +1,6 @@
 // Original scenes for the show tickets and menus (every show after SpongeBob and Avatar).
 // Generic landscapes and objects only. `uid` keeps gradient ids unique when a scene appears twice on a page.
+import type { FootballTheme } from '@/lib/types';
 import Sprite from './Sprite';
 
 const place = (name: string, x: number, y: number, s: number, key?: string) => (
@@ -371,25 +372,41 @@ export function ParisScene({ uid }: { uid: string }) {
   );
 }
 
-const STADIUM_SKY: Record<string, [string, string, string]> = {
+const STADIUM_SKY: Record<FootballTheme, [string, string, string]> = {
   floodlit: ['#120c33', '#2a1a5e', '#4b2a9e'],
   starnight: ['#081230', '#0e1f4d', '#1d3a8a'],
   golden: ['#ff9a5a', '#ffc46b', '#ffe3a3'],
   pitch: ['#5ab0f0', '#8fd0ff', '#d4efff'],
+  sunset: ['#4a1a5c', '#e0533c', '#ffb35c'],
+  azure: ['#1e6fd0', '#4aa3f0', '#bfe3ff'],
+  crimson: ['#2b0710', '#7a0f1f', '#c2283a'],
+  riviera: ['#0c1e3a', '#14506b', '#3bb3b0'],
+  eagles: ['#2f8fd8', '#7cc6f2', '#d9f2ff'],
+  amber: ['#1a0f08', '#5c2a0c', '#d9701e'],
+  continental: ['#0b2a6b', '#1d4fb8', '#7fb0ff'],
+};
+const NIGHT = new Set<FootballTheme>(['floodlit', 'starnight', 'crimson', 'riviera', 'amber', 'continental']);
+/** Bunting colours: green and white for Nigeria; many nations for the Euros. */
+const BUNTING: Partial<Record<FootballTheme, string[]>> = {
+  eagles: ['#0f8a4f', '#ffffff'],
+  continental: ['#ff6b5b', '#ffd23f', '#ffffff', '#2fd8a6', '#5ab0f0', '#c6b5ff'],
 };
 
-/** Football: a stadium with stands, floodlights and a striped pitch. Each competition gets its own sky. */
-export function StadiumScene({ uid, variant }: { uid: string; variant: 'floodlit' | 'starnight' | 'golden' | 'pitch' }) {
+/** Football: a stadium with stands, floodlights and a striped pitch. Each competition gets its own sky and touches. */
+export function StadiumScene({ uid, variant }: { uid: string; variant: FootballTheme }) {
   const sky = `ssky-${uid}`;
   const beam = `sbeam-${uid}`;
   const [a, b, c] = STADIUM_SKY[variant];
-  const night = variant === 'floodlit' || variant === 'starnight';
+  const night = NIGHT.has(variant);
   const crowd = [];
-  const colors = ['#ff6b5b', '#ffd23f', '#5ab0f0', '#fff', '#2fd8a6', '#c6b5ff'];
+  const colors =
+    variant === 'crimson' ? ['#ffd23f', '#ffd23f', '#ff3b4f', '#fff', '#ffd23f', '#12172b'] : variant === 'eagles' ? ['#0f8a4f', '#fff', '#0f8a4f', '#ffd23f', '#fff', '#2fd8a6'] : ['#ff6b5b', '#ffd23f', '#5ab0f0', '#fff', '#2fd8a6', '#c6b5ff'];
   for (let row = 0; row < 4; row++)
     for (let i = 0; i < 40; i++) crowd.push(<circle key={`${row}-${i}`} cx={8 + i * 12 + (row % 2) * 6} cy={150 + row * 12} r="3.2" fill={colors[(i * 7 + row * 3) % 6]} />);
   const stripes = [];
   for (let i = 0; i < 8; i++) stripes.push(<path key={i} d={`M${-80 + i * 80} 320L${130 + i * 28} 206h28L${-40 + i * 80 + 40} 320z`} fill={i % 2 ? '#2f9e4f' : '#36b05a'} />);
+  const flags = BUNTING[variant];
+  const stars = variant === 'starnight' || variant === 'riviera' ? [[60, 40], [140, 24], [210, 60], [300, 30], [380, 56], [440, 22], [110, 90], [350, 100]] : [];
   return (
     <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -404,18 +421,19 @@ export function StadiumScene({ uid, variant }: { uid: string; variant: 'floodlit
         </linearGradient>
       </defs>
       <rect width="480" height="320" fill={`url(#${sky})`} />
-      {variant === 'starnight'
-        ? [[60, 40], [140, 24], [210, 60], [300, 30], [380, 56], [440, 22], [110, 90], [350, 100]].map(([x, y]) => (
-            <path key={`${x}-${y}`} d={`M${x} ${y - 7}l2 5 5 .7-3.7 3.4 1 5-4.3-2.5-4.3 2.5 1-5-3.7-3.4 5-.7z`} fill="#ffe27a" />
-          ))
-        : null}
+      {stars.map(([x, y]) => (
+        <path key={`${x}-${y}`} d={`M${x} ${y - 7}l2 5 5 .7-3.7 3.4 1 5-4.3-2.5-4.3 2.5 1-5-3.7-3.4 5-.7z`} fill={variant === 'riviera' ? '#d6fff9' : '#ffe27a'} />
+      ))}
       {variant === 'golden' ? <circle cx="380" cy="100" r="40" fill="#fff2c4" opacity=".9" /> : null}
-      {variant === 'pitch' ? (
+      {variant === 'sunset' ? <circle cx="240" cy="118" r="74" fill="#ffd27a" opacity=".95" /> : null}
+      {variant === 'riviera' ? <path d="M396 34a24 24 0 1 0 22 34 19 19 0 1 1-22-34z" fill="#fff6d6" /> : null}
+      {variant === 'pitch' || variant === 'azure' || variant === 'eagles' ? (
         <g fill="#fff" opacity=".9">
           <ellipse cx="100" cy="60" rx="46" ry="12" />
           <ellipse cx="360" cy="44" rx="56" ry="12" />
         </g>
       ) : null}
+      {variant === 'azure' ? <circle cx="420" cy="96" r="26" fill="#fff6c4" /> : null}
       {night ? (
         <>
           <path d="M40 20l-30 170h120z" fill={`url(#${beam})`} />
@@ -427,6 +445,17 @@ export function StadiumScene({ uid, variant }: { uid: string; variant: 'floodlit
         <rect x="22" y="14" width="36" height="20" rx="3" fill="#fffbe0" />
         <rect x="422" y="14" width="36" height="20" rx="3" fill="#fffbe0" />
       </g>
+      {flags ? (
+        <g stroke="#12172b" strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M40 40Q240 96 440 40" fill="none" />
+          {Array.from({ length: 13 }, (_, i) => {
+            const x = 58 + i * 28;
+            const t = (x - 40) / 400;
+            const y = 40 + 4 * 56 * t * (1 - t);
+            return <path key={i} d={`M${x - 9} ${y}h18l-9 16z`} fill={flags[i % flags.length]} />;
+          })}
+        </g>
+      ) : null}
       <path d="M0 120l40-12h400l40 12v90H0z" fill={night ? '#2a2f45' : '#6b7690'} stroke="#12172b" strokeWidth="4" />
       <g>{crowd}</g>
       <path d="M0 200h480v120H0z" fill="#36b05a" />
@@ -444,6 +473,17 @@ export function StadiumScene({ uid, variant }: { uid: string; variant: 'floodlit
       {variant === 'pitch' ? place('ball', 290, 220, 0.5) : null}
       {variant === 'floodlit' ? place('cornerflag', 380, 190, 0.6) : null}
       {variant === 'golden' ? place('cleat', 330, 230, 0.55) : null}
+      {variant === 'sunset' ? place('ball', 200, 200, 0.7) : null}
+      {variant === 'sunset' ? place('cornerflag', 60, 190, 0.6) : null}
+      {variant === 'azure' ? place('shield', 196, 170, 0.75) : null}
+      {variant === 'crimson' ? place('ball', 196, 196, 0.72) : null}
+      {variant === 'crimson' ? place('cleat', 340, 226, 0.5) : null}
+      {variant === 'riviera' ? place('trophy', 196, 160, 0.8) : null}
+      {variant === 'eagles' ? place('ball', 220, 206, 0.66) : null}
+      {variant === 'eagles' ? place('cornerflag', 380, 190, 0.6) : null}
+      {variant === 'amber' ? place('trophy', 186, 150, 0.9) : null}
+      {variant === 'continental' ? place('trophy', 186, 158, 0.86) : null}
+      {variant === 'continental' ? place('ball', 330, 226, 0.5) : null}
     </svg>
   );
 }

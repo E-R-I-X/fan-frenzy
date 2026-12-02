@@ -4,12 +4,13 @@ import { JULES } from './host';
 import { CHAMPIONS_LEAGUE_QUESTIONS } from './questions';
 import { SPOKEN } from './spoken';
 
-export const championsLeague: ShowConfig = {
+export const championsleague: ShowConfig = {
   id: "champions-league",
   name: "Champions League",
-  kind: "Football",
-  place: "European Cup and Champions League finals, from 1956 to 2026",
+  kind: 'Football · Europe',
+  place: "the European Cup and Champions League, from 1956 to today",
   theme: "starnight",
+  family: { id: 'football', name: 'Football' },
   questions: CHAMPIONS_LEAGUE_QUESTIONS,
   host: JULES,
   ranks: [
@@ -18,6 +19,6 @@ export const championsLeague: ShowConfig = {
     { title: "Knockout Stage", line: "A strong run. Keep pushing." },
     { title: "League Phase", line: "The journey starts here. Go again!" },
   ],
-  medals: ["bigcup", "medal", "ball"],
+  medals: ["bigcup", "star", "ball"],
   pronounce: { ...FOOTBALL_SAY, ...SPOKEN },
 };

@@ -195,7 +195,7 @@ export const LUMI: HostPack = {
     hint: [
       "Here's a hint. Half points, but full glory.",
       "A little nudge coming your way.",
-      "Hint unlocked! Squint at those letters.",
+      "Hint unlocked! Count those spaces!",
     ],
   },
   results: {

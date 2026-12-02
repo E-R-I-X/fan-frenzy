@@ -190,7 +190,7 @@ export const GLIMMER: HostPack = {
     hint: [
       "Here's a hint! Half points, but full sparkle.",
       "A little nudge, from one friend to another.",
-      "Hint unlocked! Read those letters carefully.",
+      "Hint unlocked! Count those spaces carefully.",
     ],
   },
   results: {

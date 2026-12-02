@@ -6,6 +6,7 @@ import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon, forgetBattle, savedBattle } from './Battle';
 import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
+import { dailyHome, hasDaily } from '@/lib/family';
 import { greeting } from '@/lib/host';
 import { bestKey, MODES, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
@@ -46,7 +47,7 @@ export default function ShowMenu({
     setClient({
       hello: greeting(show.host, new Date(), getSettings().length),
       best: load<Record<string, number>>('ff-best', {}),
-      daily: dailyResult(show.id, dayKey()),
+      daily: dailyResult(dailyHome(show), dayKey()),
       listen: canListen(),
       wait: untilTomorrow(),
       rejoin: savedBattle(show.id)?.code ?? null,
@@ -69,8 +70,8 @@ export default function ShowMenu({
   return (
     <section className="band">
       <div className="wrap">
-        <Link className="pill back" href={show.kind === 'Football' ? '/#football' : '/'}>
-          <BackIcon /> {show.kind === 'Football' ? 'All football quizzes' : 'All shows'}
+        <Link className="pill back" href="/">
+          <BackIcon /> All quizzes
         </Link>
         <article className="show card">
           <div className="scene">
@@ -79,7 +80,7 @@ export default function ShowMenu({
           <div className="show-body">
             <h1>{show.name}</h1>
             <p className="lede">
-              {show.kind === 'Football'
+              {show.kind.startsWith('Football')
                 ? `Questions on ${show.place}, checked against the record books.`
                 : `Questions from ${show.place}, all from the show itself.`}{' '}
               Each round deals {settings.length}, starting easy and ending at expert.
@@ -132,8 +133,9 @@ export default function ShowMenu({
           </div>
         ) : null}
         <div className="cards3">
+          {hasDaily(show) ? (
           <div className="card panel daily">
-            <h2 className="title">Daily challenge</h2>
+            <h2 className="title">{show.family ? `${show.family.name} daily challenge` : 'Daily challenge'}</h2>
             {daily ? (
               <>
                 <p>
@@ -145,13 +147,19 @@ export default function ShowMenu({
               </>
             ) : (
               <>
-                <p>The same 10 questions for every player today. One try only{onlineReady ? ', then see where you rank' : ''}.</p>
+                <p>
+                  {show.family
+                    ? `One challenge for every ${show.family.name.toLowerCase()} quiz: the same 10 questions for every player today, from all the competitions. `
+                    : 'The same 10 questions for every player today. '}
+                  One try only{onlineReady ? ', then see where you rank' : ''}.
+                </p>
                 <button type="button" className="btn btn-sun" onClick={onDaily}>
                   Play today&apos;s challenge
                 </button>
               </>
             )}
           </div>
+          ) : null}
           <div className="card panel survival">
             <h2 className="title">Survival</h2>
             <p>

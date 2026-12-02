@@ -8,6 +8,8 @@ import SiteHeader from './SiteHeader';
 import { Bars, change, ColumnChart, fmt, Funnel, Heatmap, LineChart, Meter, pct, Section, Split, Stat, TableView } from './admin/charts';
 import { qid } from '@/lib/deck';
 import { DIFFICULTY_NAMES } from '@/lib/scoring';
+import { isStaffDevice, setStaffDevice } from '@/lib/analytics';
+import { getProfile } from '@/lib/profile';
 import { getShow, SHOWS } from '@/lib/shows';
 import { onlineReady, supabase } from '@/lib/supabase';
 import type { Question } from '@/lib/types';
@@ -75,6 +77,7 @@ export default function AdminApp() {
   const [input, setInput] = useState('');
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Analytics | null>(null);
+  const [mine, setMine] = useState(false);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [state, setState] = useState<'login' | 'checking' | 'loading' | 'ready' | 'wrong' | 'error'>('login');
   const [csv, setCsv] = useState<'idle' | 'working' | 'error'>('idle');
@@ -102,6 +105,20 @@ export default function AdminApp() {
     }
     sessionStorage.setItem(PASS_KEY, p);
     setPass(p);
+    // the first time this device opens the dashboard, its own visits and games stop counting
+    if (localStorage.getItem('ff-staff-set') !== '1') {
+      try {
+        localStorage.setItem('ff-staff-set', '1');
+      } catch {
+        /* storage blocked */
+      }
+      setStaffDevice(true);
+      void sb.rpc('admin_staff_device', { p_pass: p, p_device: getProfile().id, p_on: true }).then(
+        () => undefined,
+        () => undefined,
+      );
+    }
+    setMine(!isStaffDevice());
     setData(a.data as Analytics);
     setOverview(o.data as Overview);
     setState('ready');
@@ -130,6 +147,14 @@ export default function AdminApp() {
     setData(null);
     setOverview(null);
     setState('login');
+  }
+
+  /** Whether this device's own visits and games count in the numbers. */
+  function countMine(on: boolean) {
+    setStaffDevice(!on);
+    setMine(on);
+    const sb = supabase();
+    if (sb) void sb.rpc('admin_staff_device', { p_pass: pass, p_device: getProfile().id, p_on: !on }).then(() => void load(pass, days), () => undefined);
   }
 
   async function downloadCsv() {
@@ -208,6 +233,12 @@ export default function AdminApp() {
                   Lock
                 </button>
               </div>
+              <p className="note dash-mine">
+                {mine ? 'Your visits and games on this device are counted.' : 'Your visits and games on this device aren’t counted, and neither is this page.'}{' '}
+                <button type="button" className="linkish" onClick={() => countMine(!mine)}>
+                  {mine ? 'Stop counting them' : 'Count them'}
+                </button>
+              </p>
               {csv === 'error' ? <p className="error">Couldn&apos;t download the events right now.</p> : null}
               {state === 'error' ? <p className="error">Couldn&apos;t refresh right now. Showing the last numbers.</p> : null}
               {data && overview ? (

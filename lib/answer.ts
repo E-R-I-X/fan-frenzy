@@ -72,16 +72,16 @@ export function isClose(input: string, q: Answerable): boolean {
   });
 }
 
+/** The shape of the answer: a blank for every letter and the word lengths, e.g. "_ _ _ _   _ _ _ _ _ _  (4, 6)". */
 export function hintOf(answer: string): string {
-  return answer
+  const words = answer
     .replace(/^the /i, '')
-    .split(' ')
-    .map((w) => {
-      const letters = w.replace(/[^a-z0-9]/gi, '');
-      return letters ? letters[0].toUpperCase() + ' _'.repeat(letters.length - 1) : '';
-    })
-    .filter(Boolean)
-    .join('   ');
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{N}'-]/gu, ''))
+    .filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const blanks = words.map((w) => [...w].map((c) => (/[\p{L}\p{N}]/u.test(c) ? '_' : c)).join(' ')).join('   ');
+  const sizes = words.map((w) => [...w].filter((c) => /[\p{L}\p{N}]/u.test(c)).length).join(', ');
+  return `${blanks}  (${sizes})`;
 }
 
 function similarity(a: string, b: string): number {

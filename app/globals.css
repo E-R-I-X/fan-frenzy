@@ -236,6 +236,111 @@ body:has(.app[data-theme='paris']) { background: #f6b3c0; }
   --k3: #a9d4ff;
   --k4: #ffb3a8;
 }
+.app[data-theme='sunset'] {
+  --ink: #2a0f12;
+  --soft: #fdeee6;
+  --mute: #6e3b34;
+  --card: #fffaf6;
+  --hi: #c8321e;
+  --medal: #ffe0cc;
+  --scene: #e0533c;
+  --sprink: #2a0f12;
+  --k1: #ffc2a8;
+  --k2: #ffe27a;
+  --k3: #b6e3a8;
+  --k4: #a9d4ff;
+}
+.app[data-theme='azure'] {
+  --ink: #0b1f3d;
+  --soft: #e8f1fd;
+  --mute: #43597a;
+  --card: #fff;
+  --hi: #1257c4;
+  --medal: #dbe9ff;
+  --scene: #4aa3f0;
+  --sprink: #0b1f3d;
+  --k1: #b9d4ff;
+  --k2: #ffe27a;
+  --k3: #9fe8c0;
+  --k4: #ffc2b3;
+}
+.app[data-theme='crimson'] {
+  --ink: #1f0a0d;
+  --soft: #fbe9eb;
+  --mute: #6b3a40;
+  --card: #fff;
+  --hi: #b81f33;
+  --medal: #ffd9dd;
+  --scene: #7a0f1f;
+  --sprink: #1f0a0d;
+  --k1: #ffc2c8;
+  --k2: #ffe27a;
+  --k3: #c6b5ff;
+  --k4: #9fe8c0;
+}
+.app[data-theme='riviera'] {
+  --ink: #0a1a2b;
+  --soft: #e6f6f5;
+  --mute: #3c5a66;
+  --card: #fff;
+  --hi: #0f7480;
+  --medal: #d6f2f0;
+  --scene: #14506b;
+  --sprink: #0a1a2b;
+  --k1: #a8e6e2;
+  --k2: #ffe27a;
+  --k3: #c6b5ff;
+  --k4: #ffb3a8;
+}
+.app[data-theme='eagles'] {
+  --ink: #0b2a17;
+  --soft: #eaf8ef;
+  --mute: #3f5e48;
+  --card: #fff;
+  --hi: #0d7a45;
+  --medal: #d6f5e2;
+  --scene: #2f8fd8;
+  --sprink: #0b2a17;
+  --k1: #b6f0c8;
+  --k2: #ffe27a;
+  --k3: #a9d4ff;
+  --k4: #ffb3a8;
+}
+.app[data-theme='amber'] {
+  --ink: #21130a;
+  --soft: #fdf1e6;
+  --mute: #6e4b2e;
+  --card: #fffaf4;
+  --hi: #b85a12;
+  --medal: #ffe6cc;
+  --scene: #5c2a0c;
+  --sprink: #21130a;
+  --k1: #ffcf9e;
+  --k2: #ffe27a;
+  --k3: #b6e3a8;
+  --k4: #a9d4ff;
+}
+.app[data-theme='continental'] {
+  --ink: #0b1a3d;
+  --soft: #e8eefc;
+  --mute: #43507a;
+  --card: #fff;
+  --hi: #1d4fb8;
+  --medal: #dfe8ff;
+  --scene: #1d4fb8;
+  --sprink: #0b1a3d;
+  --k1: #b9c9ff;
+  --k2: #ffe27a;
+  --k3: #ffb3a8;
+  --k4: #9fe8c0;
+}
+body:has(.app[data-theme='sunset']) { background: #b83a2e; }
+body:has(.app[data-theme='azure']) { background: #1e6fd0; }
+body:has(.app[data-theme='crimson']) { background: #4a0d18; }
+body:has(.app[data-theme='riviera']) { background: #0f3550; }
+body:has(.app[data-theme='eagles']) { background: #0f8a4f; }
+body:has(.app[data-theme='amber']) { background: #3a1a08; }
+body:has(.app[data-theme='continental']) { background: #0b2a6b; }
 body:has(.app[data-theme='floodlit']) { background: #1a1240; }
 body:has(.app[data-theme='starnight']) { background: #0b1838; }
 body:has(.app[data-theme='golden']) { background: #f0a35e; }
@@ -312,6 +417,18 @@ p { margin: 0 0 12px; }
 .stadium-bg.starnight { background: linear-gradient(180deg, #081230 0%, #0e1f4d 50%, #1d3a8a 72%); }
 .stadium-bg.golden { background: radial-gradient(circle at 78% 30%, #fff2c4 0 46px, rgba(255, 242, 196, 0.45) 50px, transparent 140px), linear-gradient(180deg, #ff9a5a 0%, #ffc46b 45%, #ffe3a3 70%); }
 .stadium-bg.pitch { background: radial-gradient(ellipse 120px 24px at 20% 14%, #fff 98%, transparent), radial-gradient(ellipse 150px 26px at 76% 9%, #fff 98%, transparent), linear-gradient(180deg, #5ab0f0 0%, #8fd0ff 45%, #d4efff 70%); }
+.stadium-bg.sunset { background: radial-gradient(circle at 50% 62%, #ffd27a 0 70px, rgba(255, 210, 122, 0.5) 76px, transparent 190px), linear-gradient(180deg, #4a1a5c 0%, #e0533c 45%, #ffb35c 70%); }
+.stadium-bg.azure { background: radial-gradient(circle at 84% 16%, #fff6c4 0 34px, rgba(255, 246, 196, 0.4) 40px, transparent 110px), radial-gradient(ellipse 120px 24px at 18% 14%, #fff 98%, transparent), linear-gradient(180deg, #1e6fd0 0%, #4aa3f0 45%, #bfe3ff 70%); }
+.stadium-bg.crimson { background: linear-gradient(180deg, #2b0710 0%, #7a0f1f 45%, #c2283a 70%); }
+.stadium-bg.riviera { background: radial-gradient(circle at 80% 12%, #fff6d6 0 22px, transparent 26px), linear-gradient(180deg, #0c1e3a 0%, #14506b 45%, #3bb3b0 70%); }
+.stadium-bg.eagles { background: radial-gradient(ellipse 120px 24px at 22% 12%, #fff 98%, transparent), radial-gradient(ellipse 150px 26px at 74% 8%, #fff 98%, transparent), linear-gradient(180deg, #2f8fd8 0%, #7cc6f2 45%, #d9f2ff 70%); }
+.stadium-bg.amber { background: linear-gradient(180deg, #1a0f08 0%, #5c2a0c 45%, #d9701e 70%); }
+.stadium-bg.continental { background: linear-gradient(180deg, #0b2a6b 0%, #1d4fb8 45%, #7fb0ff 70%); }
+.stadium-bg.crimson .stands { background: radial-gradient(circle, #ffd23f 2.6px, transparent 3px) 0 0 / 14px 12px, radial-gradient(circle, #ffd23f 2.6px, transparent 3px) 7px 6px / 14px 12px, #2a2f45; }
+.stadium-bg.eagles .stands { background: radial-gradient(circle, #0f8a4f 2.6px, transparent 3px) 0 0 / 14px 12px, radial-gradient(circle, #fff 2.6px, transparent 3px) 7px 6px / 14px 12px, #6b7690; }
+.stadium-bg.sunset .stands, .stadium-bg.azure .stands { background-color: #6b7690; }
+.stadium-bg.crimson .lights i, .stadium-bg.amber .lights i, .stadium-bg.riviera .lights i, .stadium-bg.continental .lights i { box-shadow: 0 0 30px 14px rgba(255, 251, 224, 0.45); }
+.stadium-bg.azure .lights, .stadium-bg.eagles .lights, .stadium-bg.sunset .lights { opacity: 0.85; }
 .stadium-bg .stands { position: absolute; left: -5%; right: -5%; bottom: 22vh; height: 16vh; border-top: 5px solid #12172b; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: radial-gradient(circle, #ff6b5b 2.6px, transparent 3px) 0 0 / 14px 12px, radial-gradient(circle, #ffd23f 2.6px, transparent 3px) 7px 6px / 14px 12px, #2a2f45; }
 .stadium-bg.golden .stands, .stadium-bg.pitch .stands { background-color: #6b7690; }
 .stadium-bg .turf { position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; border-top: 5px solid #12172b; background: repeating-linear-gradient(90deg, #2f9e4f 0 9vw, #36b05a 9vw 18vw); }
@@ -780,7 +897,8 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .awaytag { margin-left: 6px; padding: 1px 7px; border: 2px solid var(--ink); border-radius: 99px; background: #eee; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
 .mixlist { margin: 4px 0 12px; font-weight: 700; }
 .rejoin { background: #fff3b0; }
-.mixbattle { margin-top: 20px; padding-top: 16px; border-top: 3px dashed var(--ink); }
+.mixbattle, .mixsurvival { margin-top: 20px; padding-top: 16px; border-top: 3px dashed var(--ink); }
+.mixsurvival .sub { margin: 0 0 6px; font-size: 22px; }
 .mixbattle .sub { margin: 0 0 6px; font-size: 22px; }
 
 /* ===================== v12: profiles, challenges and the dashboard ===================== */
@@ -992,3 +1110,84 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
   .vs-side strong { font-size: 22px; }
   .stat-value { font-size: 22px; }
 }
+
+/* ===================== v13: home page finder (search, categories, compact cards) ===================== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.poster { padding-bottom: 16px; }
+.finder-wrap { margin: 0 0 26px; scroll-margin-top: 8px; }
+.finder-edge { height: 1px; }
+.finder { position: sticky; top: 0; z-index: 20; margin: 0 -12px 14px; padding: 10px 12px 12px; display: grid; gap: 10px; border-radius: 0 0 20px 20px; transition: background 0.15s; }
+.finder.stuck { background: color-mix(in srgb, #ff6c4b 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 0 rgba(43, 16, 53, 0.12); }
+.finder .search { max-width: 680px; }
+.search { display: flex; align-items: center; gap: 10px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 0 8px 0 14px; box-shadow: 0 4px 0 var(--ink); min-height: 54px; color: var(--ink); }
+.search:focus-within { outline: 3px solid var(--sun); outline-offset: 2px; }
+.search svg { flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 800 18px/1.2 inherit; color: var(--ink); padding: 12px 0; }
+.search input::placeholder { color: var(--mute); opacity: 0.8; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .clear { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--ink); background: var(--soft); font: 900 24px/1 inherit; color: var(--ink); cursor: pointer; }
+.groupchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }
+.groupchips::-webkit-scrollbar { display: none; }
+.groupchips button { flex: none; border: 3px solid var(--ink); border-radius: 99px; background: var(--card); color: var(--ink); font: 900 15px/1 inherit; padding: 10px 16px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; min-height: 44px; }
+.groupchips button[aria-pressed='true'] { background: var(--ink); color: var(--sun); }
+.groupchips button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.mine { margin: 4px 0 18px; }
+.mine .sub { font: 400 22px/1.1 var(--display); margin: 0 0 10px; }
+.minechips { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 0 2px 6px; margin: 0 -2px; }
+.minechips::-webkit-scrollbar { display: none; }
+.minechip { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; background: var(--card); border: 3px solid var(--ink); border-radius: 99px; box-shadow: 0 3px 0 var(--ink); text-decoration: none; color: var(--ink); font-weight: 900; min-height: 48px; }
+.minechip .dot { position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; border: 2px solid var(--ink); flex: none; }
+.minechip .dot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.minechip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.finder-wrap .pick { margin: 6px 0 14px; }
+.tickets.mini { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px 14px; }
+.tickets.mini .ticket { --art: 96px; min-height: 0; border-radius: 16px; box-shadow: 0 5px 0 var(--ink); }
+.tickets.mini .ticket .art { border-radius: 13px 13px 0 0; }
+.tickets.mini .ticket::before, .tickets.mini .ticket::after { width: 18px; height: 18px; border-width: 2.5px; }
+.tickets.mini .ticket::before { left: -11px; }
+.tickets.mini .ticket::after { right: -11px; }
+.tickets.mini .tb { padding: 10px 12px 12px; gap: 3px; }
+.tickets.mini .tb b { font-size: 19px; line-height: 1.05; }
+.tickets.mini .tb small { font-size: 12.5px; }
+@media (min-width: 700px) {
+  .tickets.mini { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+  .tickets.mini .ticket { --art: 120px; }
+  .tickets.mini .tb b { font-size: 22px; }
+}
+.empty-search p { margin: 0 0 12px; font-weight: 800; }
+.mixbanner { display: grid; grid-template-columns: 86px 1fr auto; align-items: center; gap: 14px; margin-top: 18px; padding: 10px 14px 10px 10px; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
+.mixbanner .mixart { position: relative; width: 86px; height: 86px; border-radius: 12px; overflow: hidden; border: 2px solid var(--ink); }
+.mixbanner .tb { padding: 0; gap: 3px; }
+.mixbanner .tb b { font-size: 22px; }
+.mixbanner .tb small { font-size: 13px; }
+.mixbanner .go { margin: 0; }
+.mixbanner:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.features-more { margin-top: 24px; }
+.features-more summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font: 400 22px/1.1 var(--display); padding: 8px 2px; min-height: 44px; }
+.features-more summary::-webkit-details-marker { display: none; }
+.features-more summary::after { content: '▾'; font-size: 18px; transition: transform 0.15s; }
+.features-more[open] summary::after { transform: rotate(180deg); }
+.features-more .features { margin-top: 10px; }
+@media (max-width: 420px) {
+  .mark { font-size: 58px; }
+  .tag { margin-top: 14px; font-size: 15px; }
+  .mixbanner { grid-template-columns: 64px 1fr; }
+  .mixbanner .mixart { width: 64px; height: 64px; }
+  .mixbanner .go { display: none; }
+}
+
+/* ===================== v13: badge pictures on the profile page ===================== */
+.badgegrid button { position: relative; }
+.badgegrid button.locked .av { opacity: 0.55; filter: grayscale(1); }
+.badgegrid button.peek { border-color: var(--sun); }
+.badgegrid button.on { border-color: var(--ink); }
+.badgegrid .lock { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff4e0; display: grid; place-items: center; border: 2px solid #fff; }
+.badge-peek { margin: 10px 0 0; padding: 10px 14px; border: 2.5px dashed var(--ink); border-radius: 14px; font-weight: 700; background: #fff; }
+.badge-peek.got { border-style: solid; background: #e6fbf2; }
+.badge-peek b { font: 400 18px/1.1 var(--display); }
+.badge-all { margin: 12px 0 4px; }
+.badge-all summary { cursor: pointer; font-weight: 900; min-height: 44px; display: flex; align-items: center; text-decoration: underline; }
+.hubstats .seebadges { text-decoration: none; }
+
+/* v13: the mixed round sits at the top of the quiz list */
+.finder-wrap > .mixbanner { margin-top: 8px; margin-bottom: 24px; }

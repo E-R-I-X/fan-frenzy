@@ -32,8 +32,10 @@ test('close but wrong answers are spotted for the host', () => {
 });
 
 test('hints show first letters and blanks', () => {
-  assert.equal(hintOf('The Krusty Krab'), 'K _ _ _ _ _   K _ _ _');
-  assert.equal(hintOf('1999'), '1 _ _ _');
+  assert.equal(hintOf('The Krusty Krab'), '_ _ _ _ _ _   _ _ _ _  (6, 4)');
+  assert.equal(hintOf('1999'), '_ _ _ _  (4)');
+  assert.equal(hintOf('Spider-Man'), '_ _ _ _ _ _ - _ _ _  (9)');
+  assert.ok(!/[a-z0-9]/i.test(hintOf('Reef Blower').replace(/\(.*\)/, '')), 'a hint never shows letters');
 });
 
 test('spoken multiple-choice answers: option text, letters and numbers', () => {

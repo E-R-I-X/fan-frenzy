@@ -16,11 +16,12 @@ export function dayNumber(day: string): number {
   return Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
 }
 
-export function dailyRound(showId: string, questions: Question[], day: string): { ids: number[]; opts: string[][] } {
+/** `from` is 'daily' for one quiz, or 'all' when every question passed in is a daily question already (a family's pool). */
+export function dailyRound(showId: string, questions: Question[], day: string, from: 'daily' | 'all' = 'daily'): { ids: number[]; opts: string[][] } {
   const n = dayNumber(day);
   const ids: number[] = [];
   ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
-    const pool = eligible(questions, 'mcq', d, 'daily');
+    const pool = eligible(questions, 'mcq', d, from);
     const need = PER_ROUND[i];
     // how many days one pass through this difficulty's daily questions lasts
     const days = Math.max(1, Math.floor(pool.length / need));

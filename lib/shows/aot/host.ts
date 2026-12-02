@@ -190,7 +190,7 @@ export const KESTREL: HostPack = {
     hint: [
       "Here's a hint. Half points, but you stay alive.",
       "Some intel from the scouts. Use it well.",
-      "Hint unlocked. Read the letters carefully.",
+      "Hint unlocked. Count the spaces carefully.",
     ],
   },
   results: {
