@@ -2,6 +2,7 @@ import Backdrop from '@/components/Backdrop';
 import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
 import HubStats from '@/components/HubStats';
 import InstallApp from '@/components/InstallApp';
+import PlayNow from '@/components/PlayNow';
 import SiteHeader from '@/components/SiteHeader';
 import VotePanel from '@/components/VotePanel';
 import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
@@ -18,6 +19,7 @@ export default function Hub() {
             <h1 className="mark">Fan Frenzy</h1>
             <p className="tag">Trivia for cartoon, movie, TV and football fans</p>
           </div>
+          <PlayNow />
           <HubQuizzes quizzes={quizzes} groups={GROUPS} />
           <div className="hubtop">
             <HubStats />
@@ -28,7 +30,7 @@ export default function Hub() {
             <summary>What you can play</summary>
             <div className="features">
             <p>
-              <b>Solo rounds</b> 5 to 30 questions, easy to expert, never the same twice
+              <b>Solo rounds</b> 10 questions, easy to expert, never the same twice. Quick rounds and longer ones too
             </p>
             <p>
               <b>Daily challenge</b> Everyone gets the same 10 questions each day. Keep your streak going

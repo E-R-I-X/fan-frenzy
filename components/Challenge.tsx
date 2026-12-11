@@ -57,7 +57,7 @@ export function ChallengeMaker({ show, result, onOpen }: { show: ShowConfig; res
       setState('idle');
       setBadges(recordChallengeMade());
       queueSync(0);
-      logEvent('challenge_make', { show: show.id, mode: result.mode, n: result.total, score: result.score, correct: result.correct });
+      logEvent('challenge_make', { show: show.id, mode: result.mode, n: result.total, score: result.score, correct: result.correct, info: { code: c } });
     } else setState('error');
   }
 

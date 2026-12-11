@@ -1191,3 +1191,50 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 
 /* v13: the mixed round sits at the top of the quiz list */
 .finder-wrap > .mixbanner { margin-top: 8px; margin-bottom: 24px; }
+
+/* ===================== v14: Play buttons, quick round, settings ===================== */
+/* home: one big button that starts a round straight away */
+.playnow { display: grid; justify-items: center; gap: 6px; margin: 0 auto 20px; max-width: 560px; }
+.playnow-btn { width: 100%; min-height: 64px; gap: 12px; padding: 10px 18px; font-size: 24px; line-height: 1.1; box-shadow: 0 6px 0 var(--ink); color: var(--ink); }
+.playnow-btn svg { margin: 0; }
+.playnow-btn small { font: 900 15px/1 var(--text); white-space: nowrap; }
+.playnow-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-weight: 900; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* quiz page: Play sits right under the title */
+.playbox { display: grid; gap: 8px; }
+.playmain { width: 100%; min-height: 64px; gap: 12px; font-size: 26px; box-shadow: 0 6px 0 var(--ink); color: var(--ink); }
+.playmain svg { margin: 0; }
+.playmeta { margin: 0; font-weight: 800; font-size: 14px; color: var(--mute); text-align: center; }
+.playalt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chipbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 13px; border: 3px solid var(--ink); border-radius: 99px; background: var(--card); color: var(--ink); font: 900 14.5px/1 var(--text); box-shadow: 0 3px 0 var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.chipbtn.ghost { background: transparent; box-shadow: none; border-style: dashed; }
+.chipbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+/* "Change settings": round length, answer style and voice, below the other cards */
+.settings-card { margin-top: 18px; scroll-margin-top: 12px; }
+.settings-card .setrow + .setrow { border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); margin-top: 14px; padding-top: 4px; }
+.settings-card .mini { margin: 10px 0 10px; }
+.settings-card .lengths { justify-content: flex-start; margin: 0; }
+.settings-card .lengths button { min-height: 48px; padding: 0 16px; }
+.settings-card .lengths .more { background: transparent; box-shadow: none; border-style: dashed; }
+.pickmode { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pickmode .mode[aria-checked='false'] { background: var(--card); box-shadow: 0 3px 0 var(--ink); }
+.pickmode .mode[aria-checked='true'] { outline: 4px solid var(--ink); outline-offset: 2px; }
+.show-body .lede { font-size: 16px; }
+@media (min-width: 761px) {
+  .show-body .playbox { max-width: 460px; }
+  .show-body .playalt, .show-body .playmeta { justify-content: flex-start; text-align: left; }
+}
+@media (max-width: 760px) {
+  .scene { min-height: 170px; }
+  .show-body { gap: 12px; padding: 18px 16px 20px; }
+}
+@media (max-width: 400px) {
+  /* small phones: a shorter picture so Play is on screen without scrolling */
+  .scene { min-height: 120px; }
+  .show h1 { font-size: 32px; }
+  .playnow-btn { font-size: 21px; padding: 10px 14px; }
+  .playmain { font-size: 23px; }
+}
+@media (min-width: 761px) {
+  /* daily, survival and battle side by side; two cards share the row when a quiz has no daily */
+  .show + .cards3, .rejoin + .cards3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}

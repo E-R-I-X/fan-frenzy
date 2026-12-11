@@ -32,6 +32,20 @@ interface Analytics {
   tech: { sessions: number; app: number; mobile: number; read: number; hands: number; voice: number };
   refs: { ref: string; n: number }[];
   pages: { page: string; n: number }[];
+  /** Added by supabase/v14.sql; missing until that's been run. */
+  sources?: SourceRow[];
+}
+
+interface SourceRow {
+  src: string;
+  visitors: number;
+  starters: number;
+  starts: number;
+  rounds: number;
+  shares: number;
+  made: number;
+  opened: number;
+  returning: number;
 }
 
 interface Report {
@@ -61,6 +75,26 @@ const RANGES = [
 const KIND_NAMES: Record<string, string> = { solo: 'Solo rounds', daily: 'Daily challenge', survival: 'Survival', mix: 'Mixed rounds', challenge: 'Challenges', other: 'Other' };
 const VIA_NAMES: Record<string, string> = { whatsapp: 'WhatsApp', copy: 'Copied link', native: "Phone's share sheet", other: 'Other' };
 const WHAT_NAMES: Record<string, string> = { score: 'scores', challenge: 'challenges', battle: 'battle invites' };
+// the ?src= tags suggested for each place you post a link
+const SOURCE_NAMES: Record<string, string> = {
+  direct: 'Direct or untagged',
+  'wa-test': 'WhatsApp test',
+  wa: 'WhatsApp',
+  tt: 'TikTok',
+  ig: 'Instagram',
+  yt: 'YouTube Shorts',
+  x: 'X',
+  tg: 'Telegram',
+  rd: 'Reddit',
+  dc: 'Discord',
+  itch: 'itch.io',
+  cg: 'CrazyGames',
+  crazygames: 'CrazyGames',
+  ph: 'Product Hunt',
+  challenge: 'Challenge links',
+  share: 'Shared scores',
+};
+const sourceName = (src: string) => SOURCE_NAMES[src] ?? src;
 const REASONS: Record<string, string> = { wrong: 'Wrong answer', typo: 'Typo', unclear: 'Unclear', other: 'Other' };
 const PASS_KEY = 'ff-admin';
 const showName = (id: string) => (id === 'mix' ? 'Mixed rounds' : (getShow(id)?.name ?? id));
@@ -312,6 +346,8 @@ function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; over
         </div>
       </Section>
 
+      <Sources data={data} />
+
       {data.daily.length > 1 ? (
         <Section title="Players each day" sub="Everyone who used the site that day, and how many of them were new.">
           <LineChart
@@ -472,6 +508,69 @@ function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; over
         <TableView head={['Quiz', 'Leaderboard', 'Scores']} rows={overview.scores.map((s) => [showName(s.show), s.kind, s.n])} />
       </Section>
     </>
+  );
+}
+
+// ---------------- where players come from: the four steps, and one row per ?src= tag ----------------
+
+function Sources({ data }: { data: Analytics }) {
+  const k = data.kpi;
+  const n = (x: number | null | undefined) => x ?? 0;
+  const rows = data.sources ?? [];
+  const sum = (key: keyof Omit<SourceRow, 'src'>) => rows.reduce((a, r) => a + n(r[key]), 0);
+  const shared = data.shares.reduce((a, s) => a + s.n, 0) + data.challenges.made;
+  const rate = (part: number, whole: number) => (whole ? `${fmt(pct(part, whole), 0)}%` : '–');
+  return (
+    <Section
+      title="Where players come from"
+      sub="Add a tag to every link you post, like ?⁠src=tt for TikTok. Each player counts under the first tag they arrived with. Players without one show as Direct."
+    >
+      <div className="stat-grid">
+        <Stat label="Visit → Start" value={data.sources ? rate(sum('starters'), sum('visitors')) : '–'} note={data.sources ? `${fmt(sum('starters'))} of ${fmt(sum('visitors'))} visitors started a round` : 'Needs supabase/v14.sql'} />
+        <Stat label="Start → Finish" value={rate(n(k.rounds), n(k.starts))} note={`${fmt(k.rounds)} of ${fmt(k.starts)} rounds started`} />
+        <Stat label="Finish → Share" value={rate(shared, n(k.rounds))} note={`${fmt(shared)} shares and challenge links`} />
+        <Stat label="Share → Friend plays" value={rate(data.challenges.opened, data.challenges.made)} note={`${fmt(data.challenges.opened)} of ${fmt(data.challenges.made)} challenge links opened by a friend`} />
+      </div>
+      {data.sources ? (
+        rows.length ? (
+          <div className="tv-scroll">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  <th scope="col">Source</th>
+                  <th scope="col">Visitors</th>
+                  <th scope="col">Started a round</th>
+                  <th scope="col">Rounds finished</th>
+                  <th scope="col">Shares and challenges</th>
+                  <th scope="col">Challenges opened</th>
+                  <th scope="col">Came back another day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.src}>
+                    <th scope="row">{sourceName(r.src)}</th>
+                    <td>{fmt(r.visitors)}</td>
+                    <td>
+                      {fmt(r.starters)}
+                      {r.visitors ? <small> ({rate(r.starters, r.visitors)})</small> : null}
+                    </td>
+                    <td>{fmt(r.rounds)}</td>
+                    <td>{fmt(r.shares + r.made)}</td>
+                    <td>{fmt(r.opened)}</td>
+                    <td>{fmt(r.returning)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="note">No visits in this period yet.</p>
+        )
+      ) : (
+        <p className="note">Run supabase/v14.sql in Supabase to see players by source.</p>
+      )}
+    </Section>
   );
 }
 

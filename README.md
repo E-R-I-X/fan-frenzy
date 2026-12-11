@@ -8,8 +8,9 @@ Trivia for cartoon, movie, TV and football fans.
   - **Champions League** (and the European Cup), **Europa League** (and the UEFA Cup), the **Euros** and the **World Cup**
   - The ten share one **football daily challenge** (see below).
 
+- **Play straight away:** a big **Play now** button at the top of the home page starts a 10-question round in one tap. The quiz changes each day (SpongeBob, Game Shakers, Avatar, Attack on Titan). On every quiz page, **Play 10 questions** sits right under the title, with **Quick round (5)** next to it. On a small phone (360 × 640) both are on screen without scrolling.
 - **Home page:** a search bar and category tabs (Cartoons, Anime, TV, Movies, Football) that stay at the top, small cards two to a row, the mixed round near the top, and a **Jump back in** row with the quizzes you play most. Search knows other names too: "Spain" finds La Liga, "Enyimba" finds the NPFL.
-- **Solo rounds:** multiple choice (15 s) or straight answer (25 s). Pick 5, 10, 15, 20 or 30 questions per round (10 is the default). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
+- **Solo rounds:** multiple choice (15 s) or straight answer (25 s). 10 questions is the normal round; **Quick round (5)** is one tap away, and 15, 20 and 30 sit behind **More lengths** in **Change settings**, further down each quiz page (with multiple choice or straight answer, and the voice settings). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
 - **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard. Playing on consecutive days builds a streak.
   - A third of every quiz's questions (at each difficulty) are kept for the daily challenge only. They never come up in solo rounds, survival, mixed rounds or battles, so the daily is always fresh.
@@ -141,6 +142,7 @@ Without them, the common names still work and everything else is read as "Player
 - [`supabase/v8.sql`](supabase/v8.sql) (if you haven't already): survival scores, question reports and show votes.
 - [`supabase/v12.sql`](supabase/v12.sql): challenges, player profiles, the event log and the admin dashboard.
 - [`supabase/v13.sql`](supabase/v13.sql): the dashboard leaves out the admin page and your own devices.
+- [`supabase/v14.sql`](supabase/v14.sql): the dashboard shows where players come from (see **Tag your links** below). It has three parts; on a phone, run each as its own query.
 
 Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
 
@@ -164,6 +166,19 @@ How it stays private:
 What it counts: the site keeps a private log of what happens (a round started or finished, a battle, a challenge, a share, an install, a report, a vote). Each entry has the random id the site gave that phone or computer, never a name, email or IP address, so a "player" on the dashboard means one device. The log only starts once this version is live and `v12.sql` has been run. Days and hours are shown in your phone's time zone.
 
 Since v13 (run `v13.sql`), the numbers leave out the admin page and your own devices: any phone or computer that opens the dashboard is marked as yours, and the **Count them** / **Stop counting them** link at the top of the dashboard switches that for the device you're on. Each device keeps one id: it's also kept in a cookie, so a phone that blocks or loses the site's saved data still counts as the same player. The same person on two browsers (say WhatsApp's or X's built-in browser and then Chrome) still counts as two devices, because there are no accounts.
+
+**Tag your links** (since v14). Add `?src=` and a short tag to every link you post, so the dashboard can tell which place brings players who actually play. A device keeps the first tag it arrives with, and every event it sends carries it. Players without a tag show as **Direct or untagged**. Suggested tags:
+
+| Where you post | Link |
+|---|---|
+| WhatsApp test (about 20 people) | `https://fan-frenzy-2.vercel.app/?src=wa-test` |
+| WhatsApp status or groups | `…/?src=wa` |
+| TikTok, Instagram, YouTube Shorts | `…/?src=tt`, `…/?src=ig`, `…/?src=yt` |
+| X, Telegram, Reddit, Discord | `…/?src=x`, `…/?src=tg`, `…/?src=rd`, `…/?src=dc` |
+| itch.io, CrazyGames, Product Hunt | `…/?src=itch`, `…/?src=cg`, `…/?src=ph` |
+| One quiz, e.g. SpongeBob on TikTok | `https://fan-frenzy-2.vercel.app/spongebob?src=tt` |
+
+The **Where players come from** section shows four steps: **Visit → Start** (visitors who started a round), **Start → Finish** (rounds finished of those started), **Finish → Share** (shares and challenge links per finished round) and **Share → Friend plays** (challenge links opened by a friend). Under them is one row per tag: visitors, players who started a round, rounds finished, shares and challenges, challenges opened by friends, and players who came back on another day.
 
 **Download CSV** gives the raw log for the chosen period (up to 50,000 rows): one row per event, with the time (UTC), device, event, quiz, kind of round, mode, number of questions, score, right answers, average answer time, win/loss, and extra details as JSON.
 

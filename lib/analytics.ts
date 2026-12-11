@@ -2,6 +2,7 @@
 // A private log of how the site is used, for the admin dashboard (see supabase/v12.sql).
 // Each event carries this device's random id and what happened: no names, emails or addresses.
 import { getProfile } from './profile';
+import { captureSource, source } from './source';
 import { getSettings } from './settings';
 import { supabase } from './supabase';
 
@@ -66,6 +67,7 @@ export function logEvent(event: EventName, p: EventProps = {}): void {
   const sb = supabase();
   if (!sb || notCounted()) return;
   try {
+    captureSource();
     void sb
       .rpc('log_event', {
         p_device: getProfile().id,
@@ -78,7 +80,7 @@ export function logEvent(event: EventName, p: EventProps = {}): void {
         p_correct: p.correct == null ? null : Math.round(p.correct),
         p_secs: p.secs == null || !Number.isFinite(p.secs) ? null : Math.round(p.secs * 10) / 10,
         p_won: p.won ?? null,
-        p_info: p.info ?? {},
+        p_info: { ...(p.info ?? {}), src: source() },
       })
       .then(
         () => undefined,

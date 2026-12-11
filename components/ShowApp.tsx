@@ -13,6 +13,7 @@ import { logEvent } from '@/lib/analytics';
 import { cleanCode, roundSeed, seededOpts } from '@/lib/challenge';
 import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
 import { drawRound, survivalDeck } from '@/lib/deck';
+import { roundLength } from '@/lib/scoring';
 import { getSettings } from '@/lib/settings';
 import { familyDailyShow, hasDaily } from '@/lib/family';
 import { familyOf, getShow } from '@/lib/shows';
@@ -42,25 +43,34 @@ export default function ShowApp({ showId }: { showId: string }) {
     setVoicePack(show.host.voice);
   }, [show.host.voice]);
 
-  // invite links look like /spongebob?battle=ABCD, challenge links like /spongebob?challenge=K7Q2MX
+  // invite links look like /spongebob?battle=ABCD, challenge links like /spongebob?challenge=K7Q2MX,
+  // and the home page's Play now button sends /spongebob?play=10 to start a round straight away
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const code = q.get('battle');
     const ch = cleanCode(q.get('challenge'));
+    const quick = q.get('play');
     if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4) });
     else if (ch) setScreen({ name: 'challenge', code: ch });
+    else if (quick) {
+      // take ?play off the address first, so going back or reloading shows the quiz page, not another round
+      window.history.replaceState(null, '', window.location.pathname);
+      play('mcq', roundLength(Number(quick)), 'playnow');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen.name]);
 
-  const play = (mode: Mode) => {
+  /** A solo round. `n` overrides the saved round length (Quick round, Play now); `from` says which button started it. */
+  const play = (mode: Mode, n?: number, from?: string) => {
     sfx.go();
-    const ids = drawRound(show.id, show.questions, mode, Math.random, getSettings().length);
+    const ids = drawRound(show.id, show.questions, mode, Math.random, n ?? getSettings().length);
     // options are shuffled from a seed, so this exact round can be sent to a friend as a challenge
     const seed = roundSeed();
-    logEvent('round_start', { show: show.id, kind: 'solo', mode, n: ids.length });
+    logEvent('round_start', { show: show.id, kind: 'solo', mode, n: ids.length, info: from ? { from } : undefined });
     setScreen({ name: 'play', mode, ids, opts: ids.map((i) => seededOpts(show.questions[i], seed)), seed, key: Date.now() });
   };
 
@@ -109,7 +119,7 @@ export default function ShowApp({ showId }: { showId: string }) {
         {screen.name === 'menu' ? (
           <ShowMenu
             show={show}
-            onPlay={play}
+            onPlay={(mode, n) => play(mode, n, n ? 'quick' : 'menu')}
             onDaily={daily}
             onSurvival={survival}
             onBattle={() => setScreen({ name: 'battle' })}
@@ -164,7 +174,7 @@ export default function ShowApp({ showId }: { showId: string }) {
             result={screen.result}
             challenge={screen.challenge}
             onChallenge={openChallenge}
-            onAgain={() => (screen.result.kind === 'survival' ? survival() : play(screen.result.mode))}
+            onAgain={() => (screen.result.kind === 'survival' ? survival() : play(screen.result.mode, screen.result.kind === 'solo' ? roundLength(screen.result.total) : undefined))}
             onSwitch={() => play(screen.result.mode === 'mcq' ? 'type' : 'mcq')}
             onMenu={menu}
             onBoard={() => setScreen({ name: 'board', tab: screen.result.kind === 'solo' || screen.result.kind === 'challenge' ? screen.result.mode : screen.result.kind })}

@@ -2,18 +2,22 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HostBubble from './HostBubble';
+import { PlayIcon } from './PlayNow';
 import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon, forgetBattle, savedBattle } from './Battle';
 import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
 import { dailyHome, hasDaily } from '@/lib/family';
 import { greeting } from '@/lib/host';
-import { bestKey, MODES, ROUND_LENGTHS } from '@/lib/scoring';
+import { bestKey, MODES } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
+
+/** Longer rounds, tucked away behind "More lengths". */
+const MORE_LENGTHS = [15, 20, 30] as const;
 
 export default function ShowMenu({
   show,
@@ -25,7 +29,7 @@ export default function ShowMenu({
   onRejoin,
 }: {
   show: ShowConfig;
-  onPlay: (mode: Mode) => void;
+  onPlay: (mode: Mode, n?: number) => void;
   onDaily: () => void;
   onSurvival: () => void;
   onBattle: () => void;
@@ -66,6 +70,13 @@ export default function ShowMenu({
   }, []);
 
   const daily = client?.daily;
+  // 15, 20 and 30 sit behind "More lengths" unless one of them is already picked
+  const [more, setMore] = useState(false);
+  const moreOpen = more || (MORE_LENGTHS as readonly number[]).includes(settings.length);
+  const best = (m: Mode, n: number) => {
+    const b = client?.best[bestKey(show.id, m, n)];
+    return b ? b.toLocaleString('en-US') : '—';
+  };
 
   return (
     <section className="band">
@@ -79,35 +90,32 @@ export default function ShowMenu({
           </div>
           <div className="show-body">
             <h1>{show.name}</h1>
+            <div className="playbox">
+              <button type="button" className="btn btn-sun playmain" onClick={() => onPlay(settings.mode)}>
+                <PlayIcon />
+                <span>Play {settings.length} questions</span>
+              </button>
+              <p className="playmeta">
+                {MODES[settings.mode].label} · Best {best(settings.mode, settings.length)}
+              </p>
+              <div className="playalt">
+                {settings.length !== 5 ? (
+                  <button type="button" className="chipbtn" onClick={() => onPlay(settings.mode, 5)}>
+                    Quick round (5)
+                  </button>
+                ) : null}
+                <a className="chipbtn ghost" href="#settings">
+                  Change settings
+                </a>
+              </div>
+            </div>
             <p className="lede">
               {show.kind.startsWith('Football')
                 ? `Questions on ${show.place}, checked against the record books.`
                 : `Questions from ${show.place}, all from the show itself.`}{' '}
-              Each round deals {settings.length}, starting easy and ending at expert.
+              Each round starts easy and ends at expert.
             </p>
             <HostBubble host={show.host} text={client?.hello ?? ''} />
-            <div className="lengths" role="group" aria-label="Questions per round">
-              <span>Questions per round</span>
-              <div>
-                {ROUND_LENGTHS.map((n) => (
-                  <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="modes">
-              {(['mcq', 'type'] as Mode[]).map((m) => (
-                <button key={m} type="button" className="mode" data-mode={m} onClick={() => onPlay(m)}>
-                  <span className="mi">{m === 'mcq' ? <GridIcon /> : <TypeIcon />}</span>
-                  <span>
-                    <b>{MODES[m].label}</b>
-                    <small>{MODES[m].blurb}</small>
-                  </span>
-                  <span className="best">Best {client?.best[bestKey(show.id, m, settings.length)] ? client.best[bestKey(show.id, m, settings.length)].toLocaleString('en-US') : '—'}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </article>
 
@@ -187,8 +195,51 @@ export default function ShowMenu({
               </button>
             </div>
           </div>
-          <div className="card panel">
-            <h2 className="title">Voice</h2>
+        </div>
+
+        <section id="settings" className="card panel settings-card" aria-labelledby="settings-title">
+          <h2 className="title" id="settings-title">
+            Change settings
+          </h2>
+          <div className="setrow">
+            <h3 className="mini">Questions per round</h3>
+            <div className="lengths" role="group" aria-label="Questions per round">
+              <button type="button" aria-pressed={settings.length === 10} onClick={() => updateSettings({ length: 10 })}>
+                10
+              </button>
+              <button type="button" className="quick" aria-pressed={settings.length === 5} onClick={() => updateSettings({ length: 5 })}>
+                Quick round (5)
+              </button>
+              {moreOpen ? (
+                MORE_LENGTHS.map((n) => (
+                  <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
+                    {n}
+                  </button>
+                ))
+              ) : (
+                <button type="button" className="more" aria-expanded={false} onClick={() => setMore(true)}>
+                  More lengths
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="setrow">
+            <h3 className="mini">How you answer</h3>
+            <div className="modes pickmode" role="radiogroup" aria-label="How you answer">
+              {(['mcq', 'type'] as Mode[]).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={settings.mode === m} className="mode" data-mode={m} onClick={() => updateSettings({ mode: m })}>
+                  <span className="mi">{m === 'mcq' ? <GridIcon /> : <TypeIcon />}</span>
+                  <span>
+                    <b>{MODES[m].label}</b>
+                    <small>{MODES[m].blurb}</small>
+                  </span>
+                  <span className="best">Best {best(m, settings.length)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="setrow">
+            <h3 className="mini">Voice</h3>
             <Switch
               id="read-toggle"
               label="Read questions aloud"
@@ -226,7 +277,7 @@ export default function ShowMenu({
               <p className="note">Answering out loud works in Chrome, Edge and Safari.</p>
             ) : null}
           </div>
-        </div>
+        </section>
 
         <div className="card panel how wide">
           <h2 className="title">How scoring works</h2>

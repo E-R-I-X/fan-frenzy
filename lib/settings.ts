@@ -2,6 +2,7 @@
 // Player settings shared by every screen, kept on the device.
 import { useSyncExternalStore } from 'react';
 import { roundLength } from './scoring';
+import type { Mode } from './types';
 import { load, save } from './storage';
 
 export interface Settings {
@@ -12,9 +13,11 @@ export interface Settings {
   name: string;
   /** Questions per solo round or battle (the daily challenge is always 10). */
   length: number;
+  /** How the main Play button asks questions: multiple choice or straight (typed) answers. */
+  mode: Mode;
 }
 
-const DEFAULTS: Settings = { muted: false, read: false, voice: false, handsFree: false, name: '', length: 10 };
+const DEFAULTS: Settings = { muted: false, read: false, voice: false, handsFree: false, name: '', length: 10, mode: 'mcq' };
 const KEY = 'ff-settings';
 
 let state: Settings | null = null;
@@ -23,7 +26,7 @@ const listeners = new Set<() => void>();
 export function getSettings(): Settings {
   if (!state) {
     const saved = { ...DEFAULTS, ...load<Partial<Settings>>(KEY, {}) };
-    state = { ...saved, length: roundLength(saved.length) };
+    state = { ...saved, length: roundLength(saved.length), mode: saved.mode === 'type' ? 'type' : 'mcq' };
   }
   return state;
 }
