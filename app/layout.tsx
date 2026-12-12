@@ -2,15 +2,22 @@ import type { Metadata, Viewport } from 'next';
 import { Lilita_One, Nunito } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import RegisterSW from '@/components/RegisterSW';
+import { HOME_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import './globals.css';
 
 const display = Lilita_One({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
 const text = Nunito({ weight: ['600', '800', '900'], subsets: ['latin'], variable: '--font-text', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Fan Frenzy', template: '%s · Fan Frenzy' },
-  description: 'Trivia for cartoon, movie, TV and football fans. Play solo, take the daily challenge, or battle your friends live.',
+  // full addresses for link previews and canonical links (see lib/seo.ts to change the site's address)
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'Fan Frenzy', template: '%s | Fan Frenzy' },
+  description: HOME_DESCRIPTION,
   applicationName: 'Fan Frenzy',
+  openGraph: { type: 'website', siteName: 'Fan Frenzy', locale: 'en' },
+  twitter: { card: 'summary_large_image' },
+  // Google Search Console's "HTML tag" check: put the code it gives you in Vercel as NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
   appleWebApp: { capable: true, title: 'Fan Frenzy', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
 };

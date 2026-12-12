@@ -10,6 +10,11 @@ import type { Question, ShowConfig } from './types';
 /** A quiz outside a family needs at least this many questions before it gets a daily challenge. */
 export const DAILY_MIN = 240;
 
+/** A family's name inside a sentence: common words in lower case ("football"), names as they are ("Marvel"). */
+export function familyWord(name: string): string {
+  return ['Football'].includes(name) ? name.toLowerCase() : name;
+}
+
 /** Where a quiz's daily challenge and daily leaderboard live: its family's id, or its own. */
 export function dailyHome(show: Pick<ShowConfig, 'id' | 'family'>): string {
   return show.family?.id ?? show.id;

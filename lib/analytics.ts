@@ -22,7 +22,10 @@ export type EventName =
   | 'install'
   | 'report'
   | 'vote'
-  | 'profile';
+  | 'profile'
+  | 'streak_banner_shown'
+  | 'streak_banner_clicked'
+  | 'install_prompt_shown';
 
 export interface EventProps {
   show?: string;

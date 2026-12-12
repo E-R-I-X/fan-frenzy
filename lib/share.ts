@@ -27,10 +27,10 @@ export function shareUrl(path: string): string {
 }
 
 /** The phone's share sheet when there is one, otherwise false. */
-export async function nativeShare(text: string, url: string): Promise<'shared' | 'cancelled' | false> {
+export async function nativeShare(text: string, url: string, title?: string): Promise<'shared' | 'cancelled' | false> {
   if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
   try {
-    await navigator.share({ text, url });
+    await navigator.share(title ? { title, text, url } : { text, url });
     return 'shared';
   } catch (e) {
     return (e as Error)?.name === 'AbortError' ? 'cancelled' : false;

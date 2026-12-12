@@ -6,11 +6,14 @@ import BadgeToast from './BadgeToast';
 import { BackIcon } from './Battle';
 import ProfileCard from './ProfileCard';
 import ShareBar from './ShareBar';
+import { PlayIcon } from './PlayNow';
 import { logEvent } from '@/lib/analytics';
 import { recordChallengeMade, recordChallengePlayed, type Badge } from '@/lib/badges';
 import {
+  challengeLink,
   challengePath,
   compare,
+  FAN_NAME,
   isMine,
   marksOf,
   playedChallenge,
@@ -23,6 +26,8 @@ import { createChallenge, loadChallenge, postChallengeResult } from '@/lib/chall
 import { fetchProfiles, getProfile, queueSync, type PublicProfile } from '@/lib/profile';
 import { MODES } from '@/lib/scoring';
 import { updateSettings, useSettings } from '@/lib/settings';
+import { copyText, nativeShare, shareText, shareUrl, whatsappLink } from '@/lib/share';
+import { shortName } from '@/lib/streaks';
 import { onlineReady } from '@/lib/supabase';
 import type { RoundResult, ShowConfig } from '@/lib/types';
 
@@ -35,73 +40,177 @@ export interface ChallengePlay {
 
 const pts = (n: number) => n.toLocaleString('en-US');
 
-// ---------------- after a solo round: make a link ----------------
+// ---------------- after a solo round: challenge a friend, or share your score as a challenge ----------------
 
-export function ChallengeMaker({ show, result, onOpen }: { show: ShowConfig; result: RoundResult; onOpen: (code: string) => void }) {
+/**
+ * One tap makes the link (with your profile name, or "A Fan Frenzy fan") and opens the phone's share
+ * sheet. Phones and computers without a share sheet get WhatsApp and Copy buttons instead.
+ * "Share your score" sends the same challenge, with your score grid in the message.
+ */
+export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowConfig; result: RoundResult; onOpen: (code: string) => void; rematch?: string }) {
   const settings = useSettings();
-  const [name, setName] = useState(settings.name);
-  const [state, setState] = useState<'idle' | 'making' | 'error'>('idle');
+  const [asName, setAsName] = useState(() => settings.name.trim() || FAN_NAME);
+  const [editing, setEditing] = useState(false);
+  const [state, setState] = useState<'idle' | 'making' | 'ready' | 'error'>('idle');
   const [code, setCode] = useState<string | null>(null);
   const [badges, setBadges] = useState<Badge[]>([]);
+  const [copied, setCopied] = useState(false);
+  const making = useRef<Promise<string | null> | null>(null);
+  const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   if (!onlineReady || result.kind !== 'solo' || result.seed == null || result.log.length < 5) return null;
 
-  async function make(e: FormEvent) {
-    e.preventDefault();
-    const n = name.trim();
-    if (!n) return;
-    updateSettings({ name: n });
-    setState('making');
-    const c = await createChallenge(result, show.questions, n, getProfile().id);
-    if (c) {
-      setCode(c);
-      setState('idle');
-      setBadges(recordChallengeMade());
-      queueSync(0);
-      logEvent('challenge_make', { show: show.id, mode: result.mode, n: result.total, score: result.score, correct: result.correct, info: { code: c } });
-    } else setState('error');
-  }
+  const name = shortName(show.name);
+  const message = (c: string, what: 'challenge' | 'score') => {
+    const ask = `Same ${result.total} questions, can you beat me?`;
+    const text =
+      what === 'score'
+        ? `${shareText({ title: show.name, score: result.score, correct: result.correct, total: result.total, log: result.log })}\n${ask}`
+        : `${rematch ? `Your turn, ${rematch}! ` : ''}I scored ${result.correct}/${result.total} on ${name} in Fan Frenzy 🎯 ${ask}`;
+    return { text, url: shareUrl(challengeLink(c, what === 'score' ? 'share' : 'challenge')), title: `Fan Frenzy · ${name} challenge` };
+  };
 
-  const text = [
-    `🎯 Fan Frenzy challenge · ${show.name}`,
-    `I got ${result.correct}/${result.total} (${pts(result.score)} points) in ${MODES[result.mode].label.toLowerCase()}.`,
-    `Same ${result.total} questions, same order. Can you beat me?`,
-  ].join('\n');
+  // the link is made once, the first time either button is tapped
+  const ensure = (): Promise<string | null> => {
+    if (code) return Promise.resolve(code);
+    if (!making.current) {
+      making.current = (async () => {
+        setState('making');
+        setEditing(false);
+        const n = asName.trim() || FAN_NAME;
+        if (n !== FAN_NAME && n !== settings.name) updateSettings({ name: n });
+        const c = await createChallenge(result, show.questions, n, getProfile().id);
+        if (c) {
+          setCode(c);
+          setState('ready');
+          setBadges(recordChallengeMade());
+          queueSync(0);
+          logEvent('challenge_make', { show: show.id, mode: result.mode, n: result.total, score: result.score, correct: result.correct, info: { code: c } });
+        } else {
+          setState('error');
+          making.current = null;
+        }
+        return c;
+      })();
+    }
+    return making.current;
+  };
+
+  const logged = (via: string, what: string, c: string) => logEvent('share', { show: show.id, info: { via, what, page: `/c/${c}` } });
+
+  async function send(what: 'challenge' | 'score') {
+    const c = await ensure();
+    if (!c) return;
+    const m = message(c, what);
+    const r = await nativeShare(m.text, m.url, m.title);
+    if (r === 'shared') logged('native', what, c);
+    // no share sheet (or the phone blocked it): the WhatsApp and Copy buttons below do the job
+  }
 
   return (
     <div className="card challenge-make">
-      <h2 className="sub">Challenge a friend</h2>
+      <h2 className="sub">{rematch ? `Send it back to ${rematch}` : 'Challenge a friend'}</h2>
+      <p className="note">
+        {rematch
+          ? `Send ${rematch} these exact ${result.total} questions and see who comes out on top.`
+          : `Send a friend these exact ${result.total} questions. They see your score and try to beat it. No sign-up.`}
+      </p>
+      <div className="row share-actions">
+        <button type="button" className="btn btn-sun big" disabled={state === 'making'} onClick={() => void send('challenge')}>
+          <TargetIcon /> {state === 'making' ? 'Making your link…' : rematch ? `Challenge ${rematch} back` : 'Challenge a friend'}
+        </button>
+        <button type="button" className="btn" disabled={state === 'making'} onClick={() => void send('score')}>
+          Share your score
+        </button>
+      </div>
+      {state === 'error' ? <p className="error">Couldn&apos;t make a link right now. Try again in a moment.</p> : null}
       {code ? (
-        <>
+        <div className="share-ready">
           <p className="note">
-            Your challenge is ready. Whoever opens the link gets these exact {result.total} questions, then sees how they did against you.
+            Your challenge is ready. {canNative ? 'Send it again, or pick an app:' : 'Send it with:'}
           </p>
-          <ShareBar text={text} path={challengePath(show.id, code)} label="Send your challenge" what="challenge" />
-          <BadgeToast badges={badges} />
-          <button type="button" className="btn" onClick={() => onOpen(code)}>
-            See who&apos;s played it
-          </button>
-        </>
-      ) : (
-        <form onSubmit={make}>
-          <p className="note">Send a friend these exact {result.total} questions and find out who knows {show.name} better.</p>
           <div className="row">
-            {settings.name ? null : (
-              <input value={name} maxLength={20} placeholder="Your name" autoComplete="nickname" aria-label="Your name" onChange={(e) => setName(e.target.value)} />
-            )}
-            <button type="submit" className="btn btn-sun" disabled={!name.trim() || state === 'making'}>
-              {state === 'making' ? 'Making your link…' : 'Get a challenge link'}
+            <a
+              className="btn wa"
+              href={whatsappLink(message(code, 'challenge').text, message(code, 'challenge').url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => logged('whatsapp', 'challenge', code)}
+            >
+              WhatsApp
+            </a>
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                const m = message(code, 'challenge');
+                if (await copyText(`${m.text}\n${m.url}`)) {
+                  logged('copy', 'challenge', code);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                }
+              }}
+            >
+              {copied ? 'Copied!' : 'Copy link'}
+            </button>
+            <button type="button" className="btn" onClick={() => onOpen(code)}>
+              See who&apos;s played it
             </button>
           </div>
-          {state === 'error' ? <p className="error">Couldn&apos;t make a link right now. Try again in a moment.</p> : null}
-        </form>
+          <BadgeToast badges={badges} />
+        </div>
+      ) : (
+        <p className="asname">
+          {editing ? (
+            <>
+              <label htmlFor="as-name">Your name on the challenge</label>{' '}
+              <input id="as-name" value={asName === FAN_NAME ? '' : asName} maxLength={20} placeholder="Your name" autoComplete="nickname" onChange={(e) => setAsName(e.target.value || FAN_NAME)} />
+            </>
+          ) : (
+            <>
+              As <b>{asName}</b> ·{' '}
+              <button type="button" className="linkbtn" onClick={() => setEditing(true)}>
+                change name
+              </button>
+            </>
+          )}
+        </p>
       )}
     </div>
   );
 }
 
+function TargetIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style={{ marginRight: 8 }}>
+      <circle cx="12" cy="12" r="9.5" fill="#fff" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="12" cy="12" r="5.5" fill="#ff6b5b" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+    </svg>
+  );
+}
+
 // ---------------- opening a link ----------------
 
-export function ChallengeIntro({ show, code, onPlay, onBack }: { show: ShowConfig; code: string; onPlay: (p: ChallengePlay) => void; onBack: () => void }) {
+export interface ChallengePreview {
+  name: string;
+  correct: number;
+  total: number;
+}
+
+export function ChallengeIntro({
+  show,
+  code,
+  preview,
+  onPlay,
+  onBack,
+}: {
+  show: ShowConfig;
+  code: string;
+  /** What the server already knows about the challenge (on /c/CODE pages), shown while the rest loads. */
+  preview?: ChallengePreview | null;
+  onPlay: (p: ChallengePlay) => void;
+  onBack: () => void;
+}) {
   const [data, setData] = useState<{ challenge: Challenge; entries: ChallengeEntry[] } | 'missing' | 'error' | null>(null);
   const opened = useRef(false);
 
@@ -125,7 +234,11 @@ export function ChallengeIntro({ show, code, onPlay, onBack }: { show: ShowConfi
 
   let body: ReactNode;
   if (!onlineReady) body = <p>Challenges need Supabase. Add your Supabase URL and key (see the README) and redeploy.</p>;
-  else if (data === null) body = <p className="note">Loading the challenge…</p>;
+  else if (data === null) {
+    if (preview)
+      return <ChallengeLanding show={show} name={preview.name} correct={preview.correct} total={preview.total} score={-1} profileId={null} detail="Getting the questions ready…" others={[]} onBack={onBack} />;
+    body = <p className="note">Loading the challenge…</p>;
+  }
   else if (data === 'missing') body = <p>There&apos;s no challenge with the code {code}. Check the link and try again.</p>;
   else if (data === 'error') body = <p className="error">Couldn&apos;t load the challenge right now. Try again in a moment.</p>;
   else if (data.challenge.show !== show.id) body = <p>This challenge is for a different quiz.</p>;
@@ -134,6 +247,23 @@ export function ChallengeIntro({ show, code, onPlay, onBack }: { show: ShowConfi
     const mine = isMine(code);
     const done = playedChallenge(code);
     const usable = resolved && resolved.ids.length >= Math.min(5, c.total);
+    // a friend who hasn't played it yet: who to beat and a big Start button, before anything else
+    if (!mine && !done && usable) {
+      return (
+        <ChallengeLanding
+          show={show}
+          name={c.name}
+          correct={c.correct}
+          total={c.total}
+          score={c.score}
+          profileId={c.profile_id}
+          detail={`Same ${resolved!.ids.length} questions, same order${c.mode === 'type' ? ', type your answers' : ''}. Free, no sign-up.`}
+          others={data.entries}
+          onStart={() => onPlay({ challenge: c, ...resolved! })}
+          onBack={onBack}
+        />
+      );
+    }
     body = (
       <>
         <ChallengerHead challenge={c} mine={mine} />
@@ -145,26 +275,12 @@ export function ChallengeIntro({ show, code, onPlay, onBack }: { show: ShowConfi
           </p>
         ) : !usable ? (
           <p>This challenge&apos;s questions have changed since it was made, so it can&apos;t be played any more.</p>
-        ) : (
-          <>
-            <p className="lead">
-              Same {resolved!.ids.length} questions, same order, same options{c.mode === 'type' ? ' (type your answers)' : ''}. Can you beat {c.name}?
-            </p>
-            <div className="row">
-              <button type="button" className="btn btn-sun" onClick={() => onPlay({ challenge: c, ...resolved! })}>
-                Accept the challenge
-              </button>
-              <button type="button" className="btn" onClick={onBack}>
-                Not now
-              </button>
-            </div>
-          </>
-        )}
+        ) : null}
         <ChallengeBoard challenge={c} entries={data.entries} me={done ? { ...done } : null} />
         {mine || done ? (
           <ShareBar
             text={`🎯 Fan Frenzy challenge · ${show.name}\n${c.name} got ${c.correct}/${c.total} (${pts(c.score)} points). Can you beat that?`}
-            path={challengePath(show.id, code)}
+            path={challengeLink(code)}
             label="Send this challenge to someone else"
             what="challenge"
           />
@@ -182,6 +298,68 @@ export function ChallengeIntro({ show, code, onPlay, onBack }: { show: ShowConfi
         <div className="card panel challenge">
           <h2 className="title">Challenge</h2>
           {body}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** What a friend sees when they open a challenge link: who scored what, and a Start button on screen straight away. */
+function ChallengeLanding({
+  show,
+  name,
+  correct,
+  total,
+  score,
+  profileId,
+  detail,
+  others,
+  onStart,
+  onBack,
+}: {
+  show: ShowConfig;
+  name: string;
+  correct: number;
+  total: number;
+  /** The challenger's points, to rank them against everyone else (-1 when not known yet). */
+  score: number;
+  profileId: string | null;
+  detail: string;
+  others: ChallengeEntry[];
+  onStart?: () => void;
+  onBack: () => void;
+}) {
+  const [p, setP] = useState<PublicProfile | null>(null);
+  useEffect(() => {
+    if (profileId) fetchProfiles([profileId]).then((m) => setP(m[profileId] ?? null));
+  }, [profileId]);
+  // everyone who has played it, the challenger included
+  const all = [{ name, correct, total, score }, ...others];
+  const top = [...all].sort((a, b) => -compare(a, b))[0];
+  const players = all.length;
+  return (
+    <section className="band">
+      <div className="wrap narrow">
+        <div className="card panel ch-landing">
+          <div className="ch-who">
+            {p ? <Avatar name={p.avatar} color={p.color} size="md" /> : null}
+            <span className="ch-kicker">🎯 Fan Frenzy challenge</span>
+          </div>
+          <h1 className="ch-title">
+            {name} scored {correct}/{total} on {show.name}. Can you beat it?
+          </h1>
+          <button type="button" className="btn btn-sun big ch-start" disabled={!onStart} onClick={onStart}>
+            <PlayIcon /> {onStart ? 'Start the challenge' : 'Loading…'}
+          </button>
+          <p className="note">{detail}</p>
+          {players > 1 ? (
+            <p className="ch-count">
+              {players} people have played this challenge. Top score: {top.correct}/{top.total} ({top.name}).
+            </p>
+          ) : null}
+          <button type="button" className="linkbtn" onClick={onBack}>
+            Not now, show me the {shortName(show.name)} quiz
+          </button>
         </div>
       </div>
     </section>
@@ -281,7 +459,7 @@ export function ChallengeBoard({ challenge: c, entries, me }: { challenge: Chall
 
 // ---------------- after playing a challenge ----------------
 
-export function ChallengeVersus({ show, result, play }: { show: ShowConfig; result: RoundResult; play: ChallengePlay }) {
+export function ChallengeVersus({ show, result, play, onChallengeBack }: { show: ShowConfig; result: RoundResult; play: ChallengePlay; onChallengeBack?: (name: string) => void }) {
   const settings = useSettings();
   const c = play.challenge;
   const [name, setName] = useState(settings.name);
@@ -370,6 +548,14 @@ export function ChallengeVersus({ show, result, play }: { show: ShowConfig; resu
         ))}
       </ol>
       <p className="note vs-key">Top row: you. Bottom row: {c.name}. Points also count how fast you answered.</p>
+      {onChallengeBack ? (
+        <div className="vs-back">
+          <button type="button" className="btn btn-sun big" onClick={() => onChallengeBack(c.name)}>
+            Challenge {c.name} back
+          </button>
+          <small>Play a new round of {result.total}, then send it to {c.name} to beat.</small>
+        </div>
+      ) : null}
       {post === 'idle' ? (
         <form className="post" onSubmit={submit}>
           <label htmlFor="ch-name">Add your name to this challenge&apos;s scores</label>
@@ -385,7 +571,7 @@ export function ChallengeVersus({ show, result, play }: { show: ShowConfig; resu
       <ChallengeBoard challenge={c} entries={entries} me={post === 'idle' ? null : { ...me, name: name.trim() || me.name }} />
       <ShareBar
         text={`🎯 Fan Frenzy challenge · ${show.name}\n${verdict > 0 ? `I beat ${c.name}` : `${c.name} beat me`}: ${result.correct}/${result.total} vs ${c.correct}/${c.total}. Your turn!`}
-        path={challengePath(show.id, c.code)}
+        path={challengeLink(c.code)}
         label="Pass the challenge on"
         what="challenge"
       />

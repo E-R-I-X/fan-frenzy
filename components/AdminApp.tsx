@@ -74,7 +74,7 @@ const RANGES = [
 ];
 const KIND_NAMES: Record<string, string> = { solo: 'Solo rounds', daily: 'Daily challenge', survival: 'Survival', mix: 'Mixed rounds', challenge: 'Challenges', other: 'Other' };
 const VIA_NAMES: Record<string, string> = { whatsapp: 'WhatsApp', copy: 'Copied link', native: "Phone's share sheet", other: 'Other' };
-const WHAT_NAMES: Record<string, string> = { score: 'scores', challenge: 'challenges', battle: 'battle invites' };
+const WHAT_NAMES: Record<string, string> = { score: 'scores', challenge: 'challenges', daily: 'daily scores', battle: 'battle invites' };
 // the ?src= tags suggested for each place you post a link
 const SOURCE_NAMES: Record<string, string> = {
   direct: 'Direct or untagged',

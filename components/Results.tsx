@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import BadgeToast from './BadgeToast';
-import { ChallengeMaker, ChallengeVersus, type ChallengePlay } from './Challenge';
+import { ChallengeShare, ChallengeVersus, type ChallengePlay } from './Challenge';
+import InstallTip from './InstallTip';
+import { Flame } from './ShowMenu';
 import HostBubble from './HostBubble';
 import ReportQuestion from './ReportQuestion';
 import ShareBar from './ShareBar';
@@ -9,6 +11,8 @@ import Sprite from './Sprite';
 import { logEvent } from '@/lib/analytics';
 import { recordRound, type Badge } from '@/lib/badges';
 import { saveDailyResult, untilTomorrow } from '@/lib/daily';
+import { familyWord } from '@/lib/family';
+import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
 import { resultLine, survivalLine } from '@/lib/host';
 import { postScore } from '@/lib/online';
 import { getProfile, queueSync } from '@/lib/profile';
@@ -39,6 +43,9 @@ export default function Results({
   ownerOf,
   challenge,
   onChallenge,
+  onChallengeBack,
+  rematch,
+  pageId,
 }: {
   show: ShowConfig;
   result: RoundResult;
@@ -52,6 +59,12 @@ export default function Results({
   challenge?: ChallengePlay;
   /** Opens a challenge's page (after making one). */
   onChallenge?: (code: string) => void;
+  /** After a challenge: play a new round to send back to the challenger. */
+  onChallengeBack?: (name: string) => void;
+  /** Set when this round is the one to send back to a challenger (their name). */
+  rematch?: string;
+  /** The quiz page this round was played on (a family's daily has the family's id instead). */
+  pageId?: string;
 }) {
   const settings = useSettings();
   const survival = result.kind === 'survival';
@@ -64,6 +77,9 @@ export default function Results({
   const [name, setName] = useState(settings.name);
   const [post, setPost] = useState<'idle' | 'posting' | 'posted' | 'error'>('idle');
   const [badges, setBadges] = useState<Badge[]>([]);
+  const [streak, setStreak] = useState(0);
+  // set once this round is counted, so the install tip sees the right number of rounds
+  const [counted, setCounted] = useState(false);
   const recorded = useRef(false);
 
   useEffect(() => {
@@ -85,7 +101,10 @@ export default function Results({
       secs,
       info: { streak: result.bestStreak },
     });
-    if (result.kind === 'daily') saveDailyResult(result);
+    if (result.kind === 'daily') {
+      saveDailyResult(result);
+      setStreak(quizStreak(result.show));
+    }
     else if (result.kind !== 'challenge') {
       const all = load<Record<string, number>>(BEST_KEY, {});
       const key = survival ? `${result.show}-survival` : bestKey(result.show, result.mode, result.total);
@@ -96,14 +115,25 @@ export default function Results({
       }
       setBest({ value: Math.max(prev, result.score), isNew: result.score > prev && result.score > 0 });
     }
+    setCounted(true);
     if (getSettings().read) say(`${r.title}. ${hostText}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const avg = result.log.length ? result.log.reduce((n, l) => n + l.secs, 0) / result.log.length : 0;
+  // solo rounds share as a challenge (same questions for the friend); everything else shares a link to the quiz
+  const canChallenge = !mix && !!onChallenge && onlineReady && result.kind === 'solo' && result.seed != null && result.log.length >= 5;
+  const page = pageId ?? show.id;
+  const dailyName = show.family ? familyWord(show.family.name) : shortName(show.name);
+  const shareLink =
+    mix
+      ? '/mix?src=share'
+      : result.kind === 'daily'
+        ? `/${page}?daily=invite${settings.name.trim() ? `&by=${encodeURIComponent(settings.name.trim().slice(0, 20))}` : ''}&c=${result.correct}&src=share`
+        : `/${page}?src=share`;
   // only standard rounds go on the leaderboards, so everyone is scored the same way
   const postable = !mix && !isChallenge && (survival || result.total === ROUND_SIZE);
-  const share = shareText({
+  const shareBase = shareText({
     title: `${show.name}${result.kind === 'daily' ? ` · Daily ${result.day ?? ''}` : survival ? ' · Survival' : ''}`.trim(),
     score: result.score,
     correct: result.correct,
@@ -111,6 +141,10 @@ export default function Results({
     log: result.log,
     survival,
   });
+  const share =
+    result.kind === 'daily'
+      ? `I scored ${result.correct}/10 on today's ${dailyLabel(dailyName)} daily in Fan Frenzy 🔥\n${shareBase.split('\n').slice(1).join('\n')}\nSame 10 questions for everyone today, one try. Can you beat me?`
+      : shareBase;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -159,12 +193,12 @@ export default function Results({
               <span>Average answer time</span>
             </div>
             <div>
-              <b>{isChallenge ? challenge!.challenge.score.toLocaleString('en-US') : result.kind === 'daily' ? untilTomorrow() : best.value.toLocaleString('en-US')}</b>
+              <b>{isChallenge ? challenge!.challenge.score.toLocaleString('en-US') : result.kind === 'daily' ? streak : best.value.toLocaleString('en-US')}</b>
               <span>
                 {isChallenge
                   ? `${challenge!.challenge.name}'s score`
                   : result.kind === 'daily'
-                  ? 'Until the next daily challenge'
+                  ? `Days in a row, ${dailyLabel(dailyName)} daily`
                   : survival
                     ? 'Your best survival score'
                     : result.total === ROUND_SIZE
@@ -176,8 +210,19 @@ export default function Results({
 
           <BadgeToast badges={badges} />
 
+          {result.kind === 'daily' ? (
+            <div className="daily-next">
+              <Flame />
+              <span>
+                {streak > 1 ? `${streak} days in a row. ` : streak === 1 ? 'Day 1 of your streak. ' : ''}Come back tomorrow for new questions. Next daily in <b>{untilTomorrow()}</b>.
+              </span>
+            </div>
+          ) : null}
+
+          {canChallenge ? <ChallengeShare show={show} result={result} onOpen={onChallenge!} rematch={rematch} /> : null}
+
           {isChallenge ? (
-            <ChallengeVersus show={show} result={result} play={challenge!} />
+            <ChallengeVersus show={show} result={result} play={challenge!} onChallengeBack={onChallengeBack} />
           ) : onlineReady && mix ? (
             <p className="note">Mixed rounds aren&apos;t on the leaderboards, because everyone picks different quizzes.</p>
           ) : onlineReady && !postable ? (
@@ -230,9 +275,16 @@ export default function Results({
             )}
           </div>
 
-          {!mix && onChallenge ? <ChallengeMaker show={show} result={result} onOpen={onChallenge} /> : null}
+          {isChallenge || canChallenge ? null : (
+            <ShareBar
+              text={share}
+              path={shareLink}
+              label={result.kind === 'daily' ? "Challenge a friend with today's daily" : 'Share your score'}
+              what={result.kind === 'daily' ? 'daily' : 'score'}
+            />
+          )}
 
-          {isChallenge ? null : <ShareBar text={share} path={mix ? '/mix' : `/${show.id}`} />}
+          {counted ? <InstallTip /> : null}
 
           <h2 className="sub">Your answers</h2>
           <ol className="review">

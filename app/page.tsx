@@ -1,11 +1,21 @@
 import Backdrop from '@/components/Backdrop';
+import HubDailies from '@/components/HubDailies';
 import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
 import HubStats from '@/components/HubStats';
 import InstallApp from '@/components/InstallApp';
 import PlayNow from '@/components/PlayNow';
 import SiteHeader from '@/components/SiteHeader';
 import VotePanel from '@/components/VotePanel';
+import type { Metadata } from 'next';
+import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
 import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
+
+export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', siteName: 'Fan Frenzy', url: '/', title: 'Fan Frenzy: daily trivia for real fans', description: HOME_DESCRIPTION },
+};
 
 export default function Hub() {
   const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '' }));
@@ -20,6 +30,7 @@ export default function Hub() {
             <p className="tag">Trivia for cartoon, movie, TV and football fans</p>
           </div>
           <PlayNow />
+          <HubDailies />
           <HubQuizzes quizzes={quizzes} groups={GROUPS} />
           <div className="hubtop">
             <HubStats />
@@ -49,7 +60,7 @@ export default function Hub() {
             </p>
             </div>
           </details>
-          <p className="foot">Fan-made trivia. Not affiliated with any studio, network, show, league or club.</p>
+          <p className="foot">Fan Frenzy is an unofficial fan trivia game. It is not affiliated with the shows, studios or leagues mentioned.</p>
         </div>
       </main>
     </div>

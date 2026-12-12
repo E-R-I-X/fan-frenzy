@@ -59,9 +59,21 @@ export function cleanCode(raw: string | null | undefined): string | null {
   return /^[A-Z0-9]{6}$/.test(c) ? c : null;
 }
 
+/** A challenge on its quiz's page, for links inside the site. */
 export function challengePath(show: string, code: string): string {
   return `/${show}?challenge=${code}`;
 }
+
+/**
+ * The link you send a friend. /c/CODE pages show a preview picture with your score in WhatsApp and X,
+ * and `src` tells the dashboard whether it came from "Challenge a friend" or "Share your score".
+ */
+export function challengeLink(code: string, src: 'challenge' | 'share' = 'challenge'): string {
+  return `/c/${code}?src=${src}`;
+}
+
+/** The name on a challenge when the player hasn't set one. */
+export const FAN_NAME = 'A Fan Frenzy fan';
 
 /**
  * Finds a challenge's questions in this version of the quiz. Questions that have since been removed

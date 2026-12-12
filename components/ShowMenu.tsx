@@ -2,12 +2,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HostBubble from './HostBubble';
+import QuizAbout from './QuizAbout';
 import { PlayIcon } from './PlayNow';
 import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon, forgetBattle, savedBattle } from './Battle';
-import { dailyResult, dayKey, untilTomorrow } from '@/lib/daily';
-import { dailyHome, hasDaily } from '@/lib/family';
+import { dailyResult, dayKey } from '@/lib/daily';
+import { dailyHome, familyWord, hasDaily } from '@/lib/family';
+import { topScores } from '@/lib/online';
+import { getProfile } from '@/lib/profile';
+import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
+import { useNextDaily } from '@/lib/useNextDaily';
 import { greeting } from '@/lib/host';
 import { bestKey, MODES } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
@@ -15,6 +20,7 @@ import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
+import type { DailyInvite } from './ShowApp';
 
 /** Longer rounds, tucked away behind "More lengths". */
 const MORE_LENGTHS = [15, 20, 30] as const;
@@ -27,6 +33,7 @@ export default function ShowMenu({
   onBattle,
   onBoard,
   onRejoin,
+  invite,
 }: {
   show: ShowConfig;
   onPlay: (mode: Mode, n?: number) => void;
@@ -35,6 +42,8 @@ export default function ShowMenu({
   onBattle: () => void;
   onBoard: () => void;
   onRejoin: (code: string) => void;
+  /** Set when the page was opened from a friend's shared daily score. */
+  invite?: DailyInvite | null;
 }) {
   const settings = useSettings();
   // values that only exist in the browser are read after mounting, to keep server and client HTML identical
@@ -43,7 +52,6 @@ export default function ShowMenu({
     best: Record<string, number>;
     daily: RoundResult | null;
     listen: boolean;
-    wait: string;
     rejoin: string | null;
   } | null>(null);
 
@@ -53,7 +61,6 @@ export default function ShowMenu({
       best: load<Record<string, number>>('ff-best', {}),
       daily: dailyResult(dailyHome(show), dayKey()),
       listen: canListen(),
-      wait: untilTomorrow(),
       rejoin: savedBattle(show.id)?.code ?? null,
     });
 
@@ -70,6 +77,24 @@ export default function ShowMenu({
   }, []);
 
   const daily = client?.daily;
+  const home = dailyHome(show);
+  const dailyName = show.family ? familyWord(show.family.name) : shortName(show.name);
+  const streak = client ? quizStreak(home) : 0;
+  const wait = useNextDaily();
+  // where today's score sits on the daily leaderboard, if it was posted there
+  const [rank, setRank] = useState<number | null>(null);
+  useEffect(() => {
+    if (!daily || !onlineReady) return;
+    let live = true;
+    const me = getProfile().id;
+    void topScores(home, 'daily', 'mcq', daily.day ?? dayKey()).then((rows) => {
+      const i = rows?.findIndex((r) => r.profile_id === me) ?? -1;
+      if (live && i >= 0) setRank(i + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, [daily, home]);
   // 15, 20 and 30 sit behind "More lengths" unless one of them is already picked
   const [more, setMore] = useState(false);
   const moreOpen = more || (MORE_LENGTHS as readonly number[]).includes(settings.length);
@@ -84,6 +109,32 @@ export default function ShowMenu({
         <Link className="pill back" href="/">
           <BackIcon /> All quizzes
         </Link>
+        {invite && hasDaily(show) ? (
+          <div className="card panel invite">
+            <h2 className="title">
+              {invite.by && invite.correct != null
+                ? `${invite.by} scored ${invite.correct}/10 on today's ${dailyLabel(dailyName)} daily. Can you beat it?`
+                : `Your friend sent you today's ${dailyLabel(dailyName)} daily. Can you beat them?`}
+            </h2>
+            {daily ? (
+              <>
+                <p>
+                  You&apos;ve played today&apos;s daily: <b>{daily.correct}/10</b>.
+                </p>
+                <button type="button" className="btn" onClick={onBoard}>
+                  See today&apos;s leaderboard
+                </button>
+              </>
+            ) : (
+              <>
+                <p>Same 10 questions for everyone today, one try. Free, no sign-up.</p>
+                <button type="button" className="btn btn-sun big" onClick={onDaily}>
+                  <PlayIcon /> Play today&apos;s daily
+                </button>
+              </>
+            )}
+          </div>
+        ) : null}
         <article className="show card">
           <div className="scene">
             <ShowScene theme={show.theme} uid="menu" />
@@ -98,6 +149,38 @@ export default function ShowMenu({
               <p className="playmeta">
                 {MODES[settings.mode].label} · Best {best(settings.mode, settings.length)}
               </p>
+              {hasDaily(show) ? (
+                <div className={`dailystrip${daily ? ' done' : ''}`}>
+                  <div className="ds-text">
+                    <b>Today&apos;s {dailyLabel(dailyName)} daily</b>
+                    <span className="ds-status">
+                      <span className="ds-state">{daily ? `Done: ${daily.correct}/10${rank ? `, rank #${rank}` : ''}` : 'Not played yet'}</span>
+                      {streak ? (
+                        <>
+                          {' '}
+                          <span className="ds-streak">
+                            · <Flame /> {streak}-day streak
+                          </span>
+                        </>
+                      ) : null}
+                    </span>
+                    <small>
+                      {!daily && streak
+                        ? 'Play today to keep your streak going.'
+                        : `10 questions, one try${show.family ? ', from every competition' : ''}${wait ? ` · next in ${wait}` : ''}`}
+                    </small>
+                  </div>
+                  {daily ? (
+                    <button type="button" className="btn" onClick={onBoard}>
+                      Ranks
+                    </button>
+                  ) : (
+                    <button type="button" className="btn btn-sun" onClick={onDaily}>
+                      Play
+                    </button>
+                  )}
+                </div>
+              ) : null}
               <div className="playalt">
                 {settings.length !== 5 ? (
                   <button type="button" className="chipbtn" onClick={() => onPlay(settings.mode, 5)}>
@@ -141,33 +224,6 @@ export default function ShowMenu({
           </div>
         ) : null}
         <div className="cards3">
-          {hasDaily(show) ? (
-          <div className="card panel daily">
-            <h2 className="title">{show.family ? `${show.family.name} daily challenge` : 'Daily challenge'}</h2>
-            {daily ? (
-              <>
-                <p>
-                  You scored <b>{daily.score.toLocaleString('en-US')}</b> today ({daily.correct}/10). A new challenge opens in <b>{client?.wait}</b>.
-                </p>
-                <button type="button" className="btn" onClick={onBoard}>
-                  See today&apos;s leaderboard
-                </button>
-              </>
-            ) : (
-              <>
-                <p>
-                  {show.family
-                    ? `One challenge for every ${show.family.name.toLowerCase()} quiz: the same 10 questions for every player today, from all the competitions. `
-                    : 'The same 10 questions for every player today. '}
-                  One try only{onlineReady ? ', then see where you rank' : ''}.
-                </p>
-                <button type="button" className="btn btn-sun" onClick={onDaily}>
-                  Play today&apos;s challenge
-                </button>
-              </>
-            )}
-          </div>
-          ) : null}
           <div className="card panel survival">
             <h2 className="title">Survival</h2>
             <p>
@@ -302,6 +358,8 @@ export default function ShowMenu({
             </li>
           </ul>
         </div>
+
+        <QuizAbout show={show} />
       </div>
     </section>
   );
@@ -323,6 +381,14 @@ export function TypeIcon() {
     <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
       <rect x="3" y="9" width="34" height="22" rx="6" fill="#eaf8fd" stroke="currentColor" strokeWidth="2.5" />
       <path d="M9 25l4-10 4 10M10.5 22h5M21 15v10h3a2.5 2.5 0 0 0 0-5h-3M31 13v14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Flame() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="flame">
+      <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff6b5b" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }
