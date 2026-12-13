@@ -249,6 +249,7 @@ export default function MixApp() {
           <Battle
             show={battleShow!}
             mixIds={screen.ids}
+            allShows={SHOWS}
             initialCode={screen.code}
             onTheme={setTheme}
             onExit={back}

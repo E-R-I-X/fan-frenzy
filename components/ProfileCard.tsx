@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import Avatar from './Avatar';
 import { BADGES } from '@/lib/badges';
 import type { PublicProfile } from '@/lib/profile';
-import { getShow } from '@/lib/shows';
+import { QUIZ_NAMES } from '@/lib/catalog';
 
 export default function ProfileCard({ profile, onClose }: { profile: PublicProfile; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -15,7 +15,7 @@ export default function ProfileCard({ profile, onClose }: { profile: PublicProfi
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   const st = profile.stats || {};
-  const fav = profile.fav ? getShow(profile.fav)?.name : null;
+  const fav = profile.fav ? QUIZ_NAMES[profile.fav] : null;
   const since = profile.created_at ? new Date(profile.created_at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : null;
   return (
     <div className="pcard-wrap" role="presentation" onClick={onClose}>

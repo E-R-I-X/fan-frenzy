@@ -72,11 +72,11 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
                     <li key={`${r.name}-${r.created_at}-${i}`} className={`${i < 3 ? `top${i + 1}` : ''}${r.profile_id && r.profile_id === myId ? ' me' : ''}`}>
                       <span className="place">{i + 1}</span>
                       {p ? (
-                        <button type="button" className="who-btn" aria-label={`See ${r.name}'s profile`} onClick={() => setOpen(p)}>
+                        <button type="button" className="who-btn" aria-label={`See ${who(r, p)}'s profile`} onClick={() => setOpen(p)}>
                           <Avatar name={p.avatar} color={p.color} size="xs" />
                         </button>
                       ) : null}
-                      <span className="who">{r.name}</span>
+                      <span className="who">{who(r, p)}</span>
                       <small>{tab === 'survival' ? `${r.correct} right` : `${r.correct}/10`}</small>
                       <b>{r.score.toLocaleString('en-US')}</b>
                     </li>
@@ -92,4 +92,9 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
       </div>
     </section>
   );
+}
+
+/** A player's current name (if they've changed it since posting), otherwise the name on the score. */
+function who(r: ScoreRow, p?: PublicProfile): string {
+  return p?.name && p.name !== 'You' ? p.name : r.name;
 }

@@ -15,9 +15,13 @@ export interface Settings {
   length: number;
   /** How the main Play button asks questions: multiple choice or straight (typed) answers. */
   mode: Mode;
+  /** Scores go on the leaderboards by themselves (turn off on the profile page). */
+  board: boolean;
+  /** The name was made up for the player (see lib/nickname.ts) rather than typed by them. */
+  autoName: boolean;
 }
 
-const DEFAULTS: Settings = { muted: false, read: false, voice: false, handsFree: false, name: '', length: 10, mode: 'mcq' };
+const DEFAULTS: Settings = { muted: false, read: false, voice: false, handsFree: false, name: '', length: 10, mode: 'mcq', board: true, autoName: false };
 const KEY = 'ff-settings';
 
 let state: Settings | null = null;
@@ -26,7 +30,7 @@ const listeners = new Set<() => void>();
 export function getSettings(): Settings {
   if (!state) {
     const saved = { ...DEFAULTS, ...load<Partial<Settings>>(KEY, {}) };
-    state = { ...saved, length: roundLength(saved.length), mode: saved.mode === 'type' ? 'type' : 'mcq' };
+    state = { ...saved, length: roundLength(saved.length), mode: saved.mode === 'type' ? 'type' : 'mcq', board: saved.board !== false, autoName: saved.autoName === true };
   }
   return state;
 }

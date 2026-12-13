@@ -1,14 +1,9 @@
 // Leaderboards and "Ask the crowd", stored in Supabase (see supabase/schema.sql).
 import { supabase } from './supabase';
+import { bestPerPlayer, type ScoreRow } from './boards';
 import type { Mode, RoundKind } from './types';
 
-export interface ScoreRow {
-  name: string;
-  score: number;
-  correct: number;
-  created_at: string;
-  profile_id?: string | null;
-}
+export type { ScoreRow } from './boards';
 
 /** Counts how many players picked each option, for "Ask the crowd". */
 export async function recordAnswer(show: string, qid: string, choice: string): Promise<void> {
@@ -49,10 +44,12 @@ export async function postScore(entry: {
   score: number;
   correct: number;
   profileId?: string | null;
+  /** a nickname we made up for them: don't ask the hosts to record it */
+  autoName?: boolean;
 }): Promise<boolean> {
   const sb = supabase();
   if (!sb || entry.kind === 'challenge') return false;
-  void rememberName(entry.name);
+  if (!entry.autoName) void rememberName(entry.name);
   const row = {
     show: entry.show,
     mode: entry.mode,
@@ -74,14 +71,15 @@ export async function topScores(show: string, kind: RoundKind, mode: Mode, day?:
   const run = async (cols: string) => {
     let q = sb.from('scores').select(cols).eq('show', show).eq('kind', kind).eq('mode', mode);
     if (kind === 'daily' && day) q = q.eq('day', day);
-    return q.order('score', { ascending: false }).order('created_at', { ascending: true }).limit(20);
+    return q.order('score', { ascending: false }).order('created_at', { ascending: true }).limit(100);
   };
   let { data, error } = await run('name, score, correct, created_at, profile_id');
   // before v12.sql has been run there's no profile_id column
   if (error) ({ data, error } = await run('name, score, correct, created_at'));
   if (error || !data) return null;
-  return data as unknown as ScoreRow[];
+  return bestPerPlayer(data as unknown as ScoreRow[]).slice(0, 20);
 }
+
 
 
 export type ReportReason = 'wrong' | 'unclear' | 'typo' | 'other';

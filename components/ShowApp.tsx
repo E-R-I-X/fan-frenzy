@@ -1,6 +1,6 @@
 'use client';
 // Everything that happens inside one show: menu, solo, daily and survival rounds, battles, results, leaderboard.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Backdrop from './Backdrop';
 import Battle from './Battle';
 import { ChallengeIntro, type ChallengePlay, type ChallengePreview } from './Challenge';
@@ -15,11 +15,10 @@ import { dailyResult, dailyRound, dayKey } from '@/lib/daily';
 import { drawRound, survivalDeck } from '@/lib/deck';
 import { roundLength } from '@/lib/scoring';
 import { getSettings } from '@/lib/settings';
-import { familyDailyShow, hasDaily } from '@/lib/family';
-import { familyOf, getShow } from '@/lib/shows';
+import { hasDaily } from '@/lib/family';
 import { sfx } from '@/lib/sfx';
 import { setVoicePack } from '@/lib/speech';
-import type { Mode, RoundResult } from '@/lib/types';
+import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
 
 type Screen =
   | { name: 'menu' }
@@ -38,10 +37,13 @@ export interface DailyInvite {
   correct: number | null;
 }
 
-export default function ShowApp({ showId, challengeCode, preview }: { showId: string; challengeCode?: string; preview?: ChallengePreview }) {
-  const show = getShow(showId)!;
+/**
+ * A quiz page. The page passes in this quiz (and, for a family like football, the quiz that plays the
+ * family's shared daily), so the browser only downloads the questions it needs.
+ */
+export default function ShowApp({ show, daily: familyDaily, challengeCode, preview }: { show: ShowConfig; daily?: ShowConfig; challengeCode?: string; preview?: ChallengePreview }) {
   // the daily challenge's quiz: this one, or its family's shared daily (all the football quizzes share one)
-  const dshow = useMemo(() => (show.family ? familyDailyShow(show, familyOf(show.family.id)) : show), [show]);
+  const dshow = familyDaily ?? show;
   const [screen, setScreen] = useState<Screen>(challengeCode ? { name: 'challenge', code: challengeCode } : { name: 'menu' });
   const [invite, setInvite] = useState<DailyInvite | null>(null);
 

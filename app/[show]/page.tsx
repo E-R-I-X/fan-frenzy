@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ShowApp from '@/components/ShowApp';
 import { quizDescription, quizTitle } from '@/lib/seo';
-import { getShow, SHOWS } from '@/lib/shows';
+import { familyDailyShow } from '@/lib/family';
+import { familyOf, getShow, SHOWS } from '@/lib/shows';
 
 export const dynamicParams = false;
 
@@ -25,6 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ show: str
 
 export default async function ShowPage({ params }: { params: Promise<{ show: string }> }) {
   const { show } = await params;
-  if (!getShow(show)) notFound();
-  return <ShowApp showId={show} />;
+  const s = getShow(show);
+  if (!s) notFound();
+  // only this quiz's questions (and, for football, the shared daily's) go to the browser
+  return <ShowApp show={s} daily={s.family ? familyDailyShow(s, familyOf(s.family.id)) : undefined} />;
 }

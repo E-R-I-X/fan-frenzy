@@ -137,7 +137,7 @@ function award(s: Stats, id: string, fresh: Badge[]) {
  * Records a finished round and returns any badges earned for the first time.
  * `played` lists the shows the questions came from (more than one in a mixed round).
  */
-export function recordRound(r: RoundResult, questions: { d: number }[], played: string[], allShows: ShowConfig[], mix = false, now?: Date): Badge[] {
+export function recordRound(r: RoundResult, questions: { d: number }[], played: string[], allShows: { id: string }[], mix = false, now?: Date): Badge[] {
   const s = stats();
   const fresh: Badge[] = [];
   s.shows = [...new Set([...s.shows, ...played])];

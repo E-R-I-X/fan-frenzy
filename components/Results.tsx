@@ -15,11 +15,12 @@ import { familyWord } from '@/lib/family';
 import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
 import { resultLine, survivalLine } from '@/lib/host';
 import { postScore } from '@/lib/online';
+import { boardName } from '@/lib/boardname';
 import { getProfile, queueSync } from '@/lib/profile';
 import { bestKey, rankIndex, ROUND_SIZE } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { shareText } from '@/lib/share';
-import { SHOWS } from '@/lib/shows';
+import { QUIZ_LIST } from '@/lib/catalog';
 import { sfx } from '@/lib/sfx';
 import { say } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
@@ -76,6 +77,9 @@ export default function Results({
   const [best, setBest] = useState<{ value: number; isNew: boolean }>({ value: result.score, isNew: false });
   const [name, setName] = useState(settings.name);
   const [post, setPost] = useState<'idle' | 'posting' | 'posted' | 'error'>('idle');
+  // scores go on the leaderboard by themselves: a daily always, other rounds when they beat your best
+  const [auto, setAuto] = useState<'none' | 'posting' | 'posted' | 'kept'>('none');
+  const [renaming, setRenaming] = useState(false);
   const [badges, setBadges] = useState<Badge[]>([]);
   const [streak, setStreak] = useState(0);
   // set once this round is counted, so the install tip sees the right number of rounds
@@ -88,7 +92,7 @@ export default function Results({
     recorded.current = true;
     sfx.fanfare();
     const played = mix ? [...new Set(result.log.map((l) => ownerOf!(l.qi).id))] : [show.id];
-    setBadges(recordRound(result, show.questions, played, SHOWS, mix));
+    setBadges(recordRound(result, show.questions, played, QUIZ_LIST, mix));
     queueSync();
     const secs = result.log.length ? result.log.reduce((n, l) => n + l.secs, 0) / result.log.length : undefined;
     logEvent('round_end', {
@@ -101,6 +105,7 @@ export default function Results({
       secs,
       info: { streak: result.bestStreak },
     });
+    let newBest = false;
     if (result.kind === 'daily') {
       saveDailyResult(result);
       setStreak(quizStreak(result.show));
@@ -113,7 +118,25 @@ export default function Results({
         all[key] = result.score;
         save(BEST_KEY, all);
       }
-      setBest({ value: Math.max(prev, result.score), isNew: result.score > prev && result.score > 0 });
+      newBest = result.score > prev && result.score > 0;
+      setBest({ value: Math.max(prev, result.score), isNew: newBest });
+    }
+    if (onlineReady && postable && getSettings().board) {
+      if (result.kind === 'daily' || newBest) {
+        const n = boardName();
+        setName(n);
+        setAuto('posting');
+        void postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, profileId: getProfile().id, autoName: getSettings().autoName }).then((ok) => {
+          if (ok) {
+            setAuto('posted');
+            queueSync(0);
+          } else {
+            // couldn't post by itself: show the usual Post score form instead
+            setAuto('none');
+            setPost('error');
+          }
+        });
+      } else setAuto('kept');
     }
     setCounted(true);
     if (getSettings().read) say(`${r.title}. ${hostText}`);
@@ -227,6 +250,55 @@ export default function Results({
             <p className="note">Mixed rounds aren&apos;t on the leaderboards, because everyone picks different quizzes.</p>
           ) : onlineReady && !postable ? (
             <p className="note">The all-time leaderboard is for 10-question rounds, so everyone is scored the same way.</p>
+          ) : onlineReady && auto !== 'none' ? (
+            <div className="post autopost">
+              {auto === 'posting' ? (
+                <p>Adding your score to the leaderboard…</p>
+              ) : auto === 'kept' ? (
+                best.value > 0 ? (
+                  <p>
+                    Your best on the {survival ? 'survival' : 'all-time'} leaderboard is still <b>{best.value.toLocaleString('en-US')}</b>. Beat it to move up.
+                  </p>
+                ) : (
+                  <p>Score some points to get on the {survival ? 'survival' : 'all-time'} leaderboard.</p>
+                )
+              ) : renaming ? (
+                <form
+                  className="row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const n = name.trim().slice(0, 20);
+                    if (n) {
+                      updateSettings({ name: n, autoName: false });
+                      queueSync(0);
+                    }
+                    setRenaming(false);
+                  }}
+                >
+                  <label className="sr-only" htmlFor="post-rename">
+                    Your name on the leaderboards
+                  </label>
+                  <input id="post-rename" value={name} maxLength={20} placeholder="A nickname" autoComplete="nickname" onChange={(e) => setName(e.target.value)} autoFocus />
+                  <button type="submit" className="btn btn-sun" disabled={!name.trim()}>
+                    Save
+                  </button>
+                </form>
+              ) : (
+                <p>
+                  <span className="tick" aria-hidden="true">
+                    ✓
+                  </span>{' '}
+                  Added to {result.kind === 'daily' ? "today's" : survival ? 'the survival' : 'the all-time'} leaderboard as <b>{settings.name || name}</b> ·{' '}
+                  <button type="button" className="linkbtn" onClick={() => setRenaming(true)}>
+                    change name
+                  </button>
+                </p>
+              )}
+              {renaming ? <small className="note">Use a nickname rather than your real name. It changes on your past scores too.</small> : null}
+              <button type="button" className="btn" onClick={onBoard}>
+                See leaderboard
+              </button>
+            </div>
           ) : onlineReady ? (
             <form className="post" onSubmit={submit}>
               <label htmlFor="post-name">

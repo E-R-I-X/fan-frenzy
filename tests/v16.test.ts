@@ -70,3 +70,11 @@ test("the home page's browser code doesn't download the questions", () => {
     assert.equal(path, null, `${c} pulls in the question banks via ${path?.join(' → ')}`);
   }
 });
+
+test("a quiz page's browser code only gets its own quiz", () => {
+  const target = join(ROOT, 'lib/shows/index.ts');
+  for (const c of ['ShowApp', 'Battle', 'Results', 'Leaderboard', 'Challenge', 'ProfileCard', 'ShowMenu', 'Game', 'ChallengeFallback', 'ProfileApp']) {
+    const path = reaches(join(ROOT, `components/${c}.tsx`), target);
+    assert.equal(path, null, `${c} pulls in every quiz via ${path?.join(' → ')}`);
+  }
+});

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Avatar from './Avatar';
+import Switch from './Switch';
 import Backdrop from './Backdrop';
 import { ProfileNumbers } from './ProfileCard';
 import SiteHeader from './SiteHeader';
@@ -13,7 +14,7 @@ import { BADGES, earnedBadges, playerStats } from '@/lib/badges';
 import { challengePath, madeChallenges } from '@/lib/challenge';
 import { AVATAR_COLORS, AVATARS, favouriteShow, publicStats, queueSync, syncProfile, updateProfile, useProfile } from '@/lib/profile';
 import { updateSettings, useSettings } from '@/lib/settings';
-import { SHOWS, getShow } from '@/lib/shows';
+import { QUIZ_LIST, QUIZ_NAMES } from '@/lib/catalog';
 import { onlineReady, supabase } from '@/lib/supabase';
 
 interface ChallengeSummary {
@@ -34,9 +35,11 @@ export default function ProfileApp() {
   // everything here comes from this device, so wait until we're in the browser
   useEffect(() => {
     setReady(true);
-    setName(settings.name);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // show the saved name once it has loaded (and if it changes elsewhere, e.g. from a results screen)
+  useEffect(() => {
+    setName(settings.name);
+  }, [settings.name]);
 
   const stats = useMemo(() => (ready ? publicStats() : {}), [ready, profile, settings.name]);
   const per = ready ? playerStats().per : {};
@@ -44,7 +47,7 @@ export default function ProfileApp() {
   const made = ready ? madeChallenges() : [];
   const fav = ready ? favouriteShow(profile) : '';
   const most = Object.entries(per)
-    .map(([id, n]) => ({ id, n, name: id === 'mix' ? 'Mixed rounds' : (getShow(id)?.name ?? id) }))
+    .map(([id, n]) => ({ id, n, name: id === 'mix' ? 'Mixed rounds' : (QUIZ_NAMES[id] ?? id) }))
     .sort((a, b) => b.n - a.n)
     .slice(0, 6);
   const top = Math.max(1, ...most.map((m) => m.n));
@@ -80,7 +83,7 @@ export default function ProfileApp() {
   async function saveName() {
     const n = name.trim().slice(0, 20);
     if (n === settings.name) return;
-    updateSettings({ name: n });
+    updateSettings({ name: n, autoName: false });
     queueSync(0);
   }
 
@@ -119,7 +122,10 @@ export default function ProfileApp() {
                   onChange={(e) => setName(e.target.value)}
                   onBlur={() => void saveName()}
                 />
-                <small className="note">Used on leaderboards, challenges and battles.</small>
+                <small className="note">Used on leaderboards, challenges and battles. Use a nickname rather than your real name.</small>
+                <div className="boardswitch">
+                  <Switch id="p-board" label="Show me on leaderboards" note="Your daily scores and new bests go up by themselves." checked={settings.board} onChange={(on) => updateSettings({ board: on })} />
+                </div>
               </div>
             </div>
 
@@ -213,8 +219,8 @@ export default function ProfileApp() {
               Favourite quiz
             </label>
             <select id="p-fav" value={ready ? profile.fav : ''} onChange={(e) => change({ fav: e.target.value })}>
-              <option value="">{fav && !profile.fav ? `Most played (${getShow(fav)?.name ?? fav})` : 'Most played'}</option>
-              {SHOWS.map((s) => (
+              <option value="">{fav && !profile.fav ? `Most played (${QUIZ_NAMES[fav] ?? fav})` : 'Most played'}</option>
+              {QUIZ_LIST.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
@@ -268,7 +274,7 @@ export default function ProfileApp() {
                   return (
                     <li key={m.code}>
                       <Link href={challengePath(m.show, m.code)}>
-                        <b>{getShow(m.show)?.name ?? m.show}</b>
+                        <b>{QUIZ_NAMES[m.show] ?? m.show}</b>
                         <small>
                           You: {m.correct}/{m.total} · {m.score.toLocaleString('en-US')} points ·{' '}
                           {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}

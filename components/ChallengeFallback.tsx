@@ -6,14 +6,14 @@ import Link from 'next/link';
 import Backdrop from './Backdrop';
 import SiteHeader from './SiteHeader';
 import { loadChallenge } from '@/lib/challenge-online';
-import { getShow } from '@/lib/shows';
+import { QUIZ_NAMES } from '@/lib/catalog';
 
 export default function ChallengeFallback({ code }: { code: string | null }) {
   const [state, setState] = useState<'loading' | 'missing'>(code ? 'loading' : 'missing');
   useEffect(() => {
     if (!code) return;
     loadChallenge(code).then((r) => {
-      if (r && typeof r === 'object' && getShow(r.challenge.show)) window.location.replace(`/${r.challenge.show}?challenge=${code}`);
+      if (r && typeof r === 'object' && QUIZ_NAMES[r.challenge.show]) window.location.replace(`/${r.challenge.show}?challenge=${code}`);
       else setState('missing');
     });
   }, [code]);

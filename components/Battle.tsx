@@ -25,7 +25,6 @@ import { randomId, shuffle } from '@/lib/random';
 import { battlePoints, perRound, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
-import { SHOWS } from '@/lib/shows';
 import { hush, preloadVoicePacks, say, setVoicePack } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
 import { onlineReady, supabase } from '@/lib/supabase';
@@ -206,11 +205,14 @@ export default function Battle({
   onExit,
   mixIds = [],
   onTheme,
+  allShows = [],
 }: {
   show: ShowConfig;
   initialCode?: string;
   onExit: () => void;
   mixIds?: string[];
+  /** Every quiz, for mixed battles (the mixed round page passes them; a quiz page only needs its own). */
+  allShows?: ShowConfig[];
   onTheme?: (theme: ThemeId | 'hub') => void;
 }) {
   const settings = useSettings();
@@ -244,7 +246,7 @@ export default function Battle({
   const lookup = useRef<Map<string, Question> | null>(null);
   if (!lookup.current) {
     const m = new Map<string, Question>();
-    for (const sh of isMix ? SHOWS : [show]) for (const q of sh.questions) m.set(`${sh.id}|${qid(q)}`, q);
+    for (const sh of isMix ? allShows : [show]) for (const q of sh.questions) m.set(`${sh.id}|${qid(q)}`, q);
     lookup.current = m;
   }
 
@@ -290,7 +292,7 @@ export default function Battle({
     void chRef.current?.send({ type: 'broadcast', event, payload });
   };
 
-  const byId = (id: string) => SHOWS.find((x) => x.id === id);
+  const byId = (id: string) => allShows.find((x) => x.id === id);
   /** The quiz a question comes from (always this quiz, except in mixed battles). */
   const ownerId = (spec: Spec | null, i: number) => spec?.shows?.[i] ?? (isMix ? '' : show.id);
   const owner = (i: number): ShowConfig => (isMix ? (byId(ownerId(s.spec, i)) ?? home()) : show);

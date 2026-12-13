@@ -18,6 +18,7 @@ Trivia for cartoon, movie, TV and football fans.
   - The daily works through all of its questions before any repeat.
   - **Families share a daily:** the ten football quizzes have one football daily challenge and one daily leaderboard, drawn from all ten competitions' daily questions, so it lasts for months. (Marvel and DC films will work the same way.)
   - A quiz on its own gets a daily challenge once it has at least 240 questions, so small quizzes don't repeat their daily too soon.
+- **Leaderboards fill themselves:** when you finish a round, your score goes on the leaderboard without a form. A daily always goes up; a solo or survival round goes up only when it beats your best on that board, and each player shows once per board (with their best). Players who haven't picked a name get a fun one made for them ("Coral Captain 42"), with **change name** right there. Changing your name changes it on your past scores too. A **Show me on leaderboards** switch on the profile page (on by default) turns this off and brings back the **Post score** form. Made-up names aren't sent to the voice recorder; a name a player types themselves still is.
 - **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard. **Mixed survival** on the `/mix` page does the same with any quizzes you pick.
 - **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question.
 - **Live battles:**
@@ -250,6 +251,8 @@ components/
   Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
 lib/
   shows/                one folder per show: questions, host lines, ranks and medals
+  catalog.ts            every quiz's id and name without its questions (add a line when you add a quiz)
+  nickname.ts           the made-up leaderboard names ("Coral Captain 42")
   answer.ts             typo-tolerant answer checking and spoken-answer matching
   deck.ts               no-repeat question dealing, survival and mixed decks
   badges.ts             badges and the daily streak (kept on the device)

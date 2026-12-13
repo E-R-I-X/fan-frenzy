@@ -1390,3 +1390,13 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
   .finder .groupchips { padding-bottom: 2px; }
   .tickets.mini { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
 }
+
+/* ===================== v17: scores go on the leaderboard by themselves ===================== */
+.autopost { display: grid; gap: 10px; justify-items: start; }
+.autopost p { margin: 0; font-weight: 800; }
+.autopost .tick { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2bb673; color: #fff; font-size: 13px; border: 2px solid var(--ink); }
+.autopost form.row { width: 100%; }
+.autopost input { flex: 1; min-width: 0; font: 800 17px var(--text); padding: 10px 12px; border: 3px solid var(--ink); border-radius: 12px; }
+.boardswitch { margin-top: 12px; }
+.boardswitch { position: relative; }
+.boardswitch .switch input { width: 1px; height: 1px; padding: 0; border: 0; margin: 0; }

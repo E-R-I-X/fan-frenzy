@@ -51,6 +51,10 @@ export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowCo
   const settings = useSettings();
   const [asName, setAsName] = useState(() => settings.name.trim() || FAN_NAME);
   const [editing, setEditing] = useState(false);
+  // follow the saved name (it can be set on this same screen when a score goes on the leaderboard)
+  useEffect(() => {
+    if (!editing) setAsName(settings.name.trim() || FAN_NAME);
+  }, [settings.name, editing]);
   const [state, setState] = useState<'idle' | 'making' | 'ready' | 'error'>('idle');
   const [code, setCode] = useState<string | null>(null);
   const [badges, setBadges] = useState<Badge[]>([]);

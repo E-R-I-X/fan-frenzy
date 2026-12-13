@@ -5,7 +5,8 @@ import ChallengeFallback from '@/components/ChallengeFallback';
 import ShowApp from '@/components/ShowApp';
 import { cleanCode } from '@/lib/challenge';
 import { fetchChallengeMeta } from '@/lib/challenge-server';
-import { getShow } from '@/lib/shows';
+import { familyDailyShow } from '@/lib/family';
+import { familyOf, getShow } from '@/lib/shows';
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -30,6 +31,14 @@ export default async function ChallengePage({ params }: Props) {
   const { code } = await params;
   const clean = cleanCode(code);
   const c = clean ? await fetchChallengeMeta(clean) : null;
-  if (!clean || !c || !getShow(c.show)) return <ChallengeFallback code={clean} />;
-  return <ShowApp showId={c.show} challengeCode={clean} preview={{ name: c.name, correct: c.correct, total: c.total }} />;
+  const s = c ? getShow(c.show) : undefined;
+  if (!clean || !c || !s) return <ChallengeFallback code={clean} />;
+  return (
+    <ShowApp
+      show={s}
+      daily={s.family ? familyDailyShow(s, familyOf(s.family.id)) : undefined}
+      challengeCode={clean}
+      preview={{ name: c.name, correct: c.correct, total: c.total }}
+    />
+  );
 }
