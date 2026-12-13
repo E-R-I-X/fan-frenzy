@@ -2,7 +2,8 @@
 
 Trivia for cartoon, movie, TV and football fans.
 
-- **Ten shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, the classic **Barbie** animated movies, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode (film by film for Barbie), all from the shows and films themselves (no spin-offs).
+- **Nine shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode, all from the shows themselves (no spin-offs).
+- **Barbie movies:** 34 quizzes, one for each classic Barbie film from **The Nutcracker** (2001) to **Video Game Hero** (2017), about 1,400 questions in all (40 or more per film), all from the films themselves. The Netflix specials (Dolphin Magic onward), the Barbie Diaries and the 2023 live-action film aren't included. The 34 share one **Barbie daily challenge**, drawn from every film. Because one film has about 40 questions, a film's longest round is 20 (15 for a few films in straight answer); if a longer round is picked in the settings, the film plays its longest instead.
 - **Football:** ten quizzes, about 1,300 hand-written questions in all, for fans rather than beginners: headline matches (who scored the winner, who was sent off, who missed the penalty), transfers, academies, grounds, coaches and records, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
   - **Premier League** (with the FA Cup), **La Liga**, **Serie A**, **Bundesliga**, **Ligue 1** and the **NPFL** (Nigeria Premier Football League)
   - **Champions League** (and the European Cup), **Europa League** (and the UEFA Cup), the **Euros** and the **World Cup**
@@ -10,13 +11,13 @@ Trivia for cartoon, movie, TV and football fans.
 
 - **Play straight away:** the dark **Play now** pill under the logo starts a 10-question round in one tap. The quiz changes each day (SpongeBob, Game Shakers, Avatar, Attack on Titan). On every quiz page, **Play 10 questions** sits right under the title, with **Quick round (5)** next to it. On a small phone (360 × 640) both are on screen without scrolling.
 - **Today's dailies:** under Play now, a row of circles like WhatsApp statuses, one per daily (football's ten quizzes share one). A yellow ring means not played yet today, a green tick means done, and a flame shows your streak. One tap plays it, or opens its leaderboard if you've played. If a streak's daily hasn't been played today, a reminder above them says so (you can close it for the day). On each quiz page, that quiz's daily sits right under **Play 10 questions**, with today's result, your rank, your streak and when the next one starts. Nothing about how dailies work has changed.
-- **Home page:** on a laptop, the logo and Play now sit on the left and the dailies on the right. Below: a search bar and category chips (Cartoons, Anime, TV, Movies, Football, and **Mixed round ↗**) that stay at the top while you scroll, then the quizzes two to a row on phones. The ten football quizzes sit behind one **Football** ticket (drawn as a little stack) that opens **/football**: the football daily and all ten competitions. Searching, or tapping the Football chip, still shows each competition on its own, and a competition's back button goes to Football. Search knows other names too: "Spain" finds La Liga, "Enyimba" finds the NPFL. The home page's code doesn't load any questions (a test checks this).
+- **Home page:** on a laptop, the logo and Play now sit on the left and the dailies on the right. Below: a search bar and category chips (Cartoons, Anime, TV, Movies, Football, and **Mixed round ↗**) that stay at the top while you scroll, then the quizzes two to a row on phones. The ten football quizzes sit behind one **Football** ticket (drawn as a little stack) that opens **/football**: the football daily and all ten competitions. Searching, or tapping the Football chip, still shows each competition on its own, and a competition's back button goes to Football. The 34 Barbie movies work the same way: one **Barbie Movies** ticket opens **/barbie**, with the Barbie daily and the films in four groups (fairy tales and ballets, fairies and mermaids, modern princesses, Barbie and her sisters), each with its own picture and year. Searching shows the films on their own; the Movies chip keeps them in their folder. Search knows other names too: "Spain" finds La Liga, "Enyimba" finds the NPFL. The home page's code doesn't load any questions (a test checks this).
 - **Solo rounds:** multiple choice (15 s) or straight answer (25 s). 10 questions is the normal round; **Quick round (5)** is one tap away, and 15, 20 and 30 sit behind **More lengths** in **Change settings**, further down each quiz page (with multiple choice or straight answer, and the voice settings). Every round goes from easy to tricky to expert. The all-time leaderboard only takes 10-question rounds, so scores are fair to compare.
 - **No repeats:** every question you see is remembered on your device. You won't see it again until you've played the rest.
 - **Daily challenge:** everyone gets the same 10 questions each day (always 10), with one try and a leaderboard. Playing on consecutive days builds a streak.
   - A third of every quiz's questions (at each difficulty) are kept for the daily challenge only. They never come up in solo rounds, survival, mixed rounds or battles, so the daily is always fresh.
   - The daily works through all of its questions before any repeat.
-  - **Families share a daily:** the ten football quizzes have one football daily challenge and one daily leaderboard, drawn from all ten competitions' daily questions, so it lasts for months. (Marvel and DC films will work the same way.)
+  - **Families share a daily:** the ten football quizzes have one football daily challenge and one daily leaderboard, drawn from all ten competitions' daily questions, so it lasts for months. The 34 Barbie movies share one Barbie daily the same way, and every Barbie question names its film ("In Barbie of Swan Lake, …") because the daily mixes them. (Marvel and DC films will work the same way.)
   - A quiz on its own gets a daily challenge once it has at least 240 questions, so small quizzes don't repeat their daily too soon.
 - **Leaderboards fill themselves:** when you finish a round, your score goes on the leaderboard without a form. A daily always goes up; a solo or survival round goes up only when it beats your best on that board, and each player shows once per board (with their best). Players who haven't picked a name get a fun one made for them ("Coral Captain 42"), with **change name** right there. Changing your name changes it on your past scores too. A **Show me on leaderboards** switch on the profile page (on by default) turns this off and brings back the **Post score** form. Made-up names aren't sent to the voice recorder; a name a player types themselves still is.
 - **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard. **Mixed survival** on the `/mix` page does the same with any quizzes you pick.
@@ -35,7 +36,7 @@ Trivia for cartoon, movie, TV and football fans.
 - **Challenge a friend:** after a solo round, tap **Challenge a friend** and send it. Whoever opens it plays the very same questions, in the same order, with the options in the same order. They then see a head-to-head (you vs them, question by question) and a scoreboard of everyone who has taken that challenge. A challenge can only be played once per device. Your challenges and how they went are listed on your profile.
 - **Profiles** (`/me`, the round picture at the top of every page): pick a picture and colour, set your name and favourite quiz, and see your numbers (rounds, % right, best streak, daily streak, battles won), your most-played quizzes, badges and the challenges you've sent. Your picture shows on leaderboards, challenges and in battles. Tap someone's picture to see their card.
 - **Admin dashboard** (`/admin`, passphrase only, see below): players, new and returning players, visits, rounds, finish rates, accuracy, the busiest days and hours, every quiz side by side, how people play (modes, round lengths, survival, mixed, challenges), challenge and battle funnels, sharing, installs, where visitors come from, phones vs computers, voice settings, question-by-question accuracy (including answers that may be wrong), question reports, and a CSV download of the raw events for Excel or Power BI.
-- **Badges:** 39 to earn (perfect rounds, streaks, survival, speed, daily streaks, football, battles, challenges, night owl and early bird, and Collector for earning 20). They're kept on the player's device and shown on the profile page, where each one also unlocks its picture to use as your profile picture.
+- **Badges:** 39 to earn (perfect rounds, streaks, survival, speed, daily streaks, football, battles, challenges, night owl and early bird, and Collector for earning 20). For **Superfan** (play every quiz), a family counts once: any one football quiz and any one Barbie movie cover them. They're kept on the player's device and shown on the profile page, where each one also unlocks its picture to use as your profile picture.
 - **Install on your phone:** the site can be added to the home screen and opens full screen like an app. Chrome on Android shows an **Install** button on the home page. iPhones get a short how-to.
 - **Report a question:** a link under every answer. Reports go to a private table only you can read.
 - **Vote for the next show:** a list on the home page, plus a box to suggest anything that isn't listed.
@@ -44,7 +45,7 @@ Trivia for cartoon, movie, TV and football fans.
   - Each host reads the questions in a natural recorded voice, and the clock waits until reading finishes.
   - You can say your answer, or just the letter.
   - A hands-free mode opens the mic by itself.
-- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts Barbie, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous. For football, Pip the whistle hosts the Premier League, Kix the boot hosts La Liga, Serie A, the Bundesliga and Ligue 1, Jules the trophy hosts the Champions League and Europa League, and Bola the ball hosts the NPFL, the Euros and the World Cup.
+- **Scripted hosts:** each show has its own host who reacts to streaks, near misses, buzzer-beaters and comebacks. Lumi the anglerfish hosts SpongeBob, Ember the lantern spirit hosts Avatar, Kestrel the scout falcon hosts Attack on Titan, Glimmer the butterfly fairy hosts all the Barbie movies, Corvin the crow hosts The Vampire Diaries, Bitsy the pixel robot hosts Game Shakers, Zap the lightning bolt hosts The Thundermans, Encore the spotlight hosts Victorious, Gadget the hover drone hosts Henry Danger and Mimi the macaron hosts Miraculous. For football, Pip the whistle hosts the Premier League, Kix the boot hosts La Liga, Serie A, the Bundesliga and Ligue 1, Jules the trophy hosts the Champions League and Europa League, and Bola the ball hosts the NPFL, the Euros and the World Cup.
 - **Themes:** the home page looks like a cinema ticket booth. Each show has its own world: underwater (SpongeBob), lanterns at dusk (Avatar), the Walls at dawn (Attack on Titan), a pink fairy-tale sky (Barbie), a moonlit forest (The Vampire Diaries), a neon arcade (Game Shakers), a comic-book city (The Thundermans), a theatre stage (Victorious), a secret base (Henry Danger) and Paris at sunset (Miraculous). Each football quiz has its own stadium and colours: floodlit purple (Premier League), a starry night (Champions League), a Spanish sunset (La Liga), a blue Italian sky (Serie A), a red evening with a yellow wall (Bundesliga), a Riviera night (Ligue 1), green-and-white bunting (NPFL), amber Thursday nights (Europa League), flags of many nations (Euros) and golden hour (World Cup).
 
 Built with Next.js 16, React 19, TypeScript and Supabase. It deploys on Vercel.
@@ -232,7 +233,8 @@ This project was written without being able to run `next build` first, so `next.
 ```
 app/
   page.tsx              home page (ticket booth theme)
-  [show]/page.tsx       one page per quiz, e.g. /spongebob, /premier-league
+  [show]/page.tsx       one page per quiz, e.g. /spongebob, /premier-league, /barbie-swan-lake
+  football/, barbie/    the family pages (/football, /barbie)
   mix/page.tsx          mixed rounds
   manifest.ts           lets phones install the site like an app (icons in public/icons)
   globals.css           all styles, including each show's theme
@@ -245,12 +247,15 @@ components/
   ShowScene.tsx         picks the ticket/menu picture: SeaScene, ScrollScene, or the scenes in Scenes.tsx
   HostBubble.tsx        the host's speech bubble and drawing (Lumi.tsx, Ember.tsx, Hosts.tsx)
   MixApp.tsx            mixed rounds: pick quizzes, then play
+  FamilyPage.tsx        a family's page (/football, /barbie): its daily and its quizzes, in groups
   HubQuizzes.tsx        the home page's quiz list: search, category tabs, Jump back in, the mixed round
   HubStats.tsx, InstallApp.tsx, VotePanel.tsx   home page: streak and badges, install, voting
   ShareBar.tsx, ReportQuestion.tsx, BadgeToast.tsx
   Results.tsx, Leaderboard.tsx, Backdrop.tsx, ...
 lib/
   shows/                one folder per show: questions, host lines, ranks and medals
+  shows/barbie/films/   one file of questions per Barbie movie
+  families.ts           the families (football, Barbie): folder ticket, family page words, groups and pictures
   catalog.ts            every quiz's id and name without its questions (add a line when you add a quiz)
   nickname.ts           the made-up leaderboard names ("Coral Captain 42")
   answer.ts             typo-tolerant answer checking and spoken-answer matching
@@ -303,6 +308,15 @@ In a mixed battle, the host picks the quizzes. Every player then sees each quest
 
 In a team battle, players are put on Team Red and Team Blue in the order they joined, and anyone can switch before the start. The teams are fixed when the battle starts. A rematch keeps the same teams and deals questions that haven't come up yet in that battle.
 
+### Barbie movie questions
+
+Each Barbie movie has its own file in `lib/shows/barbie/films/` (for example `swanlake.ts`), and `lib/shows/barbie/index.ts` lists the films in release order with their years. Every question starts "In <film's name>, …", because the Barbie daily mixes films, and each film keeps at least 12 questions at each level so a round always fills. `tests/v18.test.ts` checks all of this.
+
+To add a film:
+1. Add its questions file and a line in `FILMS` in `lib/shows/barbie/index.ts`.
+2. Add its card (short name, year, picture) and put it in a group in `lib/families.ts`.
+3. Add its line to `lib/catalog.ts` (`npm test` says exactly what's missing).
+
 ### Football questions
 
 The football questions are written by hand, one list per competition:
@@ -318,6 +332,6 @@ To add questions, add lines to the right list and run `npx tsx scripts/football/
   - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
 - **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
-- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, La Liga, Serie A, the Bundesliga, Ligue 1, the NPFL, the UEFA Champions League, the UEFA Europa League, the UEFA European Championship, the FIFA World Cup and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
+- **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie** (a Mattel brand), **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, La Liga, Serie A, the Bundesliga, Ligue 1, the NPFL, the UEFA Champions League, the UEFA Europa League, the UEFA European Championship, the FIFA World Cup and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
 - **Badges, streaks and bests** are kept in the browser on each device. Clearing the browser's data resets them.
 - **Profiles belong to a device.** There are no accounts: the device keeps a secret key that proves the profile is its own, so nobody else can change it. Clearing the browser's data starts a fresh profile.

@@ -17,12 +17,12 @@ import Avatar from './Avatar';
 import { logEvent } from '@/lib/analytics';
 import { recordBattleEnd, type Badge } from '@/lib/badges';
 import { avatarColor, getProfile, queueSync } from '@/lib/profile';
-import { eligible, mixRound, qid } from '@/lib/deck';
+import { eligible, fillLevels, fitLength, mixRound, qid, roundCap } from '@/lib/deck';
 import { burst } from '@/lib/fx';
 import { fitting, line, leadLine } from '@/lib/host';
 import { recordAnswer, rememberName } from '@/lib/online';
 import { randomId, shuffle } from '@/lib/random';
-import { battlePoints, perRound, ROUND_LENGTHS } from '@/lib/scoring';
+import { battlePoints, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
 import { hush, preloadVoicePacks, say, setVoicePack } from '@/lib/speech';
@@ -783,7 +783,7 @@ export default function Battle({
     const qids: string[] = [];
     const opts: string[][] = [];
     const shows: string[] = [];
-    const length = getSettings().length;
+    const length = isMix ? getSettings().length : fitLength(show.questions, 'mcq', getSettings().length);
     if (isMix) {
       const banks = s.mix.map(byId).filter((b): b is ShowConfig => !!b);
       const offsets = banks.map((_, k) => banks.slice(0, k).reduce((n, b) => n + b.questions.length, 0));
@@ -796,17 +796,17 @@ export default function Battle({
         opts.push(shuffle([q.a, ...q.w]));
       }
     } else {
-      const need = perRound(length);
-      ([1, 2, 3] as Difficulty[]).forEach((d, k) => {
-        // questions not played yet in this battle come first
+      // questions not played yet in this battle come first; a small quiz tops up a short level from the others
+      const used = (i: number) => H.played.has(`${show.id}|${qid(show.questions[i])}`);
+      const pools = ([1, 2, 3] as Difficulty[]).map((d) => {
         const pool = shuffle(eligible(show.questions, 'mcq', d));
-        const used = (i: number) => H.played.has(`${show.id}|${qid(show.questions[i])}`);
-        for (const idx of [...pool.filter((i) => !used(i)), ...pool.filter(used)].slice(0, need[k])) {
-          const q = show.questions[idx];
-          qids.push(qid(q));
-          opts.push(shuffle([q.a, ...q.w]));
-        }
+        return [...pool.filter((i) => !used(i)), ...pool.filter(used)];
       });
+      for (const idx of fillLevels(pools, length)) {
+        const q = show.questions[idx];
+        qids.push(qid(q));
+        opts.push(shuffle([q.a, ...q.w]));
+      }
     }
     qids.forEach((id, k) => H.played.add(`${isMix ? shows[k] : show.id}|${id}`));
     H.spec = { qids, opts };
@@ -1207,8 +1207,8 @@ export default function Battle({
               <div className="lengths" role="group" aria-label="Questions in this battle">
                 <span>Questions</span>
                 <div>
-                  {ROUND_LENGTHS.map((n) => (
-                    <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
+                  {ROUND_LENGTHS.filter((n) => isMix || n <= roundCap(show.questions, 'mcq')).map((n) => (
+                    <button key={n} type="button" aria-pressed={(isMix ? settings.length : fitLength(show.questions, 'mcq', settings.length)) === n} onClick={() => updateSettings({ length: n })}>
                       {n}
                     </button>
                   ))}

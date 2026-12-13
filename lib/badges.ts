@@ -30,7 +30,7 @@ export const BADGES: Badge[] = [
   { id: 'daily30', name: 'Month streak', how: 'Play the daily challenge 30 days in a row', icon: 'castle' },
   { id: 'dailyfan', name: 'Daily devotee', how: 'Play 50 daily challenges', icon: 'map' },
   { id: 'surfer', name: 'Channel surfer', how: 'Play 5 different quizzes', icon: 'screen' },
-  { id: 'superfan', name: 'Superfan', how: 'Play every quiz on the site', icon: 'tower' },
+  { id: 'superfan', name: 'Superfan', how: 'Play every quiz on the site (any one football quiz and any one Barbie movie count)', icon: 'tower' },
   { id: 'devoted', name: 'Devoted', how: 'Finish 25 rounds of the same quiz', icon: 'flower' },
   { id: 'rounds50', name: 'Season ticket', how: 'Finish 50 rounds', icon: 'train' },
   { id: 'marathon', name: 'Marathon', how: 'Finish a round of 30 questions', icon: 'boot' },
@@ -137,7 +137,7 @@ function award(s: Stats, id: string, fresh: Badge[]) {
  * Records a finished round and returns any badges earned for the first time.
  * `played` lists the shows the questions came from (more than one in a mixed round).
  */
-export function recordRound(r: RoundResult, questions: { d: number }[], played: string[], allShows: { id: string }[], mix = false, now?: Date): Badge[] {
+export function recordRound(r: RoundResult, questions: { d: number }[], played: string[], allShows: { id: string; family?: string | { id: string } }[], mix = false, now?: Date): Badge[] {
   const s = stats();
   const fresh: Badge[] = [];
   s.shows = [...new Set([...s.shows, ...played])];
@@ -170,7 +170,10 @@ export function recordRound(r: RoundResult, questions: { d: number }[], played: 
   if (streak >= 30) award(s, 'daily30', fresh);
   if (s.days.length >= 50) award(s, 'dailyfan', fresh);
   if (s.shows.length >= 5) award(s, 'surfer', fresh);
-  if (allShows.every((x) => s.shows.includes(x.id))) award(s, 'superfan', fresh);
+  // a family (football, the Barbie movies) counts once: playing any of its quizzes covers it
+  const home = new Map(allShows.map((x) => [x.id, (typeof x.family === 'string' ? x.family : x.family?.id) ?? x.id]));
+  const playedHomes = new Set(s.shows.map((id) => home.get(id) ?? id));
+  if (allShows.length && [...new Set(home.values())].every((h) => playedHomes.has(h))) award(s, 'superfan', fresh);
   if (Math.max(0, ...Object.values(s.per)) >= 25) award(s, 'devoted', fresh);
   if (s.rounds >= 50) award(s, 'rounds50', fresh);
   if (r.total >= 30 && !survival) award(s, 'marathon', fresh);

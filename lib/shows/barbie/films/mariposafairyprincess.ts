@@ -1,0 +1,48 @@
+import type { Question } from '../../../types';
+
+// Barbie: Mariposa & the Fairy Princess (2013). Only what happens on screen.
+export const MARIPOSA_FAIRY_PRINCESS: Question[] = [
+/* ---- Easy ---- */
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what kind of fairy is Mariposa?",a:"A Butterfly Fairy",alt:["butterfly fairy","butterfly"],w:["A Crystal Fairy","A Flower Fairy","A Water Fairy"],p:"butterfly"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what kind of fairies live in Shimmervale?",a:"Crystal Fairies",alt:["crystal fairy","crystal"],w:["Butterfly Fairies","Flower Fairies","Snow Fairies"],p:"gem"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what job does Queen Marabella give Mariposa?",a:"Royal Ambassador",alt:["ambassador","royal ambassador"],w:["Royal Guard","Royal Chef","Queen's Messenger"],p:"crown"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, who is the Crystal Fairy princess Mariposa befriends?",a:"Princess Catania",alt:["catania"],w:["Princess Talayla","Princess Willa","Princess Rayla"],p:"crown"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, who is the villain who attacks Shimmervale?",a:"The Gwyllion",alt:["gwyllion"],w:["Henna","Laverna","Lydia"],p:"mask"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what is Mariposa's home kingdom?",a:"Flutterfield",alt:[],w:["Shimmervale","Fairytopia","Gloss Angeles"],p:"butterfly"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what do Mariposa and Prince Carlos both love?",a:"Reading",alt:["books","read","reading books"],w:["Dancing","Sword fighting","Baking"],p:"book"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what does Mariposa's visit try to bring the two fairy peoples?",a:"Peace",alt:["friendship","peace and friendship"],w:["Treasure","A new queen","More crystals"],p:"heart"},
+/* ---- Tricky ---- */
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what powers and heats everything in Shimmervale?",a:"Crystallites",alt:["crystallite","crystals"],w:["Sunstones","Fire flowers","Flutter Flowers"],p:"gem"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, who is the king of the Crystal Fairies?",a:"King Regellius",alt:["regellius"],w:["King Fremulous","King Randolph","King Kristoff"],p:"crown"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, how long must Mariposa live with the Crystal Fairy royals?",a:"One week",alt:["a week","1 week","week"],w:["One day","A month","A year"],p:"castle"},
+{d:1,q:"In Barbie: Mariposa & the Fairy Princess, what does Prince Carlos give Mariposa to remind her of home?",a:"A Flutter Flower",alt:["flutter flower","a flower","flower"],w:["A book","A necklace","A crystal"],p:"flower"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, who gives Mariposa her first tour of Shimmervale?",a:"Talayla",alt:[],w:["Catania","Willa","Boris"],p:"map"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, who is Mariposa's chittering little companion?",a:"Zee",alt:[],w:["Anu","Boris","Sylvie"],p:"paw"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, what is the most powerful Crystallite called?",a:"The Heartstone",alt:["heartstone","the heart stone"],w:["The Moonstone","The Crystal Crown","The Starstone"],p:"gem"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, what happened to Princess Catania's wings as a child?",a:"They were broken",alt:["broken","both broke","a spell broke them"],w:["They were stolen","They turned to crystal","She was born without them"],p:"butterfly",t:0},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, why does the king banish Mariposa?",a:"She's seen holding a Crystallite",alt:["holding a crystallite","touching a crystallite","a crystallite"],w:["She insulted the queen","She broke the Heartstone","She lied about her name"],p:"gem",t:0},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, who is the Gwyllion's henchman?",a:"Boris",alt:[],w:["Zee","Anu","Gastrous"],p:"mask"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, what is the big royal event Mariposa is invited to?",a:"The Annual Crystal Ball",alt:["crystal ball","the crystal ball","annual crystal ball"],w:["The Flutter Festival","The Royal Wedding","The Winter Parade"],p:"dress"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, who learns to fly again during the battle?",a:"Catania",alt:["princess catania"],w:["Mariposa","Talayla","The Gwyllion"],p:"butterfly"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, what do the heroes destroy in the final battle?",a:"Her staff",alt:["staff","the staff"],w:["Her crown","Her wings","Her mirror"],p:"wand"},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, what did the Butterfly and Crystal Fairies fall out over?",a:"Crystallites",alt:["crystallite","crystals"],w:["A royal wedding","A stolen crown","The Flutter Flowers"],p:"gem",t:0},
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, who are allowed to touch Crystallites?",a:"Only Crystal Fairies",alt:["crystal fairies"],w:["Only royals","Anyone with wings","Only the Gwyllion"],p:"gem",t:0},
+/* ---- Expert ---- */
+{d:2,q:"In Barbie: Mariposa & the Fairy Princess, which Flutterfield lord insists Crystal Fairies are vicious?",a:"Lord Gastrous",alt:["gastrous"],w:["Lord Fremulous","Lord Boris","Lord Regellius"],p:"crown"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, where were Crystallites first discovered?",a:"GlowWater Falls",alt:["glowwater falls","glow water falls"],w:["Rainbow Rocks","The Bewilderness","Crystal Cove"],p:"wave"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, how old is the Crystal Fairies' palace?",a:"Over 4,000 years",alt:["4000 years","over 4000 years","four thousand years"],w:["About 100 years","Around 500 years","A million years"],p:"castle"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, which queen designed much of the Crystal palace?",a:"Queen Safrila",alt:["safrila"],w:["Queen Marabella","Queen Catania","Queen Talayla"],p:"crown"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, which king was the palace built under?",a:"King Fremulous the Fourth",alt:["fremulous","king fremulous"],w:["King Regellius the Second","King Gastrous the Third","King Boris the First"],p:"crown"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, which growling creature stays close to Catania?",a:"Anu",alt:[],w:["Zee","Boris","Sylvie"],p:"paw"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, which greeting of Mariposa's does the Crystal king question?",a:"Hey",alt:[],w:["Hiya","Yo","Greetings"],p:"crown"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, how old was Catania when the Gwyllion's spell hit her?",a:"Eight",alt:["8"],w:["Four","Twelve","Sixteen"],p:"butterfly"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, what did the Gwyllion originally ask the king for?",a:"One Crystallite",alt:["a crystallite","crystallite"],w:["The throne","Catania's wings","The Heartstone"],p:"gem"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, how long has the Gwyllion been preparing her revenge?",a:"Eight years",alt:["8 years","eight"],w:["Two years","A hundred years","One winter"],p:"hourglass"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, what do Mariposa and Catania give each other?",a:"A Crystallite and a Flutter Flower",alt:["a crystallite and a flower","gifts from home"],w:["Matching necklaces","Books","Crowns"],p:"flower",t:0},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, how does the Heartstone work like a candle?",a:"The other Crystallites can be relit from it",alt:["relight the others","the others can be relit"],w:["It melts in heat","It only glows at night","It burns out after a year"],p:"candle",t:0},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, what does Catania do with her wings at the ball to match Mariposa?",a:"Folds them",alt:["fold them","folds her wings"],w:["Paints them","Hides them in a cloak","Takes them off"],p:"butterfly"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, why doesn't Shimmervale's welcome party turn up?",a:"The flying band is too scared",alt:["they re afraid","too afraid","scared"],w:["They got lost","It was raining","The king cancelled it"],p:"note",t:0},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, who sends the Flutter Flower that Carlos hands to Mariposa?",a:"Queen Marabella",alt:["marabella","the queen"],w:["Willa","Lord Gastrous","Talayla"],p:"flower"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, what is on every roof in Shimmervale City?",a:"A Crystallite",alt:["crystallite","crystallites"],w:["A flag","A bell","A Flutter Flower"],p:"house"},
+{d:3,q:"In Barbie: Mariposa & the Fairy Princess, what does Mariposa say when asked about weapons training?",a:"Flutterfield never really fought a battle",alt:["they never fought","no battles"],w:["She's a sword champion","She trained with Henna","She only uses magic"],p:"sword",t:0},
+];

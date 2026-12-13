@@ -1,5 +1,7 @@
-// The home page's quiz list: on the full list, the football quizzes sit behind one Football ticket
-// that opens /football. Searching, or picking a category, shows every matching quiz on its own.
+// The home page's quiz list: on the full list, each family of quizzes (the football competitions, the
+// Barbie movies) sits behind one folder ticket that opens the family's page. Searching shows every
+// matching quiz on its own; picking a category opens small families but keeps big ones folded.
+import { FAMILIES, familyInfo } from './families';
 import type { Group } from './shows';
 import type { ThemeId } from './types';
 
@@ -10,18 +12,35 @@ export interface QuizCard {
   theme: ThemeId;
   group: Group;
   words: string;
+  /** The quiz's family, if it has one ("football", "barbie"). */
+  family?: string;
 }
 
-/** The Football ticket's id: it opens /football instead of a quiz. */
-export const FOOTBALL_FOLDER = 'football';
+/** A family this size or smaller opens up when its category chip is picked (football's ten do). */
+export const UNFOLD_MAX = 12;
 
-export const isFootball = (q: Pick<QuizCard, 'kind'>) => q.kind.startsWith('Football');
+/** Whether a ticket is a family's folder (it opens /<family> instead of a quiz). */
+export const isFolder = (id: string) => FAMILIES.some((f) => f.id === id);
 
-/** The list as shown: football folded into one ticket, at the end, unless the player is searching or filtering. */
-export function foldFootball(shown: QuizCard[], searching: boolean): QuizCard[] {
-  if (searching || !shown.some(isFootball)) return shown;
-  return [
-    ...shown.filter((q) => !isFootball(q)),
-    { id: FOOTBALL_FOLDER, name: 'Football', kind: '10 competitions · Premier League to the World Cup', theme: 'floodlit', group: 'Football', words: '' },
-  ];
+/**
+ * The list as shown: each family folded into one ticket where its first quiz would be, unless the
+ * player is searching by name (or picked a category and the family is small).
+ */
+export function foldFamilies(shown: QuizCard[], query: boolean, category: boolean): QuizCard[] {
+  if (query) return shown;
+  const sizes = new Map<string, number>();
+  for (const q of shown) if (q.family) sizes.set(q.family, (sizes.get(q.family) ?? 0) + 1);
+  const out: QuizCard[] = [];
+  const placed = new Set<string>();
+  for (const q of shown) {
+    const info = familyInfo(q.family);
+    if (!info || (category && (sizes.get(info.id) ?? 0) <= UNFOLD_MAX)) {
+      out.push(q);
+      continue;
+    }
+    if (placed.has(info.id)) continue;
+    placed.add(info.id);
+    out.push({ id: info.id, name: info.name, kind: info.blurb, theme: info.theme, group: info.group, words: '', family: info.id });
+  }
+  return out;
 }

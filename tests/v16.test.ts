@@ -3,27 +3,29 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { foldFootball, FOOTBALL_FOLDER, type QuizCard } from '../lib/hublist';
+import { foldFamilies, isFolder, type QuizCard } from '../lib/hublist';
 import { dailyQuizzes } from '../lib/dailylist';
 import { dailyStatuses } from '../lib/streaks';
 import { groupOf, SEARCH_WORDS, SHOWS } from '../lib/shows';
 
 const ROOT = resolve(__dirname, '..');
-const cards: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '' }));
+const cards: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '', family: s.family?.id }));
 
 test('the full list shows one Football ticket, at the end, instead of ten', () => {
-  const list = foldFootball(cards, false);
+  const list = foldFamilies(cards, false, false);
   const football = cards.filter((c) => c.kind.startsWith('Football'));
   assert.equal(football.length, 10);
-  assert.equal(list.length, cards.length - 10 + 1);
-  assert.equal(list[list.length - 1].id, FOOTBALL_FOLDER);
+  assert.equal(list[list.length - 1].id, 'football');
+  assert.ok(isFolder(list[list.length - 1].id));
   assert.ok(!list.some((c) => c.kind.startsWith('Football · ')));
 });
 
-test('searching or picking a category shows each football quiz on its own', () => {
-  assert.deepEqual(foldFootball(cards, true), cards);
-  const onlyShows = cards.filter((c) => !c.kind.startsWith('Football'));
-  assert.deepEqual(foldFootball(onlyShows, false), onlyShows, 'no Football ticket when no football matches');
+test('searching shows each football quiz on its own, and so does the Football category', () => {
+  assert.deepEqual(foldFamilies(cards, true, false), cards);
+  const footballOnly = cards.filter((c) => c.group === 'Football');
+  assert.deepEqual(foldFamilies(footballOnly, false, true), footballOnly);
+  const onlyShows = cards.filter((c) => !c.family);
+  assert.deepEqual(foldFamilies(onlyShows, false, false), onlyShows, 'no folder tickets when no family matches');
 });
 
 test('the dailies list works from the short list the server sends', () => {
@@ -65,7 +67,7 @@ function reaches(start: string, target: string): string[] | null {
 
 test("the home page's browser code doesn't download the questions", () => {
   const target = join(ROOT, 'lib/shows/index.ts');
-  for (const c of ['HubDailies', 'HubQuizzes', 'HubStats', 'PlayNow', 'InstallApp', 'VotePanel', 'FootballDaily']) {
+  for (const c of ['HubDailies', 'HubQuizzes', 'HubStats', 'PlayNow', 'InstallApp', 'VotePanel', 'FamilyDaily']) {
     const path = reaches(join(ROOT, `components/${c}.tsx`), target);
     assert.equal(path, null, `${c} pulls in the question banks via ${path?.join(' → ')}`);
   }

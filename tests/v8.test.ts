@@ -39,7 +39,9 @@ test('survival deals every multiple-choice question once, getting harder', () =>
     assert.equal(new Set(deck).size, deck.length, `${show.id} repeats`);
     const firstTen = deck.slice(0, 10).map((i) => show.questions[i].d);
     assert.ok(firstTen.slice(0, 5).every((d) => d === 1), `${show.id} starts easy`);
-    const middle = deck.slice(13, 43).map((i) => show.questions[i].d);
+    // a small quiz (one Barbie film) runs out of hard questions early and ends on its spare easy ones
+    const spareEasy = Math.max(0, eligible(show.questions, 'mcq', 1).length - 5);
+    const middle = deck.slice(13, Math.min(43, deck.length - spareEasy)).map((i) => show.questions[i].d);
     assert.ok(middle.filter((d) => d === 3).length >= middle.length / 2, `${show.id} gets harder`);
   }
 });

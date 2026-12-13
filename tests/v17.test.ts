@@ -7,7 +7,7 @@ import { SHOWS } from '../lib/shows';
 test('lib/catalog.ts lists every quiz, in order, with its name', () => {
   assert.deepEqual(
     QUIZ_LIST,
-    SHOWS.map((s) => ({ id: s.id, name: s.name })),
+    SHOWS.map((s) => (s.family ? { id: s.id, name: s.name, family: s.family.id } : { id: s.id, name: s.name })),
     'lib/catalog.ts is out of date: add or rename the quiz there too',
   );
 });

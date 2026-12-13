@@ -1,10 +1,10 @@
 'use client';
 // The home page's quiz list: a search bar and category chips that stay at the top while you scroll,
-// and two tickets a row on phones. The football quizzes sit behind one Football ticket (see lib/hublist.ts).
+// and two tickets a row on phones. Each family (football, the Barbie movies) sits behind one folder ticket (see lib/hublist.ts).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import ShowScene from './ShowScene';
-import { FOOTBALL_FOLDER, foldFootball, type QuizCard } from '@/lib/hublist';
+import { foldFamilies, isFolder, type QuizCard } from '@/lib/hublist';
 import type { Group } from '@/lib/shows';
 
 export type { QuizCard };
@@ -40,7 +40,7 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
     .map(({ q }) => q);
   const counts = useMemo(() => Object.fromEntries(groups.map((g) => [g, quizzes.filter((q) => q.group === g).length])), [groups, quizzes]);
   const searching = words.length > 0 || group !== 'All';
-  const listed = foldFootball(shown, searching);
+  const listed = foldFamilies(shown, words.length > 0, group !== 'All');
 
   const pick = (g: Group | 'All') => {
     setGroup(g);
@@ -100,7 +100,7 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
       {shown.length ? (
         <div className="tickets mini">
           {listed.map((s) => (
-            <Link key={s.id} className={`ticket${s.id === FOOTBALL_FOLDER ? ' folder' : ''}`} href={`/${s.id}`}>
+            <Link key={s.id} className={`ticket${isFolder(s.id) ? ' folder' : ''}`} href={`/${s.id}`}>
               <span className="art">
                 <ShowScene theme={s.theme} uid={`ticket-${s.id}`} />
               </span>

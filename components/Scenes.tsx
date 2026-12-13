@@ -53,7 +53,8 @@ export function WallScene({ uid }: { uid: string }) {
 }
 
 /** Dreamland: a pink castle under a rainbow, with sparkles and butterflies. */
-export function DreamScene({ uid }: { uid: string }) {
+/** `bare` leaves out the castle, for a family card that puts its own picture in the middle. */
+export function DreamScene({ uid, bare = false }: { uid: string; bare?: boolean }) {
   const sky = `dsky-${uid}`;
   const sparkle = (x: number, y: number, r: number) => (
     <path key={`${x}-${y}`} d={`M${x} ${y - r}l${r * 0.3} ${r * 0.7} ${r * 0.7} ${r * 0.3}-${r * 0.7} ${r * 0.3}-${r * 0.3} ${r * 0.7}-${r * 0.3}-${r * 0.7}-${r * 0.7}-${r * 0.3} ${r * 0.7}-${r * 0.3}z`} fill="#fff" />
@@ -78,7 +79,7 @@ export function DreamScene({ uid }: { uid: string }) {
         <ellipse cx="80" cy="250" rx="70" ry="24" />
         <ellipse cx="400" cy="256" rx="80" ry="26" />
       </g>
-      {place('castle', 160, 92, 1.35)}
+      {bare ? null : place('castle', 160, 92, 1.35)}
       <path d="M0 290q120-26 240-8t240-6v44H0z" fill="#ffd0e6" />
       {place('butterfly', 60, 80, 0.4)}
       {place('butterfly', 380, 120, 0.32)}

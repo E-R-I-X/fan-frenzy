@@ -1,0 +1,48 @@
+import type { Question } from '../../../types';
+
+// Barbie: The Pearl Princess (2014). Only what happens on screen.
+export const PEARL_PRINCESS: Question[] = [
+/* ---- Easy ---- */
+{d:1,q:"In Barbie: The Pearl Princess, what is Barbie's character called?",a:"Lumina",alt:[],w:["Merliah","Elina","Isla"],p:"shell"},
+{d:1,q:"In Barbie: The Pearl Princess, what kind of creature is Lumina?",a:"A mermaid",alt:["mermaid"],w:["A fairy","A sea witch","A dolphin"],p:"shell"},
+{d:1,q:"In Barbie: The Pearl Princess, what can Lumina magically control?",a:"Pearls",alt:["pearl","pearl magic"],w:["Waves","Fish","Coral"],p:"gem"},
+{d:1,q:"In Barbie: The Pearl Princess, who is Lumina's close little companion?",a:"Kuda",alt:[],w:["Spike","Delphin","Murray"],p:"paw"},
+{d:1,q:"In Barbie: The Pearl Princess, who is the main villain?",a:"Caligo",alt:[],w:["Scylla","Murray","Fergie"],p:"mask"},
+{d:1,q:"In Barbie: The Pearl Princess, who does Lumina turn out to be?",a:"The lost princess",alt:["a princess","the princess","lost princess"],w:["A sea witch","Caligo's niece","A dolphin in disguise"],p:"crown"},
+{d:1,q:"In Barbie: The Pearl Princess, what big event does Lumina sneak off to?",a:"A royal ball",alt:["the royal ball","ball","a ball"],w:["A wedding","A race","A concert"],p:"dress"},
+{d:1,q:"In Barbie: The Pearl Princess, what job does Lumina get in the city?",a:"Hair stylist",alt:["stylist","a stylist","hairdresser"],w:["Baker","Palace guard","Singer"],p:"brush"},
+/* ---- Tricky ---- */
+{d:1,q:"In Barbie: The Pearl Princess, who raised Lumina on the reef?",a:"Her aunt Scylla",alt:["scylla","aunt scylla"],w:["Queen Lorelei","Madame Ruckus","Cora"],p:"house"},
+{d:1,q:"In Barbie: The Pearl Princess, what does Scylla sell?",a:"Potions",alt:["potion"],w:["Pearls","Hats","Seaweed cakes"],p:"goblet"},
+{d:1,q:"In Barbie: The Pearl Princess, what kingdom is the royal ball held in?",a:"Seagundia",alt:[],w:["Oceana","Atlantica","Meribella"],p:"castle"},
+{d:1,q:"In Barbie: The Pearl Princess, who are the king and queen?",a:"King Nereus and Queen Lorelei",alt:["nereus and lorelei"],w:["King Neptune and Queen Calissa","King Triton and Queen Marina","King Reginald and Queen Isabella"],p:"crown",t:0},
+{d:2,q:"In Barbie: The Pearl Princess, what does Caligo want for his son?",a:"To be crowned king",alt:["the crown","to be king","the throne"],w:["To marry Lumina","To run the salon","To become a botanist"],p:"crown",t:0},
+{d:2,q:"In Barbie: The Pearl Princess, what does Caligo's son want to be instead of king?",a:"A botanist",alt:["botanist","a plant scientist"],w:["A chef","A singer","A sea captain"],p:"sprig"},
+{d:2,q:"In Barbie: The Pearl Princess, what kind of fish is Spike?",a:"A stonefish",alt:["stonefish"],w:["A pufferfish","A clownfish","A swordfish"],p:"paw"},
+{d:2,q:"In Barbie: The Pearl Princess, what kind of animal is Delphin?",a:"A dolphin",alt:["dolphin"],w:["A whale","A seal","A shark"],p:"whale"},
+{d:2,q:"In Barbie: The Pearl Princess, who runs the salon Lumina works at?",a:"Madame Ruckus",alt:["ruckus"],w:["Madame Carp","Scylla","Queen Lorelei"],p:"brush"},
+{d:2,q:"In Barbie: The Pearl Princess, what kind of creature is Madame Ruckus?",a:"An octopus",alt:["octopus"],w:["A crab","A jellyfish","A seahorse"],p:"octopus"},
+{d:2,q:"In Barbie: The Pearl Princess, who does Caligo hire to poison the king?",a:"Scylla",alt:[],w:["Murray","Madame Ruckus","Delphin"],p:"goblet"},
+{d:2,q:"In Barbie: The Pearl Princess, what is the royal medallion at the ball called?",a:"The Pearl of the Sea",alt:["pearl of the sea"],w:["The Ocean Heart","The Coral Crown","The Moon Shell"],p:"gem"},
+{d:2,q:"In Barbie: The Pearl Princess, what kind of creature is Murray, Caligo's henchman?",a:"An eel",alt:["eel"],w:["A shark","A crab","A squid"],p:"mask"},
+{d:2,q:"In Barbie: The Pearl Princess, which animal guides Lumina and Kuda on their journey?",a:"A narwhal",alt:["narwhal"],w:["A whale shark","A turtle","A manta ray"],p:"whale"},
+{d:2,q:"In Barbie: The Pearl Princess, what does Scylla secretly do instead of harming baby Lumina?",a:"Raises her",alt:["raised her","she raised her","looks after her"],w:["Sends her to the king","Hides her in a shell","Turns her into a fish"],p:"heart",t:0},
+{d:2,q:"In Barbie: The Pearl Princess, who knows the plant that cures Scylla's poison?",a:"Fergie",alt:["fergus","fergis","caligo s son"],w:["Madame Ruckus","Delphin","Queen Lorelei"],p:"sprig"},
+{d:2,q:"In Barbie: The Pearl Princess, what does Scylla warn Lumina to keep secret?",a:"Her pearl powers",alt:["her powers","pearl magic","her magic"],w:["Her real name","Her singing","Where they live"],p:"gem"},
+/* ---- Expert ---- */
+{d:3,q:"In Barbie: The Pearl Princess, what is Caligo's son called?",a:"Fergie",alt:["fergus","fergis"],w:["Fergal","Freddie","Felix"],p:"crown"},
+{d:3,q:"In Barbie: The Pearl Princess, what poison is the king meant to drink?",a:"Merberry nectar",alt:["merberry","merberry nectar"],w:["Inkweed tea","Coral juice","Sulphur sap"],p:"goblet"},
+{d:3,q:"In Barbie: The Pearl Princess, which flower is the antidote for Scylla's poison?",a:"The sulphur lily",alt:["sulphur lily","sulfur lily"],w:["The sea rose","The moon lily","The kelp blossom"],p:"flower"},
+{d:3,q:"In Barbie: The Pearl Princess, what is the salon called?",a:"Salon Du Mer",alt:["salon du mer"],w:["Shell Shock","Coral Curls","Pearl Parlour"],p:"brush"},
+{d:3,q:"In Barbie: The Pearl Princess, who are Lumina's two salon co-workers?",a:"Cora and Sandrine",alt:["sandrine and cora"],w:["Ann and Nan","Jenna and Samantha","Rayna and Zia"],p:"brush",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what does Delphin insist about his name?",a:"It's Delphin, not Dolphin",alt:["not dolphin","delphin not dolphin"],w:["It rhymes with muffin","It's French for king","It has three Fs"],p:"whale",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what are Murray's two eel sidekicks called?",a:"Garth and Wormwood",alt:["wormwood and garth"],w:["Flotsam and Jetsam","Whiff and Sniff","Nick and Nack"],p:"mask",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what time is the royal ball?",a:"8 p.m. on Saturday",alt:["8","8pm","eight","saturday"],w:["Noon on Sunday","Midnight on Friday","6 p.m. on Monday"],p:"moon",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, how old is Lumina?",a:"About 17",alt:["17","seventeen"],w:["12","21","15"],p:"shell"},
+{d:3,q:"In Barbie: The Pearl Princess, what does Lumina travel through that starts to collapse?",a:"The skeleton of a giant sea beast",alt:["a skeleton","skeleton","a sea beast"],w:["A sunken ship","An ice cave","A coral tunnel"],p:"whale",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what does Murray threaten to say about Scylla if she refuses?",a:"That she killed the princess",alt:["she killed the princess"],w:["That she stole the crown","That she's a mermaid","That she poisoned the queen"],p:"mask",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what does Caligo plan for the king's toast?",a:"That he gives Fergie the Pearl of the Sea, toasts him and drinks the poison",alt:["poison his toast","the poisoned toast"],w:["That he sings a song","That he names Lumina queen","That he ends the ball early"],p:"goblet",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what happened to the king and queen's daughter years ago?",a:"She was lost",alt:["lost","she went missing","she disappeared"],w:["She became a witch","She moved to land","She married Caligo"],p:"crown",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, what does Lumina use her pearls to do when the eels capture her?",a:"Make the eels fight each other",alt:["make them fight","the eels fight"],w:["Put them to sleep","Turn them pink","Tie them in knots"],p:"gem",t:0},
+{d:3,q:"In Barbie: The Pearl Princess, how many sulphur lily petals are needed for the antidote?",a:"Two",alt:["2"],w:["One","Five","Ten"],p:"flower"},
+];

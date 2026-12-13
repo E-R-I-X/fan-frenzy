@@ -39,7 +39,7 @@ test('quizzes without a family need enough questions for a daily challenge', () 
     else assert.equal(hasDaily(s), s.questions.length >= DAILY_MIN, s.id);
   }
   // every quiz that had a daily before still has one
-  for (const id of ['spongebob', 'avatar', 'attack-on-titan', 'barbie', 'the-vampire-diaries', 'game-shakers', 'the-thundermans', 'victorious', 'henry-danger', 'miraculous'])
+  for (const id of ['spongebob', 'avatar', 'attack-on-titan', 'barbie-rapunzel', 'the-vampire-diaries', 'game-shakers', 'the-thundermans', 'victorious', 'henry-danger', 'miraculous'])
     assert.ok(hasDaily(getShow(id)!), id);
   const tiny = { id: 'one-film', questions: Array.from({ length: 100 }, () => ({ d: 1 as const, q: 'x', a: 'y', w: ['a', 'b', 'c'], p: 'star' })) };
   assert.equal(hasDaily(tiny), false);

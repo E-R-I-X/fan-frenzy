@@ -1,0 +1,48 @@
+import type { Question } from '../../../types';
+
+// Barbie: Star Light Adventure (2016). Only what happens on screen.
+export const STAR_LIGHT: Question[] = [
+/* ---- Easy ---- */
+{d:1,q:"In Barbie: Star Light Adventure, what is wrong with the stars?",a:"They're slowing down and stopping",alt:["they stopped","stopping","slowing down","they stop moving"],w:["They're turning red","They're falling","They're too bright"],p:"star",t:0},
+{d:1,q:"In Barbie: Star Light Adventure, what is Barbie's shape-changing pet called?",a:"Pupcorn",alt:[],w:["Sparkles","Comet","Twinkle"],p:"paw"},
+{d:1,q:"In Barbie: Star Light Adventure, what is Barbie brilliant at riding?",a:"A hoverboard",alt:["hoverboard","hoverboards"],w:["A unicorn","A rocket","A dragon"],p:"star"},
+{d:1,q:"In Barbie: Star Light Adventure, which prince is on the team?",a:"Prince Leo",alt:["leo"],w:["Prince Liam","Prince Kieran","Prince Nalu"],p:"crown"},
+{d:1,q:"In Barbie: Star Light Adventure, what does Barbie hear at the heart of the galaxy as the stars return?",a:"A song",alt:["song","music","singing"],w:["A roar","A bell","Silence"],p:"note"},
+{d:1,q:"In Barbie: Star Light Adventure, what does the king make Barbie at the end?",a:"A princess",alt:["princess"],w:["A queen","A general","An ambassador"],p:"crown"},
+{d:1,q:"In Barbie: Star Light Adventure, who gathers a team to save the stars?",a:"King Constantine",alt:["constantine"],w:["King Regellius","Prince Leo","Artemis"],p:"crown"},
+{d:1,q:"In Barbie: Star Light Adventure, what is Barbie's home?",a:"A planet",alt:["planet","para den"],w:["An island","A castle","A spaceship"],p:"globe"},
+/* ---- Tricky ---- */
+{d:1,q:"In Barbie: Star Light Adventure, what is Barbie's home planet called?",a:"Para-Den",alt:["paraden","para den"],w:["Oppa-Irri","Kumai","Tagra"],p:"globe"},
+{d:1,q:"In Barbie: Star Light Adventure, where do Barbie and her father live?",a:"On a wildlife preserve",alt:["wildlife preserve","animal preserve","a preserve"],w:["In a palace","On a spaceship","In a city tower"],p:"tree"},
+{d:1,q:"In Barbie: Star Light Adventure, why are the stars said to be slowing?",a:"People stopped looking up at them",alt:["nobody looks up","people stopped looking"],w:["A comet hit them","The king's machine broke","They ran out of fuel"],p:"star",t:0},
+{d:1,q:"In Barbie: Star Light Adventure, which champion hoverboarder is paired with Barbie?",a:"Sal-Lee",alt:["sallee","sal lee"],w:["Jackie-Lou","Kareena","Sheena"],p:"medal"},
+{d:2,q:"In Barbie: Star Light Adventure, what are the twins with gravity powers called?",a:"Sheena and Kareena",alt:["kareena and sheena"],w:["Gaia and Maia","Ann and Nan","Hadley and Isla"],p:"mirror",t:0},
+{d:2,q:"In Barbie: Star Light Adventure, what does Prince Leo do on the team?",a:"Pilots the ship",alt:["pilot","he flies the ship","pilot and engineer"],w:["Cooks","Sings","Draws maps"],p:"plane"},
+{d:2,q:"In Barbie: Star Light Adventure, what is the machine meant to shock the stars back into order called?",a:"The Stat-o-Tron",alt:["stat o tron","stattotron","statotron"],w:["The Star-o-Matic","The Galaxy Grid","The Twinkle Engine"],p:"bolt"},
+{d:2,q:"In Barbie: Star Light Adventure, what does Barbie do with the starlian the team captures?",a:"Lets it go",alt:["frees it","sets it free","release it"],w:["Keeps it as a pet","Rides it","Gives it to the king"],p:"star",t:0},
+{d:2,q:"In Barbie: Star Light Adventure, what happens to Barbie after she frees the starlian?",a:"She's taken off the mission",alt:["dismissed","released from the mission","kicked off the team","taken off the team"],w:["She's made queen","She's given a medal","She's turned to stone"],p:"crown",t:0},
+{d:2,q:"In Barbie: Star Light Adventure, what does the starlian help the ship get through?",a:"Magnetic storms",alt:["storms","the storms","magnetic storm"],w:["Asteroid fields","Black holes","Meteor showers"],p:"cloud"},
+{d:2,q:"In Barbie: Star Light Adventure, what job is Barbie given when she's brought back?",a:"Team leader",alt:["leader","the leader"],w:["Ship's cook","Navigator","Royal guard"],p:"medal"},
+{d:2,q:"In Barbie: Star Light Adventure, whose song does Barbie sing for her friends before launch?",a:"Her mother's",alt:["her mom s","her mother s song","mother"],w:["Her father's","The king's","Leo's"],p:"note"},
+{d:2,q:"In Barbie: Star Light Adventure, what does Pupcorn grow that stops it flying?",a:"Whiskers and a tail",alt:["a tail","whiskers","tail"],w:["Antlers","Fins","A shell"],p:"cat"},
+{d:2,q:"In Barbie: Star Light Adventure, what does Barbie build for Pupcorn?",a:"A machine to help it fly",alt:["a flying machine","machine","something to help it fly"],w:["A spaceship bed","A star collar","A hoverboard"],p:"bolt",t:0},
+/* ---- Expert ---- */
+{d:2,q:"In Barbie: Star Light Adventure, what did Barbie's mother call her?",a:"Little starlight",alt:["starlight","my little starlight"],w:["Little comet","Star princess","Moonbeam"],p:"star"},
+{d:2,q:"In Barbie: Star Light Adventure, which twin makes things light?",a:"Kareena",alt:[],w:["Sheena","Sal-Lee","Jackie-Lou"],p:"cloud"},
+{d:3,q:"In Barbie: Star Light Adventure, which twin makes things heavy?",a:"Sheena",alt:[],w:["Kareena","Sal-Lee","Jackie-Lou"],p:"rock"},
+{d:3,q:"In Barbie: Star Light Adventure, which planet are the gravity twins from?",a:"Tagra",alt:[],w:["Kumai","Upper Plope","Para-Den"],p:"globe"},
+{d:3,q:"In Barbie: Star Light Adventure, where is Sal-Lee from?",a:"Upper Plope",alt:[],w:["Lower Van-Tu","Tagra","Kumai"],p:"globe"},
+{d:3,q:"In Barbie: Star Light Adventure, which planet is Prince Leo prince of?",a:"Kumai",alt:[],w:["Tagra","Para-Den","Upper Plope"],p:"crown"},
+{d:3,q:"In Barbie: Star Light Adventure, where is the king's castle?",a:"Oppa-Irri",alt:["oppa irri","oppairri"],w:["Para-Den","Kumai","Lower Van-Tu"],p:"castle"},
+{d:3,q:"In Barbie: Star Light Adventure, what does Barbie's father give her for the gala?",a:"Her mother's dress",alt:["a dress","mother s dress","her mom s dress"],w:["A crown","A hoverboard","A telescope"],p:"dress"},
+{d:3,q:"In Barbie: Star Light Adventure, what keepsake of her mother's does Barbie wear?",a:"A locket",alt:["locket","her locket"],w:["A ring","A tiara","A bracelet"],p:"heart"},
+{d:3,q:"In Barbie: Star Light Adventure, who leads the mission briefings for the king?",a:"Artemis",alt:[],w:["Leo","Sal-Lee","Jackie-Lou"],p:"book"},
+{d:3,q:"In Barbie: Star Light Adventure, what does an ancient prophecy say can restore the stars?",a:"Someone with the heart of a leader",alt:["heart of a leader","a leader"],w:["A royal crown","The oldest star","A golden comet"],p:"book",t:0},
+{d:3,q:"In Barbie: Star Light Adventure, who wins the training race?",a:"Sal-Lee",alt:["sallee","sal lee"],w:["Barbie","Leo","Kareena"],p:"medal"},
+{d:3,q:"In Barbie: Star Light Adventure, which orbs does the team avoid in the orb fields?",a:"The pink ones",alt:["pink","pink orbs"],w:["The blue ones","The gold ones","The green ones"],p:"bubbles"},
+{d:3,q:"In Barbie: Star Light Adventure, what's missing inside the central planet?",a:"Gravity",alt:["no gravity"],w:["Light","Air","Sound"],p:"globe"},
+{d:3,q:"In Barbie: Star Light Adventure, who admits she's terrified of failing the night before launch?",a:"Sal-Lee",alt:["sallee","sal lee"],w:["Kareena","Jackie-Lou","Sheena"],p:"heart"},
+{d:3,q:"In Barbie: Star Light Adventure, what is the ship's protective shield called?",a:"The Velocity Impact Shield",alt:["velocity impact shield"],w:["The Star Barrier","The Light Dome","The Hyper Guard"],p:"ship"},
+{d:3,q:"In Barbie: Star Light Adventure, where is the team trying to reach?",a:"The heart of the galaxy",alt:["the central planet","heart of the galaxy","center of the galaxy"],w:["The edge of the universe","The sun","The moon of Para-Den"],p:"map"},
+{d:3,q:"In Barbie: Star Light Adventure, where had Barbie competed as a hoverboarder?",a:"The galactic playoffs",alt:["galactic playoffs","the playoffs"],w:["The Star Cup","The Moon Games","The Comet Classic"],p:"medal"},
+];

@@ -15,7 +15,7 @@ export default async function Image({ params }: { params: Promise<{ show: string
   const s = getShow(show);
   return ogImage({
     theme: s?.theme ?? 'hub',
-    kicker: s?.kind.startsWith('Football') ? 'Football quiz' : 'Fan quiz',
+    kicker: s?.kind.startsWith('Football') ? 'Football quiz' : s?.family?.id === 'barbie' ? 'Barbie movie quiz' : 'Fan quiz',
     title: s ? `${s.name} quiz` : 'Fan Frenzy quiz',
     subtitle: 'Easy to expert · a new daily every day',
     pill: 'How well do you know it? Play free',

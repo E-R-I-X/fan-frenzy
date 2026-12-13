@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function Hub() {
-  const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '' }));
+  const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '', family: s.family?.id }));
   return (
     <div className="app" data-theme="hub">
       <Backdrop theme="hub" />

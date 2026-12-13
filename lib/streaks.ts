@@ -19,6 +19,8 @@ export interface DailyQuiz {
 /** A quiz's name without its subtitle: "Avatar: The Last Airbender" → "Avatar". */
 export function shortName(name: string): string {
   const short = name.split(':')[0].trim();
+  // "Barbie: Princess Charm School" keeps its whole name (every Barbie film starts with Barbie)
+  if (short === 'Barbie') return name;
   return short === 'SpongeBob SquarePants' ? 'SpongeBob' : short;
 }
 

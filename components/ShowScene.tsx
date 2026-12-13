@@ -4,14 +4,14 @@ import ScrollScene from './ScrollScene';
 import SeaScene from './SeaScene';
 
 /** The picture for a show's ticket and menu, matched to its theme. */
-export default function ShowScene({ theme, uid }: { theme: ThemeId; uid: string }) {
+export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId; uid: string; bare?: boolean }) {
   switch (theme) {
     case 'scroll':
       return <ScrollScene uid={uid} />;
     case 'wall':
       return <WallScene uid={uid} />;
     case 'dream':
-      return <DreamScene uid={uid} />;
+      return <DreamScene uid={uid} bare={bare} />;
     case 'night':
       return <NightScene uid={uid} />;
     case 'arcade':

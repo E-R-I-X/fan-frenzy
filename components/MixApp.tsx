@@ -129,8 +129,9 @@ export default function MixApp() {
   };
 
   const groups: { title: string; shows: ShowConfig[] }[] = [
-    { title: 'Cartoons, movies & TV', shows: SHOWS.filter((s) => !s.kind.startsWith('Football')) },
-    { title: 'Football', shows: SHOWS.filter((s) => s.kind.startsWith('Football')) },
+    { title: 'Cartoons, anime & TV', shows: SHOWS.filter((s) => !s.family) },
+    { title: 'Barbie movies', shows: SHOWS.filter((s) => s.family?.id === 'barbie') },
+    { title: 'Football', shows: SHOWS.filter((s) => s.family?.id === 'football') },
   ];
 
   return (

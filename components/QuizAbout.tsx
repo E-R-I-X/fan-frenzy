@@ -1,6 +1,7 @@
 // The bottom of each quiz page: what the quiz is, three sample questions to try, and a short FAQ.
 // It's the same for everyone (no saved data), so it's in the page's HTML for search engines too.
 import { dailySet } from '@/lib/deck';
+import { filmOrShow } from '@/lib/families';
 import { hasDaily } from '@/lib/family';
 import { hashString } from '@/lib/random';
 import { shortName } from '@/lib/streaks';
@@ -30,7 +31,7 @@ export default function QuizAbout({ show }: { show: ShowConfig }) {
       <p>
         {football
           ? `Questions on ${show.place}: headline matches, goals, transfers, coaches and records, checked against the record books.`
-          : `Questions from ${show.place}, written for fans and all from the show itself.`}{' '}
+          : `Questions from ${show.place}, written for fans and all from the ${filmOrShow(show)} itself.`}{' '}
         Every round starts easy and ends at expert, so there&apos;s something for new fans and for the ones who know every detail.
         {daily ? ` The daily challenge gives everyone the same 10 questions each day, with one try and a leaderboard.` : ''}
       </p>

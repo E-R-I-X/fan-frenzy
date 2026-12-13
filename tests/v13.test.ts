@@ -16,7 +16,7 @@ test('every quiz sits in one of the home page categories', () => {
   assert.equal(by['the-vampire-diaries'], 'TV');
   assert.equal(by.spongebob, 'Cartoons');
   assert.equal(by.miraculous, 'Cartoons');
-  assert.equal(by.barbie, 'Movies');
+  assert.equal(by['barbie-swan-lake'], 'Movies');
   for (const id of Object.keys(SEARCH_WORDS)) assert.ok(SHOWS.some((s) => s.id === id), `search words for unknown quiz ${id}`);
 });
 

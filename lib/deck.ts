@@ -3,7 +3,7 @@
 // A third of each show's questions are kept for the daily challenge and never dealt anywhere else.
 import { load, save } from './storage';
 import { hashString, shuffle } from './random';
-import { perRound, ROUND_SIZE } from './scoring';
+import { perRound, ROUND_LENGTHS, ROUND_SIZE } from './scoring';
 import type { Difficulty, Mode, Question } from './types';
 
 const KEY = 'ff-seen';
@@ -87,12 +87,45 @@ export function eligible(questions: Question[], mode: Mode, d: Difficulty, from:
   return out;
 }
 
+/** How many questions one round of this quiz can hold in this mode (the daily's share is kept apart). */
+export function roundCap(questions: Question[], mode: Mode): number {
+  return ([1, 2, 3] as Difficulty[]).reduce((n, d) => n + eligible(questions, mode, d).length, 0);
+}
+
+/**
+ * The round length to play: the one picked, or, for a quiz too small for it (one Barbie film has about
+ * 40 questions), the longest length that quiz can fill.
+ */
+export function fitLength(questions: Question[], mode: Mode, n: number): number {
+  const cap = roundCap(questions, mode);
+  if (n <= cap) return n;
+  const fits = ROUND_LENGTHS.filter((l) => l <= cap);
+  return fits.length ? fits[fits.length - 1] : cap;
+}
+
+/**
+ * Fills a round from three pools (easy, tricky, expert), each already in the order to deal from. Each level
+ * gives its share; if one runs short (a small quiz), the others make up the difference. Easy first.
+ */
+export function fillLevels(pools: number[][], length: number): number[] {
+  const need = perRound(length);
+  const taken = pools.map((p, i) => p.slice(0, need[i]));
+  let short = length - taken.reduce((n, t) => n + t.length, 0);
+  for (const i of [1, 2, 0]) {
+    if (short <= 0) break;
+    const extra = pools[i].slice(taken[i].length, taken[i].length + short);
+    taken[i].push(...extra);
+    short -= extra.length;
+  }
+  return taken.flat();
+}
+
 /** Deals a round of fresh questions, easy first. Reshuffles a difficulty only when it's used up. */
 export function drawRound(show: string, questions: Question[], mode: Mode, rand: () => number = Math.random, length: number = ROUND_SIZE): number[] {
   const seen = seenSet(show);
-  const round: number[] = [];
-  const need = perRound(length);
-  ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
+  const n = fitLength(questions, mode, length);
+  const need = perRound(n);
+  const pools = ([1, 2, 3] as Difficulty[]).map((d, i) => {
     const pool = eligible(questions, mode, d);
     let fresh = pool.filter((j) => !seen.has(qid(questions[j])));
     if (fresh.length < need[i]) {
@@ -100,9 +133,11 @@ export function drawRound(show: string, questions: Question[], mode: Mode, rand:
       store(show, seen);
       fresh = pool;
     }
-    round.push(...shuffle(fresh, rand).slice(0, need[i]));
+    // fresh ones first; the rest are only reached when a small quiz tops up a short level
+    const isFresh = new Set(fresh);
+    return [...shuffle(fresh, rand), ...shuffle(pool.filter((j) => !isFresh.has(j)), rand)];
   });
-  return round;
+  return fillLevels(pools, n);
 }
 
 /** Survival: questions keep getting harder. A few easy ones, then tricky, then mostly expert. */

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyRound, dayKey, untilTomorrow } from '../lib/daily';
-import { drawRound, eligible, markSeen, playedCount, qid, resetSeen } from '../lib/deck';
+import { drawRound, eligible, fillLevels, fitLength, markSeen, playedCount, qid, resetSeen } from '../lib/deck';
 import { fitting, leadLine, reactLine, resultLine } from '../lib/host';
 import { battlePoints, bestKey, perRound, points, rankIndex, ROUND_LENGTHS } from '../lib/scoring';
 import { SHOWS } from '../lib/shows';
@@ -85,9 +85,13 @@ test('every show can deal every round length in both modes, easy to expert', () 
     for (const mode of ['mcq', 'type'] as const) {
       for (const n of ROUND_LENGTHS) {
         resetSeen('test-len');
+        // only a single Barbie film is small enough to play a shorter round than the one picked
+        const len = fitLength(show.questions, mode, n);
+        if (show.family?.id !== 'barbie') assert.equal(len, n, `${show.name} ${mode} ${n} is cut short`);
+        assert.ok(len >= Math.min(n, 15), `${show.name} ${mode} ${n} only fits ${len}`);
         const ids = drawRound('test-len', show.questions, mode, Math.random, n);
-        assert.equal(ids.length, n, `${show.name} ${mode} ${n}`);
-        assert.equal(new Set(ids).size, n, `${show.name} ${mode} ${n} has a repeat`);
+        assert.equal(ids.length, len, `${show.name} ${mode} ${n}`);
+        assert.equal(new Set(ids).size, len, `${show.name} ${mode} ${n} has a repeat`);
         const ds = ids.map((i) => show.questions[i].d);
         assert.deepEqual(ds, [...ds].sort(), `${show.name} ${mode} ${n} order`);
       }
@@ -111,4 +115,13 @@ test('lines about "ten questions" are only used in 10-question rounds', () => {
       assert.ok(leadLine(h, 2, Math.floor(n / 2), n).length > 0);
     }
   }
+});
+
+test('a small quiz tops up a short level from the others, still easy first', () => {
+  // 3 easy, 3 tricky, 12 expert: a 10-question round wants 4/3/3, so expert makes up the missing easy one
+  const pools = [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]];
+  assert.deepEqual(fillLevels(pools, 10), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  // big pools: exactly the usual share
+  const big = [[0, 1, 2, 3, 4, 5], [10, 11, 12, 13], [20, 21, 22, 23]];
+  assert.deepEqual(fillLevels(big, 10), [0, 1, 2, 3, 10, 11, 12, 20, 21, 22]);
 });

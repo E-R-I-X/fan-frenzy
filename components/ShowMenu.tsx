@@ -9,7 +9,9 @@ import Switch from './Switch';
 import { BackIcon, forgetBattle, savedBattle } from './Battle';
 import { Flame } from './Icons';
 import { dailyResult, dayKey } from '@/lib/daily';
+import { fitLength, roundCap } from '@/lib/deck';
 import { dailyHome, familyWord, hasDaily } from '@/lib/family';
+import { familyInfo, filmOrShow } from '@/lib/families';
 import { topScores } from '@/lib/online';
 import { getProfile } from '@/lib/profile';
 import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
@@ -47,6 +49,7 @@ export default function ShowMenu({
   invite?: DailyInvite | null;
 }) {
   const settings = useSettings();
+  const family = familyInfo(show.family?.id);
   // values that only exist in the browser are read after mounting, to keep server and client HTML identical
   const [client, setClient] = useState<{
     hello: string;
@@ -103,12 +106,16 @@ export default function ShowMenu({
     const b = client?.best[bestKey(show.id, m, n)];
     return b ? b.toLocaleString('en-US') : '—';
   };
+  // a single Barbie film is a small quiz: a length it can't fill plays as the longest one it can
+  const fit = (m: Mode) => fitLength(show.questions, m, settings.length);
+  const len = fit(settings.mode);
+  const cap = roundCap(show.questions, settings.mode);
 
   return (
     <section className="band">
       <div className="wrap">
-        <Link className="pill back" href={show.kind.startsWith('Football') ? '/football' : '/'}>
-          <BackIcon /> {show.kind.startsWith('Football') ? 'All football' : 'All quizzes'}
+        <Link className="pill back" href={family ? `/${family.id}` : '/'}>
+          <BackIcon /> {family ? family.back : 'All quizzes'}
         </Link>
         {invite && hasDaily(show) ? (
           <div className="card panel invite">
@@ -145,10 +152,10 @@ export default function ShowMenu({
             <div className="playbox">
               <button type="button" className="btn btn-sun playmain" onClick={() => onPlay(settings.mode)}>
                 <PlayIcon />
-                <span>Play {settings.length} questions</span>
+                <span>Play {len} questions</span>
               </button>
               <p className="playmeta">
-                {MODES[settings.mode].label} · Best {best(settings.mode, settings.length)}
+                {MODES[settings.mode].label} · Best {best(settings.mode, len)}
               </p>
               {hasDaily(show) ? (
                 <div className={`dailystrip${daily ? ' done' : ''}`}>
@@ -168,7 +175,7 @@ export default function ShowMenu({
                     <small>
                       {!daily && streak
                         ? 'Play today to keep your streak going.'
-                        : `10 questions, one try${show.family ? ', from every competition' : ''}${wait ? ` · next in ${wait}` : ''}`}
+                        : `10 questions, one try${family ? `, ${family.dailyFrom}` : ''}${wait ? ` · next in ${wait}` : ''}`}
                     </small>
                   </div>
                   {daily ? (
@@ -183,7 +190,7 @@ export default function ShowMenu({
                 </div>
               ) : null}
               <div className="playalt">
-                {settings.length !== 5 ? (
+                {len !== 5 ? (
                   <button type="button" className="chipbtn" onClick={() => onPlay(settings.mode, 5)}>
                     Quick round (5)
                   </button>
@@ -196,7 +203,7 @@ export default function ShowMenu({
             <p className="lede">
               {show.kind.startsWith('Football')
                 ? `Questions on ${show.place}, checked against the record books.`
-                : `Questions from ${show.place}, all from the show itself.`}{' '}
+                : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
               Each round starts easy and ends at expert.
             </p>
             <HostBubble host={show.host} text={client?.hello ?? ''} />
@@ -261,15 +268,15 @@ export default function ShowMenu({
           <div className="setrow">
             <h3 className="mini">Questions per round</h3>
             <div className="lengths" role="group" aria-label="Questions per round">
-              <button type="button" aria-pressed={settings.length === 10} onClick={() => updateSettings({ length: 10 })}>
+              <button type="button" aria-pressed={len === 10} onClick={() => updateSettings({ length: 10 })}>
                 10
               </button>
-              <button type="button" className="quick" aria-pressed={settings.length === 5} onClick={() => updateSettings({ length: 5 })}>
+              <button type="button" className="quick" aria-pressed={len === 5} onClick={() => updateSettings({ length: 5 })}>
                 Quick round (5)
               </button>
               {moreOpen ? (
-                MORE_LENGTHS.map((n) => (
-                  <button key={n} type="button" aria-pressed={settings.length === n} onClick={() => updateSettings({ length: n })}>
+                MORE_LENGTHS.filter((n) => n <= cap).map((n) => (
+                  <button key={n} type="button" aria-pressed={len === n} onClick={() => updateSettings({ length: n })}>
                     {n}
                   </button>
                 ))
@@ -290,7 +297,7 @@ export default function ShowMenu({
                     <b>{MODES[m].label}</b>
                     <small>{MODES[m].blurb}</small>
                   </span>
-                  <span className="best">Best {best(m, settings.length)}</span>
+                  <span className="best">Best {best(m, fit(m))}</span>
                 </button>
               ))}
             </div>

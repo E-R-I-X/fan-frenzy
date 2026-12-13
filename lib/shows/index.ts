@@ -11,7 +11,7 @@ import { seriea } from './seriea';
 import { worldcup } from './worldcup';
 import { aot } from './aot';
 import { avatar } from './avatar';
-import { barbie } from './barbie';
+import { BARBIE_FILMS } from './barbie';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
 import { miraculous } from './miraculous';
@@ -21,8 +21,8 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, barbie, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous,
-  premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup,
+  spongebob, avatar, aot, ...BARBIE_FILMS, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous,
+  premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
 /** The quizzes in a family, such as all the football competitions. */
@@ -53,7 +53,6 @@ export const SEARCH_WORDS: Record<string, string> = {
   spongebob: 'sponge bob squarepants bikini bottom patrick squidward krusty krab nickelodeon',
   avatar: 'last airbender aang atla zuko katara toph nickelodeon',
   'attack-on-titan': 'aot shingeki no kyojin eren levi mikasa titans',
-  barbie: 'barbie movies princess fairytopia mermaidia',
   'the-vampire-diaries': 'tvd vampire vampires elena damon stefan mystic falls',
   'game-shakers': 'gameshakers babe kenzie double g nickelodeon',
   'the-thundermans': 'thundermans phoebe max superheroes nickelodeon',
@@ -71,3 +70,6 @@ export const SEARCH_WORDS: Record<string, string> = {
   euros: "euro european championship euro 2024 euro 2020 euro 2016 nations",
   "world-cup": "fifa world cup mundial 2026 2022 qatar brazil argentina super eagles",
 };
+
+// every Barbie film can be found by "barbie", "princess" and the like, plus its own name's words
+for (const f of BARBIE_FILMS) SEARCH_WORDS[f.id] = `barbie movies movie film princess ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')}`;

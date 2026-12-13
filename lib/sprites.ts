@@ -202,6 +202,8 @@ const FOOTBALL: Record<string, string> = {
 
 export const SPRITES: Record<string, string> = {
   ...FOOTBALL,
+  // a crowned swan on the water (Barbie of Swan Lake)
+  swan: '<path d="M8 106q13-8 26 0t26 0t26 0t26 0" fill="none" style="stroke:#5fb8e8;stroke-width:5"/><path d="M52 86C34 66 32 40 48 28c8-6 18-5 22 0" fill="none" style="stroke-width:15"/><path d="M52 86C34 66 32 40 48 28c8-6 18-5 22 0" fill="none" style="stroke:#fff;stroke-width:8"/><path d="M18 78c4 18 20 24 44 24 26 0 40-12 44-34-10 8-22 10-34 8-16-3-34 2-54 2z" fill="#fff"/><path d="M60 88c12-14 30-16 42-12-8 10-24 14-42 12z" fill="#f2e9ff"/><path d="M74 32l15 6-15 5z" fill="#ff9f43"/><circle cx="66" cy="34" r="9" fill="#fff"/><circle class="n" cx="68" cy="32" r="2.6" fill="#4a2350"/><path d="M57 25l2-9 5 6 4-7 2 9" fill="#ffd23f" style="stroke-width:2.5"/>',
   ...TV,
   ...ELEMENTS,
   ...MORE,

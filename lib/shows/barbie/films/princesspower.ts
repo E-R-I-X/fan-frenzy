@@ -1,0 +1,48 @@
+import type { Question } from '../../../types';
+
+// Barbie in Princess Power (2015). Only what happens on screen.
+export const PRINCESS_POWER: Question[] = [
+/* ---- Easy ---- */
+{d:1,q:"In Barbie in Princess Power, what is Barbie's character called?",a:"Kara",alt:["princess kara"],w:["Corinne","Courtney","Kira"],p:"crown"},
+{d:1,q:"In Barbie in Princess Power, what is Kara's superhero name?",a:"Super Sparkle",alt:["super sparkle"],w:["Dark Sparkle","Star Power","Glitter Girl"],p:"star"},
+{d:1,q:"In Barbie in Princess Power, what gives Kara her super powers?",a:"A butterfly's kiss",alt:["a butterfly","butterfly kiss","butterfly"],w:["A shooting star","A magic ring","A potion"],p:"butterfly"},
+{d:1,q:"In Barbie in Princess Power, which cousin becomes Dark Sparkle?",a:"Corinne",alt:["princess corinne"],w:["Madison","Zooey","Makalya"],p:"star"},
+{d:1,q:"In Barbie in Princess Power, who is the villain?",a:"Baron Von Ravendale",alt:["the baron","von ravendale","ravendale"],w:["Duke Amelio","Seymour Crider","Prince Liam"],p:"mask"},
+{d:1,q:"In Barbie in Princess Power, what does Kara want to build for the town?",a:"A community garden",alt:["garden","community garden"],w:["A library","A skate park","A hospital"],p:"flower"},
+{d:1,q:"In Barbie in Princess Power, which of these is one of Kara's powers?",a:"Flying",alt:["flight","fly"],w:["Turning invisible","Breathing underwater","Reading minds"],p:"star"},
+{d:1,q:"In Barbie in Princess Power, what does Kara wear to hide who she is?",a:"A mask",alt:["mask","domino mask"],w:["A wig","A helmet","Sunglasses"],p:"mask"},
+{d:1,q:"In Barbie in Princess Power, what does the Baron want?",a:"The throne",alt:["to be king","the crown","the kingdom"],w:["The butterfly","Kara's ring","A volcano"],p:"crown"},
+{d:1,q:"In Barbie in Princess Power, what do Kara and Corinne learn to do by the end?",a:"Work together",alt:["team up","work as a team"],w:["Give up their powers","Rule the kingdom","Fly to the moon"],p:"heart"},
+/* ---- Tricky ---- */
+{d:1,q:"In Barbie in Princess Power, what is Kara's kingdom called?",a:"Windemere",alt:["windermere"],w:["Meribella","Zinnia","Gardania"],p:"castle"},
+{d:1,q:"In Barbie in Princess Power, what kind of animal is the Baron's assistant, Bruce?",a:"A frog",alt:["frog"],w:["A rat","A crow","A lizard"],p:"paw"},
+{d:2,q:"In Barbie in Princess Power, what kind of animals are Newton and Parker?",a:"A dog and a cat",alt:["dog and cat","a cat and a dog","cat and dog"],w:["Two dogs","A frog and a cat","Two parrots"],p:"paw",t:0},
+{d:2,q:"In Barbie in Princess Power, who runs the blog that exposes Kara's secret?",a:"Wes",alt:["wes rivers"],w:["Bruce","Madison","Corinne"],p:"phone"},
+{d:2,q:"In Barbie in Princess Power, what gives away that Kara is Super Sparkle?",a:"The same ring in photos of both",alt:["her ring","the ring","a ring"],w:["Her voice","Her dog","A sparkly shoe"],p:"ring",t:0},
+{d:2,q:"In Barbie in Princess Power, who are Kara's inventor friends?",a:"Madison and Makalya",alt:["makalya and madison","madison and mikayla"],w:["Zooey and Gabby","Hadley and Isla","Carrie and Taylor"],p:"bolt",t:0},
+{d:2,q:"In Barbie in Princess Power, what are Kara's two little sisters called?",a:"Zooey and Gabby",alt:["gabby and zooey"],w:["Trevi and Meredith","Emily and Kelly","Rita and Gina"],p:"heart"},
+{d:2,q:"In Barbie in Princess Power, which game decided who got Windemere long ago?",a:"Rock-paper-scissors",alt:["rock paper scissors"],w:["Chess","Tug of war","A coin toss"],p:"crown"},
+{d:2,q:"In Barbie in Princess Power, what does the Baron wake up to attack the palace and city?",a:"A volcano",alt:["volcano","mount dormant","lava"],w:["A flood","A swarm of bees","An avalanche"],p:"flame"},
+{d:2,q:"In Barbie in Princess Power, who teams up to turn the lava away from the palace?",a:"Kara and Corinne",alt:["corinne and kara","super sparkle and dark sparkle"],w:["Madison and Makalya","Wes and Bruce","The King and Queen"],p:"flame",t:0},
+{d:2,q:"In Barbie in Princess Power, where does the royal family hide from the Baron's attack?",a:"A panic room",alt:["panic room","stronghold","a stronghold"],w:["The dungeon","The garden shed","A cave"],p:"tower"},
+{d:2,q:"In Barbie in Princess Power, what does Kara crash right at the start?",a:"A homemade flying machine",alt:["flying machine","jet pack","a jet pack"],w:["A carriage","A car","A hot-air balloon"],p:"plane"},
+{d:2,q:"In Barbie in Princess Power, what do Kara's parents do when they learn she's Super Sparkle?",a:"Ban her from being a hero",alt:["ban her","forbid her","they ban her"],w:["Make her queen","Throw her a parade","Send her to school abroad"],p:"crown",t:0},
+{d:2,q:"In Barbie in Princess Power, what does the Baron's potion give him?",a:"Super powers",alt:["powers","flight","flight and energy balls"],w:["Eternal youth","Invisibility","A golden crown"],p:"goblet"},
+{d:2,q:"In Barbie in Princess Power, what does Kara fire from her hands?",a:"Sparkle balls",alt:["sparkle orbs","energy balls","sparkles"],w:["Ice darts","Water jets","Fire"],p:"star"},
+{d:2,q:"In Barbie in Princess Power, who does Kara save from a fire in the city?",a:"A trapped man",alt:["a man","man"],w:["A kitten","Wes","The Queen"],p:"flame"},
+/* ---- Expert ---- */
+{d:3,q:"In Barbie in Princess Power, who is the King of Windemere?",a:"King Kristoff",alt:["kristoff"],w:["King Reginald","King Peter","King Randolph"],p:"crown"},
+{d:3,q:"In Barbie in Princess Power, who is the Queen of Windemere?",a:"Queen Karina",alt:["karina","carina","queen carina"],w:["Queen Danielle","Queen Isabella","Queen Marissa"],p:"crown"},
+{d:3,q:"In Barbie in Princess Power, what is the name of Wes's news blog?",a:"What's Up WES",alt:["whats up wes","what s up wes"],w:["Windemere Daily","Sparkle Watch","The Royal Scoop"],p:"phone"},
+{d:3,q:"In Barbie in Princess Power, which ingredient does the Baron need for his potion?",a:"The root of the wild stagwort",alt:["stagwort","wild stagwort"],w:["Dragon's tooth","Moonflower petals","Frog's breath"],p:"sprig"},
+{d:3,q:"In Barbie in Princess Power, how does the butterfly get its magic?",a:"From the Baron's spilled potion",alt:["the potion","baron s potion","spilled potion"],w:["From a shooting star","From the royal garden","From Kara's ring"],p:"butterfly",t:0},
+{d:3,q:"In Barbie in Princess Power, which two pets help the heroes stop the Baron?",a:"Newton and Parker",alt:["parker and newton","the pets"],w:["Madison and Makalya","Wes and Bruce","Zooey and Gabby"],p:"paw"},
+{d:3,q:"In Barbie in Princess Power, where do the heroes trap the Baron at the end?",a:"In the tower",alt:["the tower","tower","the panic room"],w:["In the volcano","In a cage","In the sewers"],p:"tower"},
+{d:3,q:"In Barbie in Princess Power, what is Wes told to grab to help with the garden at the end?",a:"A shovel",alt:["shovel","a spade","spade"],w:["A camera","A watering can","A wheelbarrow"],p:"sprig"},
+{d:3,q:"In Barbie in Princess Power, what ceremonial role is Kara offered instead of her garden?",a:"Grand Marshal of the parade",alt:["grand marshal"],w:["Royal ambassador","Head of the ball","Keeper of the keys"],p:"medal"},
+{d:3,q:"In Barbie in Princess Power, what is Wes's surname?",a:"Rivers",alt:["wes rivers"],w:["Ravendale","Kristoff","Waters"],p:"phone"},
+{d:2,q:"In Barbie in Princess Power, who comes up with the name Super Sparkle?",a:"Madison and Makalya",alt:["makalya and madison","her inventor friends"],w:["Wes","Corinne","Zooey and Gabby"],p:"star",t:0},
+{d:3,q:"In Barbie in Princess Power, what is the volcano near Windemere called?",a:"Mount Dormant",alt:["dormant"],w:["Mount Ember","Mount Windemere","Mount Sparkle"],p:"flame"},
+{d:3,q:"In Barbie in Princess Power, where does Kara want to put her community garden?",a:"Near the creek",alt:["by the creek","creek","the creek"],w:["On the palace roof","In the town square","By the volcano"],p:"flower"},
+{d:3,q:"In Barbie in Princess Power, which of these is in Kara's garden plans?",a:"Zucchini",alt:["courgette","zucchinis"],w:["Pineapples","Coconuts","Bananas"],p:"sprig"},
+];

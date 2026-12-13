@@ -1,0 +1,64 @@
+// A family's page (/football, /barbie): its quizzes, in sections when there are a lot of them, and the
+// daily they share. It's drawn on the server, so the page doesn't download any questions.
+import Link from 'next/link';
+import Backdrop from './Backdrop';
+import FamilyDaily from './FamilyDaily';
+import { BackIcon } from './Icons';
+import ShowScene from './ShowScene';
+import SiteHeader from './SiteHeader';
+import Sprite from './Sprite';
+import { familyInfo } from '@/lib/families';
+import { familyOf } from '@/lib/shows';
+
+export default function FamilyPage({ id }: { id: string }) {
+  const info = familyInfo(id)!;
+  const members = familyOf(id);
+  const byId = new Map(members.map((s) => [s.id, s]));
+  const sections = info.sections ?? [{ title: '', ids: members.map((s) => s.id) }];
+  const card = (sid: string) => {
+    const s = byId.get(sid);
+    if (!s) return null;
+    const c = info.cards?.[sid];
+    return (
+      <Link key={sid} className="ticket" href={`/${sid}`} aria-label={s.name}>
+        <span className="art">
+          <ShowScene theme={s.theme} uid={`fam-${sid}`} bare={!!c} />
+          {c ? (
+            <svg className="fam-icon" viewBox="0 0 120 120" aria-hidden="true">
+              <Sprite name={c.icon} />
+            </svg>
+          ) : null}
+        </span>
+        <span className="tb">
+          <b>{c?.short ?? s.name}</b>
+          <small>{c?.note ?? s.kind.replace(/^Football · /, '')}</small>
+        </span>
+      </Link>
+    );
+  };
+  return (
+    <div className="app" data-theme={info.theme}>
+      <Backdrop theme={info.theme} />
+      <SiteHeader />
+      <main className="band">
+        <div className="wrap fb-wrap">
+          <Link className="pill back" href="/">
+            <BackIcon /> All quizzes
+          </Link>
+          <div className="fb-head">
+            <h1 className="title">{info.name}</h1>
+            <p>{info.intro}</p>
+          </div>
+          <FamilyDaily family={info.id} word={info.word} from={info.dailyFrom} first={members[0]?.id ?? ''} />
+          {sections.map((sec) => (
+            <section key={sec.title || 'all'} className="fam-section" aria-label={sec.title || info.name}>
+              {sec.title ? <h2 className="fam-title">{sec.title}</h2> : null}
+              <div className="tickets mini">{sec.ids.map(card)}</div>
+            </section>
+          ))}
+          <p className="foot">{info.foot}</p>
+        </div>
+      </main>
+    </div>
+  );
+}

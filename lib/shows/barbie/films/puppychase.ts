@@ -1,0 +1,48 @@
+import type { Question } from '../../../types';
+
+// Barbie & Her Sisters in A Puppy Chase (2016). Only what happens on screen.
+export const PUPPY_CHASE: Question[] = [
+/* ---- Easy ---- */
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, why do the sisters travel to the island?",a:"For Chelsea's dance competition",alt:["chelsea s dance competition","a dance competition","dance competition"],w:["For Barbie's surf contest","For Skipper's wedding","For a family holiday"],p:"slipper",t:0},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, which sister is competing in the dance competition?",a:"Chelsea",alt:[],w:["Barbie","Skipper","Stacie"],p:"slipper"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, what goes missing and starts the chase?",a:"The puppies",alt:["puppies","their puppies","the dogs"],w:["Chelsea's shoes","The car keys","Barbie's phone"],p:"paw"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, what kind of festival does Barbie take her sisters to see?",a:"A dancing horse festival",alt:["dancing horses","horse festival","dancing horse festival"],w:["A food festival","A kite festival","A surfing festival"],p:"horse"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, who wins the dance trophy?",a:"Chelsea",alt:[],w:["Lindsay","Skipper","Beauty"],p:"medal"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, what vehicle do the sisters rent first?",a:"A golf cart",alt:["golf cart"],w:["A jeep","A scooter","A camper van"],p:"car"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, what are the sisters' four puppies called?",a:"Honey, Taffy, Rookie and DJ",alt:["honey taffy rookie and dj","honey taffy rookie dj"],w:["Honey, Taffy, Lily and DJ","Rookie, Sparkles, Honey and DJ","Taffy, Riff, Rookie and Honey"],p:"paw",t:0},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, what kind of animal is Archibald the Third?",a:"A dog",alt:["dog","a show dog","show dog"],w:["A horse","A parrot","A cat"],p:"paw"},
+/* ---- Tricky ---- */
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, where do the puppies end up when they go missing?",a:"In a horse trailer",alt:["horse trailer","a trailer","trailer"],w:["On a boat","In a hotel","Up a mountain"],p:"horse"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, where is the horse trailer heading?",a:"White Sands Campground",alt:["white sands","the campground"],w:["Banyan Tree Park","The airport","Sunset Beach"],p:"map"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, who rents the sisters the golf cart?",a:"Auntie Hannah",alt:["hannah"],w:["Auntie Anna","Auntie Savannah","Vivian"],p:"car"},
+{d:1,q:"In Barbie & Her Sisters in A Puppy Chase, what happens to the map Auntie Hannah gives them?",a:"It blows away",alt:["blows away","the wind takes it","lost in the wind"],w:["A puppy eats it","It gets wet","Skipper sits on it"],p:"map",t:0},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, why can't the sisters just call for help?",a:"Their phones have no reception",alt:["no reception","no signal","no phone signal"],w:["Their phones are lost","Their batteries died in the sea","Chelsea broke them"],p:"phone",t:0},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, what is the young dancing horse making her debut called?",a:"Beauty",alt:[],w:["Spirit","Silver","Star"],p:"horse"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, who are the two horse trainers at the festival?",a:"Marco and Vivian",alt:["vivian and marco"],w:["Joe and Marty","Ricardo and Lindsay","Ken and Teresa"],p:"horse",t:0},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, how many times in a row does Archibald say he was Best in Show?",a:"Four",alt:["4","four times"],w:["Two","Seven","Ten"],p:"medal"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, what is the sisters' childhood imagining game called?",a:"The What If game",alt:["what if","what if game"],w:["Pretend Island","Dream Big","I Spy"],p:"star"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, where do the sisters spend the night when they're stranded?",a:"In the golf cart",alt:["golf cart","the golf cart","under the stars"],w:["In a tree house","In a cave","At the hotel"],p:"moon"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, how do the sisters get down the mountain to the village?",a:"By zip line",alt:["zip line","zipline","a zip line"],w:["By helicopter","On horseback","Down a slide"],p:"mountain"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, who dances with Chelsea at the competition?",a:"The horses, the puppies and Archie",alt:["the horses and puppies","horses puppies and archie","the puppies"],w:["Her sisters only","Lindsay","Marco"],p:"slipper",t:0},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, who is the other dancer rehearsing for the same competition?",a:"Lindsay",alt:[],w:["Vivian","Christie","Hailey"],p:"slipper"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, what does Chelsea keep doing even while they're stranded?",a:"Rehearsing her routine",alt:["practising","rehearsing","dancing"],w:["Sleeping","Calling home","Fishing"],p:"slipper"},
+/* ---- Expert ---- */
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, who is Beauty's mother, the family's first champion?",a:"Silver",alt:[],w:["Spirit","Star","Honey"],p:"horse"},
+{d:2,q:"In Barbie & Her Sisters in A Puppy Chase, what is Beauty's teenage sister called?",a:"Spirit",alt:[],w:["Silver","Midnight","Sunny"],p:"horse"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, which horse does Marco ride?",a:"Spirit",alt:[],w:["Beauty","Silver","Star"],p:"horse"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, how are Marco and Vivian related?",a:"They're brother and sister",alt:["siblings","brother and sister"],w:["They're married","They're cousins","Father and daughter"],p:"heart",t:0},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, where is the Dancing Horse Festival held?",a:"Banyan Tree Park",alt:["banyan tree park","banyan park","banyan forest"],w:["White Sands Campground","Volcano Valley","Sunset Beach"],p:"tree"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, which constellation do the sisters use to find their way?",a:"The macaw",alt:["macaw","the macaw constellation"],w:["The turtle","The dolphin","The hula dancer"],p:"star"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, which star does the macaw constellation help them find?",a:"The North Star",alt:["north star","the north star"],w:["The moon","The volcano","The hotel"],p:"star"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, who rents them a camper in the village?",a:"Auntie Anna",alt:["anna"],w:["Auntie Hannah","Auntie Savannah","Vivian"],p:"car"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, which auntie is revealed right at the end?",a:"Auntie Savannah",alt:["savannah"],w:["Auntie Hannah","Auntie Anna","Auntie Marie"],p:"heart"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what camper from the What If game turns out to be real?",a:"The rocking dream camper",alt:["rocking dream camper","dream camper"],w:["The cupcake camper","The rainbow bus","The puppy palace"],p:"car"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what colour is Taffy's collar?",a:"Pink",alt:[],w:["Blue","Yellow","Green"],p:"paw"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what are Archibald's three littermates now doing?",a:"The dog pageant circuit",alt:["dog pageants","pageants","dog shows"],w:["Living in Paris","Training horses","Guarding a palace"],p:"medal",t:0},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what does Archibald call his dance with the puppies?",a:"The Archie",alt:["archie","the archie"],w:["The Show Stopper","The Best in Show","The Third"],p:"note"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what trick does Beauty try at her debut?",a:"The capriole",alt:["capriole"],w:["The pirouette","A backflip","The moonwalk"],p:"horse"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, where is the sisters' hotel on the island?",a:"At the northernmost tip",alt:["the north","northern tip","north"],w:["On the south beach","Next to the volcano","In the village"],p:"map"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what grumpy version of the What If game do the sisters play when stranded?",a:"Everything Stinks",alt:["everything stinks"],w:["Nothing Works","Worst Day Ever","Rain Rain"],p:"cloud"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, what weather drives the sisters back into the golf cart overnight?",a:"Rain",alt:["a storm","rainstorm"],w:["Snow","Hail","A heatwave"],p:"cloud"},
+{d:3,q:"In Barbie & Her Sisters in A Puppy Chase, where does Archibald the Third live?",a:"Alone in a grand home",alt:["a grand home","a mansion","a big house"],w:["At the hotel","With the horses","On a boat"],p:"house",t:0},
+];
