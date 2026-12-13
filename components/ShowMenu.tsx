@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HostBubble from './HostBubble';
-import QuizAbout from './QuizAbout';
 import { PlayIcon } from './PlayNow';
 import ShowScene from './ShowScene';
 import Switch from './Switch';
@@ -17,7 +16,7 @@ import { getProfile } from '@/lib/profile';
 import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
 import { useNextDaily } from '@/lib/useNextDaily';
 import { greeting } from '@/lib/host';
-import { bestKey, MODES } from '@/lib/scoring';
+import { bestKey, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
@@ -25,8 +24,6 @@ import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
 import type { DailyInvite } from './ShowApp';
 
-/** Longer rounds, tucked away behind "More lengths". */
-const MORE_LENGTHS = [15, 20, 30] as const;
 
 export default function ShowMenu({
   show,
@@ -99,9 +96,6 @@ export default function ShowMenu({
       live = false;
     };
   }, [daily, home]);
-  // 15, 20 and 30 sit behind "More lengths" unless one of them is already picked
-  const [more, setMore] = useState(false);
-  const moreOpen = more || (MORE_LENGTHS as readonly number[]).includes(settings.length);
   const best = (m: Mode, n: number) => {
     const b = client?.best[bestKey(show.id, m, n)];
     return b ? b.toLocaleString('en-US') : '—';
@@ -154,9 +148,7 @@ export default function ShowMenu({
                 <PlayIcon />
                 <span>Play {len} questions</span>
               </button>
-              <p className="playmeta">
-                {MODES[settings.mode].label} · Best {best(settings.mode, len)}
-              </p>
+              <p className="playmeta">Best {best(settings.mode, len)}</p>
               {hasDaily(show) ? (
                 <div className={`dailystrip${daily ? ' done' : ''}`}>
                   <div className="ds-text">
@@ -190,11 +182,6 @@ export default function ShowMenu({
                 </div>
               ) : null}
               <div className="playalt">
-                {len !== 5 ? (
-                  <button type="button" className="chipbtn" onClick={() => onPlay(settings.mode, 5)}>
-                    Quick round (5)
-                  </button>
-                ) : null}
                 <a className="chipbtn ghost" href="#settings">
                   Change settings
                 </a>
@@ -268,36 +255,9 @@ export default function ShowMenu({
           <div className="setrow">
             <h3 className="mini">Questions per round</h3>
             <div className="lengths" role="group" aria-label="Questions per round">
-              <button type="button" aria-pressed={len === 10} onClick={() => updateSettings({ length: 10 })}>
-                10
-              </button>
-              <button type="button" className="quick" aria-pressed={len === 5} onClick={() => updateSettings({ length: 5 })}>
-                Quick round (5)
-              </button>
-              {moreOpen ? (
-                MORE_LENGTHS.filter((n) => n <= cap).map((n) => (
-                  <button key={n} type="button" aria-pressed={len === n} onClick={() => updateSettings({ length: n })}>
-                    {n}
-                  </button>
-                ))
-              ) : (
-                <button type="button" className="more" aria-expanded={false} onClick={() => setMore(true)}>
-                  More lengths
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="setrow">
-            <h3 className="mini">How you answer</h3>
-            <div className="modes pickmode" role="radiogroup" aria-label="How you answer">
-              {(['mcq', 'type'] as Mode[]).map((m) => (
-                <button key={m} type="button" role="radio" aria-checked={settings.mode === m} className="mode" data-mode={m} onClick={() => updateSettings({ mode: m })}>
-                  <span className="mi">{m === 'mcq' ? <GridIcon /> : <TypeIcon />}</span>
-                  <span>
-                    <b>{MODES[m].label}</b>
-                    <small>{MODES[m].blurb}</small>
-                  </span>
-                  <span className="best">Best {best(m, fit(m))}</span>
+              {ROUND_LENGTHS.filter((n) => n <= cap).map((n) => (
+                <button key={n} type="button" aria-pressed={len === n} onClick={() => updateSettings({ length: n })}>
+                  {n}
                 </button>
               ))}
             </div>
@@ -361,13 +321,14 @@ export default function ShowMenu({
             <li>
               <i style={{ background: '#7ee8c8' }}>3</i>
               <span>
-                <b>Use lifelines wisely.</b> 50:50 and Ask the crowd work once per round. Lifelines and hints halve that question&apos;s points.
+                <b>Use lifelines wisely.</b> 50:50 and Ask the crowd work once per round. Using one halves that question&apos;s points.
               </span>
             </li>
           </ul>
+          <p className="disclaimer">
+            Fan Frenzy is an unofficial fan game, not linked to the shows, studios or leagues it covers. <Link href="/#about">About Fan Frenzy</Link>
+          </p>
         </div>
-
-        <QuizAbout show={show} />
       </div>
     </section>
   );

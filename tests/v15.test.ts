@@ -7,8 +7,6 @@ import { dailyLabel, dayBefore, quizStreak, shortName } from '../lib/streaks';
 import { dailyQuizzes } from '../lib/dailylist';
 import { SHOWS } from '../lib/shows';
 import { hasDaily, dailyHome } from '../lib/family';
-import { sampleQuestions } from '../components/QuizAbout';
-import { dailySet } from '../lib/deck';
 
 test('every daily on the site appears once, football once for all ten competitions', () => {
   const list = dailyQuizzes();
@@ -58,15 +56,3 @@ test('titles and descriptions for search', () => {
   assert.equal(new Set(all).size, all.length, 'every description is different');
 });
 
-test('sample questions are easy, never from the daily, and the same every time', () => {
-  for (const s of SHOWS) {
-    const a = sampleQuestions(s);
-    assert.equal(a.length, 3, s.id);
-    assert.deepEqual(a, sampleQuestions(s));
-    const daily = dailySet(s.questions);
-    for (const q of a) {
-      assert.equal(q.d, 1);
-      assert.ok(!daily.has(s.questions.indexOf(q)));
-    }
-  }
-});

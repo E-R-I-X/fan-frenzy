@@ -46,12 +46,12 @@ const round = (over: Partial<RoundResult>, log: LogEntry[]): RoundResult => ({
 test('the new round badges are earned for the right things', () => {
   const qs = Array.from({ length: 40 }, () => ({ d: 2 }));
   const ids = (list: { id: string }[]) => list.map((b) => b.id);
-  // a straight-answer round with a hint doesn't count as "no help needed"
-  const hinted = recordRound(round({ mode: 'type' }, Array.from({ length: 10 }, (_, i) => entry(i, true, 5, i === 3))), qs, ['spongebob'], SHOWS);
-  assert.ok(!ids(hinted).includes('nohelp'));
-  assert.ok(ids(hinted).includes('perfect'));
-  const clean = recordRound(round({ mode: 'type' }, Array.from({ length: 10 }, (_, i) => entry(i, true))), qs, ['spongebob'], SHOWS);
-  assert.ok(ids(clean).includes('nohelp'));
+  // a round where a lifeline was used doesn't count as "no help needed" (or Brainbox)
+  const helped = recordRound(round({}, Array.from({ length: 10 }, (_, i) => entry(i, true, 5, i === 3))), qs, ['spongebob'], SHOWS);
+  assert.ok(!ids(helped).includes('nohelp') && !ids(helped).includes('brainbox'));
+  assert.ok(ids(helped).includes('perfect'));
+  const clean = recordRound(round({}, Array.from({ length: 10 }, (_, i) => entry(i, true))), qs, ['spongebob'], SHOWS);
+  assert.ok(ids(clean).includes('nohelp') && ids(clean).includes('brainbox'));
   const quick = recordRound(round({}, Array.from({ length: 5 }, (_, i) => entry(i, true, 2.5))), qs, ['spongebob'], SHOWS);
   assert.ok(ids(quick).includes('quickdraw'));
   const long = recordRound(round({}, Array.from({ length: 30 }, (_, i) => entry(i, true))), qs, ['premier-league'], SHOWS);

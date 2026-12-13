@@ -80,7 +80,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
   }, [screen.name]);
 
   /**
-   * A solo round. `n` overrides the saved round length (Quick round, Play now); `from` says which button
+   * A solo round. `n` overrides the saved round length (Play now); `from` says which button
    * started it; `rematch` is the name of a challenger you're about to send a challenge back to.
    */
   const play = (mode: Mode, n?: number, from?: string, rematch?: string) => {
@@ -202,7 +202,6 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
             onChallenge={openChallenge}
             onChallengeBack={(name) => play(screen.result.mode, roundLength(screen.result.total), 'rematch', name)}
             onAgain={() => (screen.result.kind === 'survival' ? survival() : play(screen.result.mode, screen.result.kind === 'solo' ? roundLength(screen.result.total) : undefined))}
-            onSwitch={() => play(screen.result.mode === 'mcq' ? 'type' : 'mcq')}
             onMenu={menu}
             onBoard={() => setScreen({ name: 'board', tab: screen.result.kind === 'solo' || screen.result.kind === 'challenge' ? screen.result.mode : screen.result.kind })}
           />

@@ -13,7 +13,10 @@ export interface Settings {
   name: string;
   /** Questions per solo round or battle (the daily challenge is always 10). */
   length: number;
-  /** How the main Play button asks questions: multiple choice or straight (typed) answers. */
+  /**
+   * How questions are asked. Always multiple choice for now: straight (typed) answers were taken out of
+   * the app in v19, but the code for them is kept (Game.tsx, deck.ts) so they can come back as a hard mode.
+   */
   mode: Mode;
   /** Scores go on the leaderboards by themselves (turn off on the profile page). */
   board: boolean;
@@ -30,7 +33,7 @@ const listeners = new Set<() => void>();
 export function getSettings(): Settings {
   if (!state) {
     const saved = { ...DEFAULTS, ...load<Partial<Settings>>(KEY, {}) };
-    state = { ...saved, length: roundLength(saved.length), mode: saved.mode === 'type' ? 'type' : 'mcq', board: saved.board !== false, autoName: saved.autoName === true };
+    state = { ...saved, length: roundLength(saved.length), mode: 'mcq', board: saved.board !== false, autoName: saved.autoName === true };
   }
   return state;
 }

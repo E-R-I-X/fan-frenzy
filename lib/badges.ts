@@ -18,9 +18,10 @@ export const BADGES: Badge[] = [
   { id: 'flawless', name: 'Flawless', how: 'Get every answer right in a round of 20 or more', icon: 'mirror' },
   { id: 'onfire', name: 'On fire', how: 'Get 10 answers right in a row', icon: 'candle' },
   { id: 'quickdraw', name: 'Quick draw', how: 'Get 5 answers right in one round, each in 3 seconds or less', icon: 'plane' },
-  { id: 'brainbox', name: 'Brainbox', how: 'Score 8 or more in a straight-answer round of 10', icon: 'book' },
-  { id: 'nohelp', name: 'No help needed', how: 'Get every answer right in a straight-answer round of 10 or more, with no hints', icon: 'key' },
-  { id: 'wordsmith', name: 'Wordsmith', how: 'Get 100 straight answers right', icon: 'pencil' },
+  // these three were for straight answers until v19; they keep their ids so badges already earned stay
+  { id: 'brainbox', name: 'Brainbox', how: 'Get 8 or more right in a round of 10, with no lifelines', icon: 'book' },
+  { id: 'nohelp', name: 'No help needed', how: 'Get every answer right in a round of 10 or more, with no lifelines', icon: 'key' },
+  { id: 'wordsmith', name: 'Know-it-all', how: 'Answer 500 questions correctly', icon: 'pencil' },
   { id: 'expert', name: 'Expert', how: 'Answer 25 expert questions correctly', icon: 'magnifier' },
   { id: 'professor', name: 'Professor', how: 'Answer 100 expert questions correctly', icon: 'scroll' },
   { id: 'century', name: 'Century', how: 'Answer 100 questions correctly', icon: 'goblet' },
@@ -157,9 +158,10 @@ export function recordRound(r: RoundResult, questions: { d: number }[], played: 
   if (r.total >= 20 && perfect) award(s, 'flawless', fresh);
   if (r.bestStreak >= 10) award(s, 'onfire', fresh);
   if (r.log.filter((l) => l.ok && l.secs <= 3).length >= 5) award(s, 'quickdraw', fresh);
-  if (r.mode === 'type' && r.total === 10 && r.correct >= 8) award(s, 'brainbox', fresh);
-  if (r.mode === 'type' && r.total >= 10 && perfect && r.log.every((l) => !l.lifeline)) award(s, 'nohelp', fresh);
-  if (s.typed >= 100) award(s, 'wordsmith', fresh);
+  const noLifelines = r.log.every((l) => !l.lifeline);
+  if (!survival && r.total === 10 && r.correct >= 8 && noLifelines) award(s, 'brainbox', fresh);
+  if (r.total >= 10 && perfect && noLifelines) award(s, 'nohelp', fresh);
+  if (s.correct >= 500) award(s, 'wordsmith', fresh);
   if (s.expert >= 25) award(s, 'expert', fresh);
   if (s.expert >= 100) award(s, 'professor', fresh);
   if (s.correct >= 100) award(s, 'century', fresh);

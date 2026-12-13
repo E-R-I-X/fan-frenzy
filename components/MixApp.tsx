@@ -7,12 +7,12 @@ import Backdrop from './Backdrop';
 import Battle, { BackIcon, forgetBattle, savedBattle } from './Battle';
 import Game from './Game';
 import Results from './Results';
-import { GridIcon, TypeIcon } from './ShowMenu';
 import SiteHeader from './SiteHeader';
 import { logEvent } from '@/lib/analytics';
 import { mixRound, survivalDeck } from '@/lib/deck';
 import { MIX_RANKS } from '@/lib/mix';
-import { MODES, ROUND_LENGTHS } from '@/lib/scoring';
+import { familyInfo } from '@/lib/families';
+import { ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { SHOWS } from '@/lib/shows';
 import { sfx } from '@/lib/sfx';
@@ -176,7 +176,7 @@ export default function MixApp() {
                       {g.shows.map((s) => (
                         <button key={s.id} type="button" className="mixchip" data-theme={s.theme} aria-pressed={picked.includes(s.id)} onClick={() => toggle(s.id)}>
                           {picked.includes(s.id) ? '✓ ' : ''}
-                          {s.name}
+                          {familyInfo(s.family?.id)?.cards?.[s.id]?.short ?? s.name}
                         </button>
                       ))}
                     </div>
@@ -206,18 +206,9 @@ export default function MixApp() {
                   </div>
                 </div>
                 {picked.length < 2 ? <p className="note">Pick at least two quizzes to start.</p> : null}
-                <div className="modes">
-                  {(['mcq', 'type'] as Mode[]).map((m) => (
-                    <button key={m} type="button" className="mode" data-mode={m} disabled={picked.length < 2} onClick={() => start(m)}>
-                      <span className="mi">{m === 'mcq' ? <GridIcon /> : <TypeIcon />}</span>
-                      <span>
-                        <b>{MODES[m].label}</b>
-                        <small>{MODES[m].blurb}</small>
-                      </span>
-                      <span className="best">Play</span>
-                    </button>
-                  ))}
-                </div>
+                <button type="button" className="btn btn-sun big mixplay" disabled={picked.length < 2} onClick={() => start('mcq')}>
+                  Play {settings.length} questions
+                </button>
                 <div className="mixsurvival">
                   <h2 className="sub">Survival</h2>
                   <p className="note">
@@ -282,7 +273,6 @@ export default function MixApp() {
             result={screen.result}
             ownerOf={owner}
             onAgain={() => start(screen.deck.mode, screen.deck.kind)}
-            onSwitch={() => start(screen.deck.mode === 'mcq' ? 'type' : 'mcq')}
             onMenu={back}
             onBoard={back}
           />

@@ -11,8 +11,7 @@ import type { Mode, RoundKind, ShowConfig } from '@/lib/types';
 
 const TABS: { id: string; label: string; kind: RoundKind; mode: Mode }[] = [
   { id: 'daily', label: "Today's challenge", kind: 'daily', mode: 'mcq' },
-  { id: 'mcq', label: 'All-time · Multiple choice', kind: 'solo', mode: 'mcq' },
-  { id: 'type', label: 'All-time · Straight answer', kind: 'solo', mode: 'type' },
+  { id: 'mcq', label: 'All-time', kind: 'solo', mode: 'mcq' },
   { id: 'survival', label: 'Survival', kind: 'survival', mode: 'mcq' },
 ];
 

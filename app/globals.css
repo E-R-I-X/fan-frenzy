@@ -1305,15 +1305,12 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .vs-back { display: grid; gap: 6px; margin: 16px 0 4px; }
 .vs-back small { font-weight: 800; color: var(--mute); text-align: center; }
 /* quiz page: about, sample questions, FAQ */
-.quiz-about { margin-top: 18px; }
-.quiz-about > p { margin: 0; font-weight: 700; }
-.samples { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
-.samples summary { cursor: pointer; font-weight: 800; min-height: 32px; }
-.samples details p { margin: 6px 0 0; }
 .faq { margin: 0; display: grid; gap: 4px; }
 .faq dt { font-weight: 900; margin-top: 8px; }
 .faq dd { margin: 0; font-weight: 700; color: var(--mute); }
-.quiz-about .disclaimer { margin-top: 16px; font-size: 13.5px; color: var(--mute); }
+.site-faq { margin-top: 16px; }
+.how .disclaimer { margin: 16px 0 0; font-size: 13.5px; font-weight: 700; color: var(--mute); }
+.how .disclaimer a { color: var(--ink); font-weight: 900; }
 @media (max-width: 760px) {
   /* "Challenge · Question 1 of 10" wraps on small phones instead of pushing the page wider than the screen */
   .side .meta { min-width: 0; }
@@ -1411,3 +1408,10 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .app[data-theme='dream'] .fb-head .title,
 .app[data-theme='dream'] .fb-wrap .foot { color: var(--ink); }
 .app[data-theme='dream'] .fb-head p { color: var(--mute); }
+
+/* v19: the five round lengths sit in one row as equal chips, shrinking to fit a small phone */
+.settings-card .lengths { flex-wrap: nowrap; gap: 8px; }
+.settings-card .lengths button { flex: 0 1 64px; min-width: 0; padding: 0; }
+.mixplay { width: 100%; margin-top: 4px; }
+/* the mix page's quiz chips: a long name wraps instead of pushing the page sideways */
+.mixchips .mixchip { white-space: normal; max-width: 100%; line-height: 1.2; text-align: left; }

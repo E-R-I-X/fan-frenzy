@@ -38,7 +38,6 @@ export default function Results({
   show,
   result,
   onAgain,
-  onSwitch,
   onMenu,
   onBoard,
   ownerOf,
@@ -51,7 +50,6 @@ export default function Results({
   show: ShowConfig;
   result: RoundResult;
   onAgain: () => void;
-  onSwitch: () => void;
   onMenu: () => void;
   onBoard: () => void;
   /** Mixed rounds: which show each question came from. */
@@ -335,11 +333,6 @@ export default function Results({
                 <button type="button" className="btn btn-sun" onClick={onAgain}>
                   {isChallenge ? 'Play a normal round' : 'Play again'}
                 </button>
-                {survival || isChallenge ? null : (
-                  <button type="button" className="btn" onClick={onSwitch}>
-                    {result.mode === 'mcq' ? 'Try straight answers' : 'Try multiple choice'}
-                  </button>
-                )}
                 <button type="button" className="btn" onClick={onMenu}>
                   Menu
                 </button>
