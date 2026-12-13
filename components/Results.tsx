@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import BadgeToast from './BadgeToast';
 import { ChallengeShare, ChallengeVersus, type ChallengePlay } from './Challenge';
 import InstallTip from './InstallTip';
-import { Flame } from './ShowMenu';
+import { Flame } from './Icons';
 import HostBubble from './HostBubble';
 import ReportQuestion from './ReportQuestion';
 import ShareBar from './ShareBar';

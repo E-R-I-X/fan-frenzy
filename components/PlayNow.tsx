@@ -12,15 +12,12 @@ export default function PlayNow() {
   useEffect(() => setPick(playNowFor()), []);
   return (
     <div className="playnow">
-      <Link className="btn btn-sun playnow-btn" href={`/${pick.id}?play=10`}>
+      <Link className="btn playnow-btn" href={`/${pick.id}?play=10`}>
         <PlayIcon />
         <span>
           Play now: {pick.name} <small>(10 questions)</small>
         </span>
       </Link>
-      <a className="playnow-more" href="#quizzes">
-        or pick your show below
-      </a>
     </div>
   );
 }

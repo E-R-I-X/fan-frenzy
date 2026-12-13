@@ -7,6 +7,7 @@ import { PlayIcon } from './PlayNow';
 import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon, forgetBattle, savedBattle } from './Battle';
+import { Flame } from './Icons';
 import { dailyResult, dayKey } from '@/lib/daily';
 import { dailyHome, familyWord, hasDaily } from '@/lib/family';
 import { topScores } from '@/lib/online';
@@ -106,8 +107,8 @@ export default function ShowMenu({
   return (
     <section className="band">
       <div className="wrap">
-        <Link className="pill back" href="/">
-          <BackIcon /> All quizzes
+        <Link className="pill back" href={show.kind.startsWith('Football') ? '/football' : '/'}>
+          <BackIcon /> {show.kind.startsWith('Football') ? 'All football' : 'All quizzes'}
         </Link>
         {invite && hasDaily(show) ? (
           <div className="card panel invite">
@@ -381,14 +382,6 @@ export function TypeIcon() {
     <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
       <rect x="3" y="9" width="34" height="22" rx="6" fill="#eaf8fd" stroke="currentColor" strokeWidth="2.5" />
       <path d="M9 25l4-10 4 10M10.5 22h5M21 15v10h3a2.5 2.5 0 0 0 0-5h-3M31 13v14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function Flame() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="flame">
-      <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff6b5b" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }

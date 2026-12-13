@@ -1,21 +1,13 @@
 'use client';
 // The home page's quiz list: a search bar and category chips that stay at the top while you scroll,
-// the quizzes you play most, and compact cards so a long list still fits on a phone screen.
+// and two tickets a row on phones. The football quizzes sit behind one Football ticket (see lib/hublist.ts).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import ShowScene from './ShowScene';
-import { playerStats } from '@/lib/badges';
+import { FOOTBALL_FOLDER, foldFootball, type QuizCard } from '@/lib/hublist';
 import type { Group } from '@/lib/shows';
-import type { ThemeId } from '@/lib/types';
 
-export interface QuizCard {
-  id: string;
-  name: string;
-  kind: string;
-  theme: ThemeId;
-  group: Group;
-  words: string;
-}
+export type { QuizCard };
 
 const fold = (s: string) =>
   s
@@ -28,7 +20,6 @@ const fold = (s: string) =>
 export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; groups: Group[] }) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group | 'All'>('All');
-  const [mine, setMine] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const edge = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -42,18 +33,6 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
     return () => io.disconnect();
   }, []);
 
-  // the quizzes this device plays most, for a quick way back in
-  useEffect(() => {
-    const per = playerStats().per;
-    setMine(
-      quizzes
-        .filter((q) => per[q.id])
-        .sort((a, b) => per[b.id] - per[a.id])
-        .slice(0, 4)
-        .map((q) => q.id),
-    );
-  }, [quizzes]);
-
   const index = useMemo(() => quizzes.map((q) => ({ q, text: ` ${fold(`${q.name} ${q.kind} ${q.group} ${q.words}`)} ` })), [quizzes]);
   const words = fold(query).split(' ').filter(Boolean);
   const shown = index
@@ -61,6 +40,7 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
     .map(({ q }) => q);
   const counts = useMemo(() => Object.fromEntries(groups.map((g) => [g, quizzes.filter((q) => q.group === g).length])), [groups, quizzes]);
   const searching = words.length > 0 || group !== 'All';
+  const listed = foldFootball(shown, searching);
 
   const pick = (g: Group | 'All') => {
     setGroup(g);
@@ -110,50 +90,17 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
                 {g}
               </button>
             ))}
+          <Link className="mixchip" href="/mix">
+            Mixed round ↗
+          </Link>
         </div>
       </div>
-
-      {!searching ? (
-        <Link className="mixbanner" href="/mix">
-          <span className="mixart" aria-hidden="true">
-            {quizzes.slice(0, 4).map((s, i) => (
-              <span key={s.id} className="mixtile" style={{ gridArea: `t${i}` }}>
-                <ShowScene theme={s.theme} uid={`mix-${s.id}`} />
-              </span>
-            ))}
-          </span>
-          <span className="tb">
-            <b>Mixed round</b>
-            <small>Pick your favourites and play them all at once, or try mixed survival</small>
-          </span>
-          <span className="go">Play</span>
-        </Link>
-      ) : null}
-
-      {!searching && mine.length ? (
-        <div className="mine">
-          <h2 className="sub">Jump back in</h2>
-          <div className="minechips">
-            {mine.map((id) => {
-              const q = quizzes.find((x) => x.id === id)!;
-              return (
-                <Link key={id} href={`/${id}`} className="minechip">
-                  <span className="dot" aria-hidden="true">
-                    <ShowScene theme={q.theme} uid={`mine-${id}`} />
-                  </span>
-                  {q.name}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
 
       <h2 className="pick">{searching ? (shown.length ? `${group === 'All' ? 'Quizzes' : group}${words.length ? ` matching “${query.trim()}”` : ''}` : 'No quiz found') : 'Pick a quiz'}</h2>
       {shown.length ? (
         <div className="tickets mini">
-          {shown.map((s) => (
-            <Link key={s.id} className="ticket" href={`/${s.id}`}>
+          {listed.map((s) => (
+            <Link key={s.id} className={`ticket${s.id === FOOTBALL_FOLDER ? ' folder' : ''}`} href={`/${s.id}`}>
               <span className="art">
                 <ShowScene theme={s.theme} uid={`ticket-${s.id}`} />
               </span>

@@ -7,6 +7,7 @@ import PlayNow from '@/components/PlayNow';
 import SiteHeader from '@/components/SiteHeader';
 import VotePanel from '@/components/VotePanel';
 import type { Metadata } from 'next';
+import { dailyQuizzes } from '@/lib/dailylist';
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
 import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
 
@@ -23,14 +24,18 @@ export default function Hub() {
     <div className="app" data-theme="hub">
       <Backdrop theme="hub" />
       <SiteHeader showLogo={false} />
-      <main className="band">
+      <main className="band hub2">
         <div className="wrap">
-          <div className="poster">
-            <h1 className="mark">Fan Frenzy</h1>
-            <p className="tag">Trivia for cartoon, movie, TV and football fans</p>
+          <div className="hero2">
+            <div className="hero-main">
+              <h1 className="mark">Fan Frenzy</h1>
+              <p className="tag2">Trivia for cartoon, anime, TV and football fans</p>
+              <PlayNow />
+            </div>
+            <div className="hero-side">
+              <HubDailies quizzes={dailyQuizzes()} />
+            </div>
           </div>
-          <PlayNow />
-          <HubDailies />
           <HubQuizzes quizzes={quizzes} groups={GROUPS} />
           <div className="hubtop">
             <HubStats />

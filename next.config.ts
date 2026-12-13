@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
   // Old football quiz pages that no longer exist go to the home page, where the Football tab lists
   // all ten competitions. (Not permanent, so a quiz can come back under the same address later.)
   async redirects() {
-    return ['top-leagues', 'football'].map((id) => ({ source: `/${id}`, destination: '/', permanent: false }));
+    // the old "Top leagues" page now lives in the Football section
+    return [{ source: '/top-leagues', destination: '/football', permanent: false }];
   },
   // The hosts' recorded voices (public/voice) rarely change, so phones can keep them for a week.
   async headers() {
