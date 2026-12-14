@@ -16,3 +16,22 @@ export function Flame() {
     </svg>
   );
 }
+
+/** A cog, for the Settings button. */
+export function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2.8l1.6 2.3 2.7-.7.8 2.7 2.6 1-.6 2.7L21 12.6l-1.9 2 .6 2.7-2.6 1-.8 2.7-2.7-.7L12 22.6l-1.6-2.3-2.7.7-.8-2.7-2.6-1 .6-2.7L3 12.6l1.9-2-.6-2.7 2.6-1 .8-2.7 2.7.7z" />
+      <circle cx="12" cy="12.7" r="3.4" />
+    </svg>
+  );
+}
+
+/** A cross, for closing a panel. */
+export function CloseIcon() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true">
+      <path d="M5 5l10 10M15 5L5 15" />
+    </svg>
+  );
+}

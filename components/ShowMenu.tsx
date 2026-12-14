@@ -1,12 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import HostBubble from './HostBubble';
 import { PlayIcon } from './PlayNow';
 import ShowScene from './ShowScene';
 import Switch from './Switch';
 import { BackIcon, forgetBattle, savedBattle } from './Battle';
-import { Flame } from './Icons';
+import { CloseIcon, Flame, GearIcon } from './Icons';
 import { dailyResult, dayKey } from '@/lib/daily';
 import { fitLength, roundCap } from '@/lib/deck';
 import { dailyHome, familyWord, hasDaily } from '@/lib/family';
@@ -98,12 +98,38 @@ export default function ShowMenu({
   }, [daily, home]);
   const best = (m: Mode, n: number) => {
     const b = client?.best[bestKey(show.id, m, n)];
-    return b ? b.toLocaleString('en-US') : '—';
+    return b ? b.toLocaleString('en-US') : null;
   };
   // a single Barbie film is a small quiz: a length it can't fill plays as the longest one it can
   const fit = (m: Mode) => fitLength(show.questions, m, settings.length);
   const len = fit(settings.mode);
   const cap = roundCap(show.questions, settings.mode);
+  const myBest = best(settings.mode, len);
+
+  // Settings drop down under Play. The ✕, Esc or the Settings button close them, and focus goes back to
+  // the Settings button so keyboard and screen-reader users don't lose their place.
+  const [setOpen, setSetOpen] = useState(false);
+  const gearRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const closeSettings = () => {
+    setSetOpen(false);
+    gearRef.current?.focus();
+  };
+  useEffect(() => {
+    if (window.location.hash === '#settings') setSetOpen(true);
+  }, []);
+  useEffect(() => {
+    if (!setOpen) return;
+    panelRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSetOpen(false);
+        gearRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setOpen]);
 
   return (
     <section className="band">
@@ -140,15 +166,104 @@ export default function ShowMenu({
         <article className="show card">
           <div className="scene">
             <ShowScene theme={show.theme} uid="menu" />
+            {/* The host says hello first, standing in their show's picture. The greeting depends on the time of
+                day, so it only arrives once the page is running; inside the picture it can't push Play down. */}
+            <div className="scenehost">
+              <HostBubble host={show.host} text={client?.hello ?? ''} />
+            </div>
           </div>
           <div className="show-body">
             <h1>{show.name}</h1>
+            {/* each quiz's own line: it tells players (and search engines) which quiz this is */}
+            <p className="lede">
+              {show.kind.startsWith('Football')
+                ? `Questions on ${show.place}, checked against the record books.`
+                : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
+              Each round starts easy and ends at expert.
+            </p>
             <div className="playbox">
-              <button type="button" className="btn btn-sun playmain" onClick={() => onPlay(settings.mode)}>
-                <PlayIcon />
-                <span>Play {len} questions</span>
-              </button>
-              <p className="playmeta">Best {best(settings.mode, len)}</p>
+              <div className="playrow">
+                <button type="button" className="btn btn-sun playmain" aria-describedby="playmeta" onClick={() => onPlay(settings.mode)}>
+                  <PlayIcon />
+                  <span>Play</span>
+                </button>
+                <button
+                  ref={gearRef}
+                  type="button"
+                  className="setbtn"
+                  aria-expanded={setOpen}
+                  aria-controls="settings"
+                  onClick={() => (setOpen ? closeSettings() : setSetOpen(true))}
+                >
+                  <GearIcon />
+                  <span>Settings</span>
+                </button>
+              </div>
+              <p className="playmeta" id="playmeta">
+                {len} questions
+                {myBest ? (
+                  <>
+                    {' · '}Your best <b>{myBest}</b>
+                  </>
+                ) : null}
+              </p>
+              <section id="settings" ref={panelRef} tabIndex={-1} className="setpanel" aria-labelledby="settings-title" hidden={!setOpen}>
+                <div className="setpanel-head">
+                  <h2 id="settings-title">Settings</h2>
+                  <button type="button" className="xbtn" aria-label="Close settings" onClick={closeSettings}>
+                    <CloseIcon />
+                  </button>
+                </div>
+              <div className="setrow">
+                <h3 className="mini">Questions per round</h3>
+                <div className="lengths" role="group" aria-label="Questions per round">
+                  {ROUND_LENGTHS.filter((n) => n <= cap).map((n) => (
+                    <button key={n} type="button" aria-pressed={len === n} onClick={() => updateSettings({ length: n })}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setrow">
+                <h3 className="mini">Voice</h3>
+                <Switch
+                  id="read-toggle"
+                  label="Read questions aloud"
+                  note={
+                    voice === 'none'
+                      ? "Voices can't play in this browser. Try opening the site in Chrome."
+                      : `${show.host.name} reads each question, and the clock starts once it's been read out.`
+                  }
+                  checked={settings.read}
+                  onChange={(on) => {
+                    updateSettings({ read: on });
+                    if (on) say(`Hi, I'm ${show.host.name}. I'll read every question for you.`);
+                  }}
+                />
+                {client?.listen ? (
+                  <>
+                    <Switch
+                      id="voice-toggle"
+                      label="Answer out loud"
+                      note="Tap the mic and say your answer, or the letter."
+                      checked={settings.voice}
+                      onChange={(on) => updateSettings({ voice: on, handsFree: on ? settings.handsFree : false })}
+                    />
+                    {settings.voice ? (
+                      <Switch
+                        id="handsfree-toggle"
+                        label="Hands-free"
+                        note="The mic opens by itself after each question."
+                        checked={settings.handsFree}
+                        onChange={(on) => updateSettings({ handsFree: on })}
+                      />
+                    ) : null}
+                  </>
+                ) : client ? (
+                  <p className="note">Answering out loud works in Chrome, Edge and Safari.</p>
+                ) : null}
+              </div>
+              </section>
               {hasDaily(show) ? (
                 <div className={`dailystrip${daily ? ' done' : ''}`}>
                   <div className="ds-text">
@@ -181,19 +296,7 @@ export default function ShowMenu({
                   )}
                 </div>
               ) : null}
-              <div className="playalt">
-                <a className="chipbtn ghost" href="#settings">
-                  Change settings
-                </a>
-              </div>
             </div>
-            <p className="lede">
-              {show.kind.startsWith('Football')
-                ? `Questions on ${show.place}, checked against the record books.`
-                : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
-              Each round starts easy and ends at expert.
-            </p>
-            <HostBubble host={show.host} text={client?.hello ?? ''} />
           </div>
         </article>
 
@@ -248,60 +351,6 @@ export default function ShowMenu({
           </div>
         </div>
 
-        <section id="settings" className="card panel settings-card" aria-labelledby="settings-title">
-          <h2 className="title" id="settings-title">
-            Change settings
-          </h2>
-          <div className="setrow">
-            <h3 className="mini">Questions per round</h3>
-            <div className="lengths" role="group" aria-label="Questions per round">
-              {ROUND_LENGTHS.filter((n) => n <= cap).map((n) => (
-                <button key={n} type="button" aria-pressed={len === n} onClick={() => updateSettings({ length: n })}>
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="setrow">
-            <h3 className="mini">Voice</h3>
-            <Switch
-              id="read-toggle"
-              label="Read questions aloud"
-              note={
-                voice === 'none'
-                  ? "Voices can't play in this browser. Try opening the site in Chrome."
-                  : `${show.host.name} reads each question, and the clock starts once it's been read out.`
-              }
-              checked={settings.read}
-              onChange={(on) => {
-                updateSettings({ read: on });
-                if (on) say(`Hi, I'm ${show.host.name}. I'll read every question for you.`);
-              }}
-            />
-            {client?.listen ? (
-              <>
-                <Switch
-                  id="voice-toggle"
-                  label="Answer out loud"
-                  note="Tap the mic and say your answer, or the letter."
-                  checked={settings.voice}
-                  onChange={(on) => updateSettings({ voice: on, handsFree: on ? settings.handsFree : false })}
-                />
-                {settings.voice ? (
-                  <Switch
-                    id="handsfree-toggle"
-                    label="Hands-free"
-                    note="The mic opens by itself after each question."
-                    checked={settings.handsFree}
-                    onChange={(on) => updateSettings({ handsFree: on })}
-                  />
-                ) : null}
-              </>
-            ) : client ? (
-              <p className="note">Answering out loud works in Chrome, Edge and Safari.</p>
-            ) : null}
-          </div>
-        </section>
 
         <div className="card panel how wide">
           <h2 className="title">How scoring works</h2>

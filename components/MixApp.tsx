@@ -207,7 +207,7 @@ export default function MixApp() {
                 </div>
                 {picked.length < 2 ? <p className="note">Pick at least two quizzes to start.</p> : null}
                 <button type="button" className="btn btn-sun big mixplay" disabled={picked.length < 2} onClick={() => start('mcq')}>
-                  Play {settings.length} questions
+                  Play
                 </button>
                 <div className="mixsurvival">
                   <h2 className="sub">Survival</h2>
