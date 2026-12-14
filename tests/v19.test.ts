@@ -35,4 +35,6 @@ test('quiz pages have no About block; the FAQ is in the home page About section'
   const home = src('app/page.tsx');
   assert.ok(home.includes('id="about"') && home.includes('About Fan Frenzy') && home.includes('Questions people ask'));
   assert.ok(src('components/ShowMenu.tsx').includes('href="/#about"'));
+  // a way to reach us
+  assert.ok(home.includes('mailto:fanfrenzytrivia@gmail.com'));
 });

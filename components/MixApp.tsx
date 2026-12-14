@@ -131,6 +131,7 @@ export default function MixApp() {
   const groups: { title: string; shows: ShowConfig[] }[] = [
     { title: 'Cartoons, anime & TV', shows: SHOWS.filter((s) => !s.family) },
     { title: 'Barbie movies', shows: SHOWS.filter((s) => s.family?.id === 'barbie') },
+    { title: 'Marvel movies', shows: SHOWS.filter((s) => s.family?.id === 'marvel') },
     { title: 'Football', shows: SHOWS.filter((s) => s.family?.id === 'football') },
   ];
 

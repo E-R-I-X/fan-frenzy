@@ -210,6 +210,38 @@ export function Emblem(props: DialProps) {
   );
 }
 
+/** Cosmic theme (the Marvel films): a portal ring of sparks, set with six coloured gems. */
+export function Portal(props: DialProps) {
+  const ink = '#1b1033';
+  const gems = ['#4aa3ff', '#ffd23f', '#ff4b4b', '#b07bff', '#3ddc84', '#ff9a3c'].map((c, i) => {
+    const p = at(i * 60 + 30, 72);
+    return <rect key={c} x={p.x - 6} y={p.y - 6} width="12" height="12" rx="2" fill={c} stroke={ink} strokeWidth="2.5" transform={`rotate(45 ${p.x} ${p.y})`} />;
+  });
+  const sparks = Array.from({ length: 24 }, (_, i) => {
+    const a = at(i * 15, 66);
+    const b = at(i * 15, 78);
+    return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#ff9a3c" strokeWidth="2.5" strokeLinecap="round" opacity={i % 2 ? 0.55 : 0.95} />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'portal',
+        ink,
+        rim: '#e23636',
+        face: ['#fbf8ff', '#e3d9ff'],
+        trim: (
+          <>
+            {sparks}
+            {gems}
+          </>
+        ),
+        top: <path d="M100 2l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z" fill="#ffd23f" stroke={ink} strokeWidth="3" strokeLinejoin="round" />,
+      }}
+    />
+  );
+}
+
 /** Stage theme: a theatre marquee ring of light bulbs. */
 export function Marquee(props: DialProps) {
   const ink = '#2a0f1a';

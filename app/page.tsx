@@ -84,6 +84,11 @@ export default function Hub() {
                 </dd>
                 <dt>Can I challenge a friend?</dt>
                 <dd>Yes. After a round, tap Challenge a friend and send the link. Your friend gets the exact same questions and sees your score to beat. You can also battle friends live.</dd>
+                <dt>How do I get in touch?</dt>
+                <dd>
+                  Email <a href="mailto:fanfrenzytrivia@gmail.com">fanfrenzytrivia@gmail.com</a>. Spotted a wrong answer? After answering, tap Report this question
+                  and it comes straight to us.
+                </dd>
                 <dt>Is Fan Frenzy official?</dt>
                 <dd>No. It&apos;s an unofficial fan trivia game, not affiliated with the shows, studios or leagues mentioned. All the artwork is original.</dd>
               </dl>

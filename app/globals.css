@@ -119,6 +119,20 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --k3: #c6ff9e;
   --k4: #ffe27a;
 }
+.app[data-theme='cosmic'] {
+  --ink: #1b1033;
+  --soft: #efe9ff;
+  --mute: #5a4f7a;
+  --card: #fff;
+  --hi: #e23636;
+  --medal: #ffe9a8;
+  --scene: #2a1463;
+  --sprink: #1b1033;
+  --k1: #ff8a8a;
+  --k2: #ffd23f;
+  --k3: #7ad7ff;
+  --k4: #b18cff;
+}
 .app[data-theme='hero'] {
   --ink: #13203a;
   --soft: #e8f1ff;
@@ -177,6 +191,7 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
 }
 body:has(.app[data-theme='arcade']) { background: #1b1046; }
 body:has(.app[data-theme='hero']) { background: #3b7be0; }
+body:has(.app[data-theme='cosmic']) { background: #1d0f45; }
 body:has(.app[data-theme='stage']) { background: #3a0a1c; }
 body:has(.app[data-theme='lair']) { background: #0b2430; }
 body:has(.app[data-theme='paris']) { background: #f6b3c0; }
@@ -1295,6 +1310,7 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .faq { margin: 0; display: grid; gap: 4px; }
 .faq dt { font-weight: 900; margin-top: 8px; }
 .faq dd { margin: 0; font-weight: 700; color: var(--mute); }
+.faq dd a { color: var(--ink); font-weight: 900; overflow-wrap: anywhere; }
 .site-faq { margin-top: 16px; }
 .how .disclaimer { margin: 16px 0 0; font-size: 13.5px; font-weight: 700; color: var(--mute); }
 .how .disclaimer a { color: var(--ink); font-weight: 900; }
@@ -1439,3 +1455,16 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 @media (max-width: 400px) {
   .setbtn { min-width: 76px; padding: 6px 8px; }
 }
+
+/* ---------- cosmic backdrop (Marvel films) ---------- */
+.cosmos { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #0d0726 0%, #2a1463 55%, #4a1f6e 100%); }
+.cosmos .city { position: absolute; left: 0; bottom: 0; width: 100%; height: 30vh; }
+.cosmos .stars span { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: cosmo-twinkle 5s ease-in-out infinite; }
+.cosmos .beam { position: absolute; bottom: 0; width: 9vw; min-width: 60px; height: 120vh; background: linear-gradient(0deg, rgba(255, 224, 138, 0.35), rgba(255, 224, 138, 0)); transform-origin: 50% 100%; animation: cosmo-sweep 14s ease-in-out infinite; }
+.cosmos .beam.b1 { left: 22%; }
+.cosmos .beam.b2 { left: 70%; animation-delay: -7s; }
+@keyframes cosmo-twinkle { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+@keyframes cosmo-sweep { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .cosmos .stars span, .cosmos .beam { animation: none; } }
+/* the Marvel page sits on a dark sky, so its section headings are light */
+.app[data-theme='cosmic'] .fam-title { color: #fff6e6; }

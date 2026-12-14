@@ -112,6 +112,103 @@ export const FAMILIES: FamilyInfo[] = [
   },
 ];
 
+
+/**
+ * Every Marvel film planned, in release order within its section. A film shows on /marvel once its quiz
+ * exists in lib/shows/marvel (the page skips the rest), so this list can run ahead of the quizzes.
+ */
+const MARVEL_CARDS: Record<string, { short: string; note: string; icon: string }> = {
+  'iron-man': { short: "Iron Man", note: '2008', icon: 'helmet' },
+  'incredible-hulk': { short: "The Incredible Hulk", note: '2008', icon: 'rock' },
+  'iron-man-2': { short: "Iron Man 2", note: '2010', icon: 'heart' },
+  'thor': { short: "Thor", note: '2011', icon: 'hammer' },
+  'captain-america-the-first-avenger': { short: "The First Avenger", note: '2011', icon: 'shield' },
+  'the-avengers': { short: "The Avengers", note: '2012', icon: 'globe' },
+  'iron-man-3': { short: "Iron Man 3", note: '2013', icon: 'flame' },
+  'thor-the-dark-world': { short: "The Dark World", note: '2013', icon: 'moon' },
+  'captain-america-the-winter-soldier': { short: "The Winter Soldier", note: '2014', icon: 'snowflake' },
+  'guardians-of-the-galaxy': { short: "Guardians of the Galaxy", note: '2014', icon: 'note' },
+  'avengers-age-of-ultron': { short: "Age of Ultron", note: '2015', icon: 'robot' },
+  'ant-man': { short: "Ant-Man", note: '2015', icon: 'atom' },
+  'captain-america-civil-war': { short: "Civil War", note: '2016', icon: 'scroll' },
+  'doctor-strange': { short: "Doctor Strange", note: '2016', icon: 'cape' },
+  'guardians-of-the-galaxy-vol-2': { short: "Guardians Vol. 2", note: '2017', icon: 'tree' },
+  'spider-man-homecoming': { short: "Homecoming", note: '2017', icon: 'spider' },
+  'thor-ragnarok': { short: "Ragnarok", note: '2017', icon: 'trophy' },
+  'black-panther': { short: "Black Panther", note: '2018', icon: 'paw' },
+  'avengers-infinity-war': { short: "Infinity War", note: '2018', icon: 'gem' },
+  'ant-man-and-the-wasp': { short: "Ant-Man and the Wasp", note: '2018', icon: 'butterfly' },
+  'captain-marvel': { short: "Captain Marvel", note: '2019', icon: 'star' },
+  'avengers-endgame': { short: "Endgame", note: '2019', icon: 'hourglass' },
+  'spider-man-far-from-home': { short: "Far From Home", note: '2019', icon: 'map' },
+  'black-widow': { short: "Black Widow", note: '2021', icon: 'mask' },
+  'shang-chi': { short: "Shang-Chi", note: '2021', icon: 'ring' },
+  'eternals': { short: "Eternals", note: '2021', icon: 'sun' },
+  'spider-man-no-way-home': { short: "No Way Home", note: '2021', icon: 'wand' },
+  'doctor-strange-multiverse-of-madness': { short: "Multiverse of Madness", note: '2022', icon: 'book' },
+  'thor-love-and-thunder': { short: "Love and Thunder", note: '2022', icon: 'bolt' },
+  'black-panther-wakanda-forever': { short: "Wakanda Forever", note: '2022', icon: 'wave' },
+  'ant-man-quantumania': { short: "Quantumania", note: '2023', icon: 'bubbles' },
+  'guardians-of-the-galaxy-vol-3': { short: "Guardians Vol. 3", note: '2023', icon: 'ship' },
+  'the-marvels': { short: "The Marvels", note: '2023', icon: 'cat' },
+  'deadpool-and-wolverine': { short: "Deadpool & Wolverine", note: '2024', icon: 'sword' },
+  'captain-america-brave-new-world': { short: "Brave New World", note: '2025', icon: 'bird' },
+  'thunderbolts': { short: "Thunderbolts*", note: '2025', icon: 'cloud' },
+  'fantastic-four-first-steps': { short: "First Steps", note: '2025', icon: 'globe' },
+  'spider-man-brand-new-day': { short: "Brand New Day", note: '2026', icon: 'spider' },
+  'x-men': { short: "X-Men", note: '2000', icon: 'key' },
+  'x2': { short: "X2", note: '2003', icon: 'snowflake' },
+  'x-men-the-last-stand': { short: "The Last Stand", note: '2006', icon: 'flame' },
+  'x-men-origins-wolverine': { short: "Origins: Wolverine", note: '2009', icon: 'claws' },
+  'x-men-first-class': { short: "First Class", note: '2011', icon: 'medal' },
+  'the-wolverine': { short: "The Wolverine", note: '2013', icon: 'sword' },
+  'x-men-days-of-future-past': { short: "Days of Future Past", note: '2014', icon: 'hourglass' },
+  'deadpool': { short: "Deadpool", note: '2016', icon: 'mask' },
+  'x-men-apocalypse': { short: "Apocalypse", note: '2016', icon: 'sun' },
+  'logan': { short: "Logan", note: '2017', icon: 'car' },
+  'deadpool-2': { short: "Deadpool 2", note: '2018', icon: 'unicorn' },
+  'dark-phoenix': { short: "Dark Phoenix", note: '2019', icon: 'feather' },
+  'spider-man-2002': { short: "Spider-Man", note: '2002', icon: 'spider' },
+  'spider-man-2': { short: "Spider-Man 2", note: '2004', icon: 'train' },
+  'spider-man-3': { short: "Spider-Man 3", note: '2007', icon: 'rock' },
+  'the-amazing-spider-man': { short: "The Amazing Spider-Man", note: '2012', icon: 'skate' },
+  'the-amazing-spider-man-2': { short: "The Amazing Spider-Man 2", note: '2014', icon: 'bolt' },
+  'venom': { short: "Venom", note: '2018', icon: 'moon' },
+  'spider-man-into-the-spider-verse': { short: "Into the Spider-Verse", note: '2018', icon: 'brush' },
+  'venom-let-there-be-carnage': { short: "Let There Be Carnage", note: '2021', icon: 'flame' },
+  'spider-man-across-the-spider-verse': { short: "Across the Spider-Verse", note: '2023', icon: 'globe' },
+  'venom-the-last-dance': { short: "The Last Dance", note: '2024', icon: 'horse' },
+  'fantastic-four-2005': { short: "Fantastic Four", note: '2005', icon: 'rock' },
+  'fantastic-four-rise-of-the-silver-surfer': { short: "Rise of the Silver Surfer", note: '2007', icon: 'wave' },
+  'fantastic-four-2015': { short: "Fantastic Four", note: '2015', icon: 'screen' },
+};
+
+const MARVEL: FamilyInfo = {
+  id: 'marvel',
+  name: 'Marvel Movies',
+  word: 'Marvel',
+  back: 'All Marvel movies',
+  // while the films are being added, say what's there; once all 63 are in: 'A quiz for every film, plus a Marvel daily'
+  blurb: 'The Avengers films, more coming',
+  theme: 'cosmic',
+  group: 'Movies',
+  intro: 'Quizzes for the Marvel movies, starting with the four Avengers films, easy to expert and all from the films themselves. More films are on the way. One Marvel daily challenge, drawn from every film.',
+  dailyFrom: 'from every film',
+  sections: [
+      { title: "The Infinity Saga", ids: ['iron-man', 'incredible-hulk', 'iron-man-2', 'thor', 'captain-america-the-first-avenger', 'the-avengers', 'iron-man-3', 'thor-the-dark-world', 'captain-america-the-winter-soldier', 'guardians-of-the-galaxy', 'avengers-age-of-ultron', 'ant-man', 'captain-america-civil-war', 'doctor-strange', 'guardians-of-the-galaxy-vol-2', 'spider-man-homecoming', 'thor-ragnarok', 'black-panther', 'avengers-infinity-war', 'ant-man-and-the-wasp', 'captain-marvel', 'avengers-endgame', 'spider-man-far-from-home'] },
+      { title: "The Multiverse Saga", ids: ['black-widow', 'shang-chi', 'eternals', 'spider-man-no-way-home', 'doctor-strange-multiverse-of-madness', 'thor-love-and-thunder', 'black-panther-wakanda-forever', 'ant-man-quantumania', 'guardians-of-the-galaxy-vol-3', 'the-marvels', 'deadpool-and-wolverine', 'captain-america-brave-new-world', 'thunderbolts', 'fantastic-four-first-steps', 'spider-man-brand-new-day'] },
+      { title: "X-Men and Deadpool", ids: ['x-men', 'x2', 'x-men-the-last-stand', 'x-men-origins-wolverine', 'x-men-first-class', 'the-wolverine', 'x-men-days-of-future-past', 'deadpool', 'x-men-apocalypse', 'logan', 'deadpool-2', 'dark-phoenix'] },
+      { title: "Spider-Man and Venom", ids: ['spider-man-2002', 'spider-man-2', 'spider-man-3', 'the-amazing-spider-man', 'the-amazing-spider-man-2', 'venom', 'spider-man-into-the-spider-verse', 'venom-let-there-be-carnage', 'spider-man-across-the-spider-verse', 'venom-the-last-dance'] },
+      { title: "Fantastic Four", ids: ['fantastic-four-2005', 'fantastic-four-rise-of-the-silver-surfer', 'fantastic-four-2015'] },
+  ],
+  cards: MARVEL_CARDS,
+  foot: 'Fan Frenzy is an unofficial fan trivia game. It is not affiliated with Marvel, Disney or Sony.',
+  seoTitle: 'Marvel Movie Quizzes: A Quiz for Every Marvel Film',
+  seoDescription:
+    'Free quizzes for the Marvel movies, from The Avengers and Infinity War to Endgame, with every round easy to expert, plus a daily Marvel challenge.',
+};
+FAMILIES.push(MARVEL);
+
 export function familyInfo(id: string | undefined): FamilyInfo | undefined {
   return id ? FAMILIES.find((f) => f.id === id) : undefined;
 }

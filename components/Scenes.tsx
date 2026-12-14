@@ -488,3 +488,87 @@ export function StadiumScene({ uid, variant }: { uid: string; variant: FootballT
     </svg>
   );
 }
+
+/**
+ * Cosmic (the Marvel films): deep space over a night city. A glowing portal, a ringed planet, six coloured
+ * gem-stars and two searchlights sweeping up from the skyline. All original shapes, no logos.
+ * `bare` leaves out the portal, for a family card that puts its own picture in the middle.
+ */
+export function CosmicScene({ uid, bare = false }: { uid: string; bare?: boolean }) {
+  const sky = `csky-${uid}`;
+  const glow = `cglow-${uid}`;
+  const beam = `cbeam-${uid}`;
+  const stars = [
+    [24, 22, 1.4], [70, 58, 1], [118, 18, 1.2], [160, 70, 0.9], [206, 30, 1.3], [262, 14, 1], [300, 64, 1.1], [344, 26, 1.4],
+    [452, 104, 1.2], [20, 118, 1], [94, 140, 1.3], [430, 150, 1], [370, 122, 0.9], [130, 104, 1], [470, 40, 1.1], [52, 180, 0.9],
+  ];
+  const gems: [number, number, string][] = [
+    [62, 86, '#4aa3ff'], [176, 40, '#ffd23f'], [318, 100, '#ff4b4b'], [404, 132, '#b07bff'], [108, 196, '#3ddc84'], [446, 214, '#ff9a3c'],
+  ];
+  const towers = [
+    [0, 236, 46], [42, 212, 38], [78, 250, 30], [106, 196, 44], [148, 232, 34], [180, 220, 40], [262, 228, 36], [296, 204, 42],
+    [336, 240, 30], [364, 190, 46], [408, 226, 34], [440, 206, 40],
+  ];
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0d0726" />
+          <stop offset=".55" stopColor="#2a1463" />
+          <stop offset="1" stopColor="#4a1f6e" />
+        </linearGradient>
+        <radialGradient id={glow}>
+          <stop offset="0" stopColor="#ffb347" stopOpacity=".75" />
+          <stop offset=".55" stopColor="#ff7a2f" stopOpacity=".25" />
+          <stop offset="1" stopColor="#ff7a2f" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={beam} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#ffe08a" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ffe08a" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${sky})`} />
+      <g fill="#fff">
+        {stars.map(([x, y, r]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={r} opacity=".8" />
+        ))}
+      </g>
+      {/* a ringed planet */}
+      <ellipse cx="404" cy="58" rx="46" ry="11" fill="none" stroke="#ffb8a8" strokeWidth="4" transform="rotate(-16 404 58)" opacity=".85" />
+      <circle cx="404" cy="58" r="24" fill="#ff6b6b" stroke="#1b1033" strokeWidth="4" />
+      <path d="M386 50a24 24 0 0 1 30-14" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".45" />
+      <path d="M359 70a46 11 -16 0 0 90-26" fill="none" stroke="#ffb8a8" strokeWidth="4" opacity=".85" />
+      {/* six gem-stars */}
+      {gems.map(([x, y, c]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(45)`}>
+          <rect x="-7" y="-7" width="14" height="14" rx="2" fill={c} stroke="#1b1033" strokeWidth="3" />
+          <rect x="-4" y="-4" width="4" height="4" fill="#fff" opacity=".7" />
+        </g>
+      ))}
+      {/* searchlights */}
+      <path d="M150 300L92 0h52z" fill={`url(#${beam})`} />
+      <path d="M330 300L340 0h52z" fill={`url(#${beam})`} />
+      {/* a glowing portal of sparks */}
+      {bare ? null : (
+        <g>
+          <circle cx="240" cy="128" r="96" fill={`url(#${glow})`} />
+          <circle cx="240" cy="128" r="58" fill="#1a0c3d" stroke="#ffb347" strokeWidth="7" strokeDasharray="5 6" />
+          <circle cx="240" cy="128" r="46" fill="none" stroke="#ff7a2f" strokeWidth="4" strokeDasharray="2 7" opacity=".9" />
+          <path d="M240 98c18 2 26 18 18 30s-28 10-30-4 12-16 20-10" fill="none" stroke="#b07bff" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      )}
+      {/* the night city */}
+      <g fill="#140a30" stroke="#0b0520" strokeWidth="3">
+        {towers.map(([x, y, w]) => (
+          <rect key={x} x={x} y={y} width={w} height={320 - y} />
+        ))}
+      </g>
+      <g fill="#ffd23f">
+        {towers.flatMap(([x, y, w]) =>
+          [0, 1, 2].map((r) => <rect key={`${x}-${r}`} x={x + 8} y={y + 14 + r * 22} width={w - 16} height="6" opacity={(x / 2 + r) % 3 === 0 ? 0.8 : 0.3} />),
+        )}
+      </g>
+      <rect y="300" width="480" height="20" fill="#0b0520" />
+    </svg>
+  );
+}

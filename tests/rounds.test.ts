@@ -85,9 +85,9 @@ test('every show can deal every round length in both modes, easy to expert', () 
     for (const mode of ['mcq', 'type'] as const) {
       for (const n of ROUND_LENGTHS) {
         resetSeen('test-len');
-        // only a single Barbie film is small enough to play a shorter round than the one picked
+        // only a single film (Barbie, Marvel) is small enough to play a shorter round than the one picked
         const len = fitLength(show.questions, mode, n);
-        if (show.family?.id !== 'barbie') assert.equal(len, n, `${show.name} ${mode} ${n} is cut short`);
+        if (!/\bmovie\b/.test(show.kind)) assert.equal(len, n, `${show.name} ${mode} ${n} is cut short`);
         assert.ok(len >= Math.min(n, 15), `${show.name} ${mode} ${n} only fits ${len}`);
         const ids = drawRound('test-len', show.questions, mode, Math.random, n);
         assert.equal(ids.length, len, `${show.name} ${mode} ${n}`);

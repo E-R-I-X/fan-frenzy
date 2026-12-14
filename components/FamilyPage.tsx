@@ -14,7 +14,10 @@ export default function FamilyPage({ id }: { id: string }) {
   const info = familyInfo(id)!;
   const members = familyOf(id);
   const byId = new Map(members.map((s) => [s.id, s]));
-  const sections = info.sections ?? [{ title: '', ids: members.map((s) => s.id) }];
+  // a family's list can run ahead of its quizzes (Marvel): show only quizzes that exist, and no empty sections
+  const sections = (info.sections ?? [{ title: '', ids: members.map((s) => s.id) }])
+    .map((sec) => ({ ...sec, ids: sec.ids.filter((sid) => byId.has(sid)) }))
+    .filter((sec) => sec.ids.length > 0);
   const card = (sid: string) => {
     const s = byId.get(sid);
     if (!s) return null;

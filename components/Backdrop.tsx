@@ -12,6 +12,7 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'night') return <Nightfall />;
   if (theme === 'arcade') return <Arcade />;
   if (theme === 'hero') return <Comic />;
+  if (theme === 'cosmic') return <Cosmos />;
   if (theme === 'stage') return <Theater />;
   if (theme === 'lair') return <Lair />;
   if (theme === 'paris') return <ParisSky />;
@@ -213,6 +214,24 @@ function Arcade() {
 }
 
 /** Hero theme: a halftone comic sky over a city skyline, with lightning flashing. */
+/** Marvel films: a starfield over a dark skyline, with two searchlights sweeping slowly. */
+function Cosmos() {
+  const stars = Array.from({ length: 28 }, (_, i) => (
+    <span key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 62}%`, animationDelay: `-${(i * 0.7) % 5}s`, transform: `scale(${0.6 + (i % 4) * 0.3})` }} />
+  ));
+  return (
+    <div className="cosmos" aria-hidden="true">
+      <div className="stars">{stars}</div>
+      <div className="beam b1" />
+      <div className="beam b2" />
+      <svg className="city" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+        <path d={CITY} fill="#140a30" stroke="#0b0520" strokeWidth="5" strokeLinejoin="round" />
+        <rect y="280" width="1200" height="20" fill="#0b0520" />
+      </svg>
+    </div>
+  );
+}
+
 function Comic() {
   const bolts = Array.from({ length: 5 }, (_, i) => (
     <span key={i} style={{ left: `${8 + i * 21}%`, top: `${8 + ((i * 23) % 30)}%`, animationDelay: `-${i * 1.3}s` }} />

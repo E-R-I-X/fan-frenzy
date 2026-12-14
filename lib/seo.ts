@@ -15,11 +15,12 @@ export function quizTitle(show: Pick<ShowConfig, 'name'>): string {
 /** One sentence per quiz, 140 to 160 characters, that mentions the daily challenge. */
 export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'>): string {
   const football = show.kind.startsWith('Football');
-  const film = show.kind.startsWith('Barbie movie');
+  const film = /\bmovie\b/i.test(show.kind);
+  const family = show.kind.startsWith('Marvel movie') ? 'Marvel' : 'Barbie';
   const play = football
     ? "Take today's football daily, play solo or battle a friend live."
     : film
-    ? "Take today's Barbie daily, play solo or battle a friend live."
+    ? `Take today's ${family} daily, play solo or battle a friend live.`
     : "Take today's daily challenge, play solo or battle a friend live.";
   const nations = show.kind.endsWith('Nations');
   const tries = nations

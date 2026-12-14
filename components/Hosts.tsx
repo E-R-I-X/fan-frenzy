@@ -283,3 +283,24 @@ export function Bola({ talking = false }: { talking?: boolean }) {
     </svg>
   );
 }
+
+/** Spark: a little golden star in a domino mask and a red cape (the Marvel films). */
+export function Spark({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi spark${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#1b1033" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M34 70c-10 14-12 30-6 40 10-2 22-10 32-18 10 8 22 16 32 18 6-10 4-26-6-40z" fill="#e23636" />
+        <path d="M60 10l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#ffd23f" />
+        <path d="M48 24l4-8" fill="none" stroke="#fff" strokeWidth="4" opacity=".7" />
+        <path d="M34 50c8-6 18-8 26-4 8-4 18-2 26 4-2 8-8 12-14 12-6 0-10-4-12-6-2 2-6 6-12 6s-12-4-14-12z" fill="#2a1463" />
+        <ellipse cx="48" cy="53" rx="5" ry="4" fill="#fff" stroke="none" />
+        <ellipse cx="72" cy="53" rx="5" ry="4" fill="#fff" stroke="none" />
+        <circle cx="49" cy="53.5" r="2.2" fill="#1b1033" stroke="none" />
+        <circle cx="73" cy="53.5" r="2.2" fill="#1b1033" stroke="none" />
+        <ellipse cx="42" cy="66" rx="4.5" ry="2.4" fill="#ff8a5c" opacity=".55" stroke="none" />
+        <ellipse cx="78" cy="66" rx="4.5" ry="2.4" fill="#ff8a5c" opacity=".55" stroke="none" />
+        <path className="mouth" d="M53 68q7 8 14 0z" fill="#b8282a" strokeWidth="2.5" />
+      </g>
+    </svg>
+  );
+}

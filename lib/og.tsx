@@ -18,6 +18,7 @@ const COLOURS: Record<ThemeId | 'hub', { bg: string; ink: string }> = {
   night: { bg: '#2b1838', ink: '#16121c' },
   arcade: { bg: '#2a1a5e', ink: '#1b1233' },
   hero: { bg: '#3b7be0', ink: '#13203a' },
+  cosmic: { bg: '#2a1463', ink: '#1b1033' },
   stage: { bg: '#5c0f2a', ink: '#2a0f1a' },
   lair: { bg: '#0f3a4a', ink: '#0d1b24' },
   paris: { bg: '#f7a8b8', ink: '#2b1630' },

@@ -33,6 +33,8 @@ test('a streak counts days in a row, stays alive until the day ends, and breaks 
 test('names in sentences', () => {
   assert.equal(shortName('Avatar: The Last Airbender'), 'Avatar');
   assert.equal(shortName('SpongeBob SquarePants'), 'SpongeBob');
+  assert.equal(shortName('Avengers: Endgame'), 'Avengers: Endgame');
+  assert.equal(shortName('Barbie: Princess Charm School'), 'Barbie: Princess Charm School');
   assert.equal(dailyLabel('The Vampire Diaries'), 'Vampire Diaries');
   assert.equal(dailyLabel('football'), 'football');
 });

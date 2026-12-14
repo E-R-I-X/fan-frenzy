@@ -18,11 +18,14 @@ export interface DailyQuiz {
 
 /** A quiz's name without its subtitle: "Avatar: The Last Airbender" → "Avatar". */
 export function shortName(name: string): string {
-  const short = name.split(':')[0].trim();
-  // "Barbie: Princess Charm School" keeps its whole name (every Barbie film starts with Barbie)
-  if (short === 'Barbie') return name;
-  return short === 'SpongeBob SquarePants' ? 'SpongeBob' : short;
+  // only names everyone shortens; film names keep their whole title ("Avengers: Endgame" isn't just "Avengers")
+  return SHORT_NAMES[name] ?? name;
 }
+
+const SHORT_NAMES: Record<string, string> = {
+  'Avatar: The Last Airbender': 'Avatar',
+  'SpongeBob SquarePants': 'SpongeBob',
+};
 
 /** A name after "today's" or "your": "The Vampire Diaries" → "Vampire Diaries". */
 export function dailyLabel(name: string): string {
