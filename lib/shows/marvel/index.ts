@@ -31,6 +31,13 @@ import { MULTIVERSE_OF_MADNESS } from './films/multiverseofmadness';
 import { LOVE_AND_THUNDER } from './films/loveandthunder';
 import { WAKANDA_FOREVER } from './films/wakandaforever';
 import { QUANTUMANIA } from './films/quantumania';
+import { GUARDIANS_3 } from './films/guardians3';
+import { MARVELS } from './films/marvels';
+import { DEADPOOL_WOLVERINE } from './films/deadpoolwolverine';
+import { BRAVE_NEW_WORLD } from './films/bravenewworld';
+import { THUNDERBOLTS } from './films/thunderbolts';
+import { FANTASTIC_FOUR } from './films/fantasticfour';
+import { BRAND_NEW_DAY } from './films/brandnewday';
 import { AVENGERS } from './films/avengers';
 import { AGE_OF_ULTRON } from './films/ageofultron';
 import { INFINITY_WAR } from './films/infinitywar';
@@ -69,6 +76,13 @@ const FILMS: { id: string; name: string; year: number; place: string; questions:
   { id: 'thor-love-and-thunder', name: 'Thor: Love and Thunder', year: 2022, place: 'Gorr the God Butcher and the Mighty Thor', questions: LOVE_AND_THUNDER },
   { id: 'black-panther-wakanda-forever', name: 'Black Panther: Wakanda Forever', year: 2022, place: 'Shuri, Namor and the kingdom of Talokan', questions: WAKANDA_FOREVER },
   { id: 'ant-man-quantumania', name: 'Ant-Man and the Wasp: Quantumania', year: 2023, place: 'Kang the Conqueror and the Quantum Realm', questions: QUANTUMANIA },
+  { id: 'guardians-of-the-galaxy-vol-3', name: 'Guardians of the Galaxy Vol. 3', year: 2023, place: "Rocket's past and the High Evolutionary", questions: GUARDIANS_3 },
+  { id: 'the-marvels', name: 'The Marvels', year: 2023, place: 'Carol, Monica, Kamala and the Quantum Bands', questions: MARVELS },
+  { id: 'deadpool-and-wolverine', name: 'Deadpool & Wolverine', year: 2024, place: 'the TVA, the Void and the worst Wolverine', questions: DEADPOOL_WOLVERINE },
+  { id: 'captain-america-brave-new-world', name: 'Captain America: Brave New World', year: 2025, place: 'Sam Wilson, President Ross and Celestial Island', questions: BRAVE_NEW_WORLD },
+  { id: 'thunderbolts', name: 'Thunderbolts*', year: 2025, place: 'Yelena, Bob and the Void', questions: THUNDERBOLTS },
+  { id: 'fantastic-four-first-steps', name: 'The Fantastic Four: First Steps', year: 2025, place: 'the Silver Surfer, Galactus and baby Franklin', questions: FANTASTIC_FOUR },
+  { id: 'spider-man-brand-new-day', name: 'Spider-Man: Brand New Day', year: 2026, place: 'a lonely Peter Parker and the mystery of Jean Grey', questions: BRAND_NEW_DAY },
 ];
 
 const RANKS: ShowConfig['ranks'] = [
