@@ -13,7 +13,7 @@ export const ENDGAME: Question[] = [
 {d:1,q:"In Avengers: Endgame, what does Captain America finally lift in the battle?",a:"Thor's hammer",alt:["mjolnir","the hammer","thor s hammer"],w:["Stormbreaker","The gauntlet","Hulk"],p:"bolt"},
 {d:1,q:"In Avengers: Endgame, what does Cap say before the heroes charge into battle?",a:"Avengers, assemble",alt:["avengers assemble","assemble"],w:["Wakanda forever","For Asgard","Hulk, smash"],p:"shield",t:0},
 {d:1,q:"In Avengers: Endgame, who gets Cap's shield at the end?",a:"Sam Wilson",alt:["sam","falcon"],w:["Bucky","Spider-Man","Hawkeye"],p:"shield"},
-{d:1,q:"In Avengers: Endgame, who does old Steve choose to spend his life with in the past?",a:"Peggy Carter",alt:["peggy","agent carter"],w:["Sharon Carter","Natasha","Wanda"],p:"heart"},
+{d:1,q:"In Avengers: Endgame, who does old Steve choose to spend his life with in the past?",a:"Peggy Carter",alt:["peggy","agent carter"],w:["Maria Hill","Natasha","Wanda"],p:"heart"},
 {d:1,q:"In Avengers: Endgame, which hero sacrifices herself on Vormir for the Soul Stone?",a:"Black Widow",alt:["natasha","natasha romanoff","romanoff"],w:["Nebula","Gamora","Valkyrie"],p:"heart"},
 {d:2,q:"In Avengers: Endgame, who rescues Tony and Nebula from deep space?",a:"Captain Marvel",alt:["carol danvers","carol"],w:["Thor","Rocket","War Machine"],p:"star"},
 {d:2,q:"In Avengers: Endgame, what does Thanos say he did with the stones after the snap?",a:"Destroyed them",alt:["destroyed them","used them to destroy the stones","he destroyed the stones"],w:["Hid them on Vormir","Gave them to Nebula","Sent them to Asgard"],p:"gem",t:0},
