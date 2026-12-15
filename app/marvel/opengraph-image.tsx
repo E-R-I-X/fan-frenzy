@@ -10,7 +10,7 @@ export default async function Image() {
     theme: 'cosmic',
     kicker: 'Marvel movie quizzes',
     title: 'How well do you know the Marvel movies?',
-    subtitle: 'A quiz for every film, more on the way',
+    subtitle: 'A quiz for every Marvel film',
     pill: 'A new Marvel daily every day',
   });
 }

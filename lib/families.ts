@@ -188,11 +188,10 @@ const MARVEL: FamilyInfo = {
   name: 'Marvel Movies',
   word: 'Marvel',
   back: 'All Marvel movies',
-  // while films are still being added; once all 63 are in: 'A quiz for every film, plus a Marvel daily'
-  blurb: 'A quiz for every film, more coming',
+  blurb: 'A quiz for every film, plus a Marvel daily',
   theme: 'cosmic',
   group: 'Movies',
-  intro: 'A quiz for every Marvel movie, easy to expert and all from the films themselves. New films are being added in release order. One Marvel daily challenge, drawn from every film.',
+  intro: 'A quiz for every Marvel movie, easy to expert and all from the films themselves. One Marvel daily challenge, drawn from every film.',
   dailyFrom: 'from every film',
   sections: [
       { title: "The Infinity Saga", ids: ['iron-man', 'incredible-hulk', 'iron-man-2', 'thor', 'captain-america-the-first-avenger', 'the-avengers', 'iron-man-3', 'thor-the-dark-world', 'captain-america-the-winter-soldier', 'guardians-of-the-galaxy', 'avengers-age-of-ultron', 'ant-man', 'captain-america-civil-war', 'doctor-strange', 'guardians-of-the-galaxy-vol-2', 'spider-man-homecoming', 'thor-ragnarok', 'black-panther', 'avengers-infinity-war', 'ant-man-and-the-wasp', 'captain-marvel', 'avengers-endgame', 'spider-man-far-from-home'] },

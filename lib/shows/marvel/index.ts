@@ -38,6 +38,31 @@ import { BRAVE_NEW_WORLD } from './films/bravenewworld';
 import { THUNDERBOLTS } from './films/thunderbolts';
 import { FANTASTIC_FOUR } from './films/fantasticfour';
 import { BRAND_NEW_DAY } from './films/brandnewday';
+import { X_MEN } from './films/xmen';
+import { X2 } from './films/x2';
+import { LAST_STAND } from './films/laststand';
+import { ORIGINS_WOLVERINE } from './films/originswolverine';
+import { FIRST_CLASS } from './films/firstclass';
+import { THE_WOLVERINE } from './films/thewolverine';
+import { DAYS_OF_FUTURE_PAST } from './films/daysoffuturepast';
+import { DEADPOOL } from './films/deadpool';
+import { APOCALYPSE } from './films/apocalypse';
+import { LOGAN } from './films/logan';
+import { DEADPOOL_2 } from './films/deadpool2';
+import { DARK_PHOENIX } from './films/darkphoenix';
+import { SPIDER_MAN_2002 } from './films/spiderman2002';
+import { SPIDER_MAN_2 } from './films/spiderman2';
+import { SPIDER_MAN_3 } from './films/spiderman3';
+import { AMAZING_SPIDER_MAN } from './films/amazingspiderman';
+import { AMAZING_SPIDER_MAN_2 } from './films/amazingspiderman2';
+import { VENOM } from './films/venom';
+import { INTO_THE_SPIDER_VERSE } from './films/intothespiderverse';
+import { LET_THERE_BE_CARNAGE } from './films/carnage';
+import { ACROSS_THE_SPIDER_VERSE } from './films/acrossthespiderverse';
+import { LAST_DANCE } from './films/lastdance';
+import { FANTASTIC_FOUR_2005 } from './films/fantasticfour2005';
+import { RISE_OF_THE_SILVER_SURFER } from './films/riseofthesilversurfer';
+import { FANTASTIC_FOUR_2015 } from './films/fantasticfour2015';
 import { AVENGERS } from './films/avengers';
 import { AGE_OF_ULTRON } from './films/ageofultron';
 import { INFINITY_WAR } from './films/infinitywar';
@@ -83,6 +108,31 @@ const FILMS: { id: string; name: string; year: number; place: string; questions:
   { id: 'thunderbolts', name: 'Thunderbolts*', year: 2025, place: 'Yelena, Bob and the Void', questions: THUNDERBOLTS },
   { id: 'fantastic-four-first-steps', name: 'The Fantastic Four: First Steps', year: 2025, place: 'the Silver Surfer, Galactus and baby Franklin', questions: FANTASTIC_FOUR },
   { id: 'spider-man-brand-new-day', name: 'Spider-Man: Brand New Day', year: 2026, place: 'a lonely Peter Parker and the mystery of Jean Grey', questions: BRAND_NEW_DAY },
+  { id: 'x-men', name: "X-Men", year: 2000, place: "Xavier's school, Magneto and the Statue of Liberty", questions: X_MEN },
+  { id: 'x2', name: "X2", year: 2003, place: "Stryker, Nightcrawler and Alkali Lake", questions: X2 },
+  { id: 'x-men-the-last-stand', name: "X-Men: The Last Stand", year: 2006, place: "the mutant cure and the Phoenix", questions: LAST_STAND },
+  { id: 'x-men-origins-wolverine', name: "X-Men Origins: Wolverine", year: 2009, place: "Logan, Victor and Team X", questions: ORIGINS_WOLVERINE },
+  { id: 'x-men-first-class', name: "X-Men: First Class", year: 2011, place: "Charles, Erik and the Cuban missile crisis", questions: FIRST_CLASS },
+  { id: 'the-wolverine', name: "The Wolverine", year: 2013, place: "Logan in Japan and the Silver Samurai", questions: THE_WOLVERINE },
+  { id: 'x-men-days-of-future-past', name: "X-Men: Days of Future Past", year: 2014, place: "the Sentinels and a trip back to 1973", questions: DAYS_OF_FUTURE_PAST },
+  { id: 'deadpool', name: "Deadpool", year: 2016, place: "Wade Wilson, Ajax and a red suit", questions: DEADPOOL },
+  { id: 'x-men-apocalypse', name: "X-Men: Apocalypse", year: 2016, place: "En Sabah Nur and his Four Horsemen in 1983", questions: APOCALYPSE },
+  { id: 'logan', name: "Logan", year: 2017, place: "an older Logan, Charles and a girl called Laura", questions: LOGAN },
+  { id: 'deadpool-2', name: "Deadpool 2", year: 2018, place: "Cable, Russell and the birth of X-Force", questions: DEADPOOL_2 },
+  { id: 'dark-phoenix', name: "Dark Phoenix", year: 2019, place: "Jean Grey, a cosmic force and the D'Bari", questions: DARK_PHOENIX },
+  { id: 'spider-man-2002', name: "Spider-Man (2002)", year: 2002, place: "Peter Parker, the Green Goblin and Mary Jane", questions: SPIDER_MAN_2002 },
+  { id: 'spider-man-2', name: "Spider-Man 2", year: 2004, place: "Doctor Octopus, a runaway train and Mary Jane", questions: SPIDER_MAN_2 },
+  { id: 'spider-man-3', name: "Spider-Man 3", year: 2007, place: "Sandman, Venom and a black suit", questions: SPIDER_MAN_3 },
+  { id: 'the-amazing-spider-man', name: "The Amazing Spider-Man", year: 2012, place: "Gwen Stacy, Oscorp and the Lizard", questions: AMAZING_SPIDER_MAN },
+  { id: 'the-amazing-spider-man-2', name: "The Amazing Spider-Man 2", year: 2014, place: "Electro, Harry Osborn and Gwen Stacy", questions: AMAZING_SPIDER_MAN_2 },
+  { id: 'venom', name: "Venom", year: 2018, place: "Eddie Brock, the Life Foundation and a symbiote from space", questions: VENOM },
+  { id: 'spider-man-into-the-spider-verse', name: "Spider-Man: Into the Spider-Verse", year: 2018, place: "Miles Morales and the Kingpin", questions: INTO_THE_SPIDER_VERSE },
+  { id: 'venom-let-there-be-carnage', name: "Venom: Let There Be Carnage", year: 2021, place: "Eddie, Venom and Cletus Kasady", questions: LET_THERE_BE_CARNAGE },
+  { id: 'spider-man-across-the-spider-verse', name: "Spider-Man: Across the Spider-Verse", year: 2023, place: "Miles and the Spot", questions: ACROSS_THE_SPIDER_VERSE },
+  { id: 'venom-the-last-dance', name: "Venom: The Last Dance", year: 2024, place: "Eddie, Venom and Knull's hunt", questions: LAST_DANCE },
+  { id: 'fantastic-four-2005', name: "Fantastic Four (2005)", year: 2005, place: "a cosmic storm and Victor von Doom", questions: FANTASTIC_FOUR_2005 },
+  { id: 'fantastic-four-rise-of-the-silver-surfer', name: "Fantastic Four: Rise of the Silver Surfer", year: 2007, place: "the Surfer and Galactus", questions: RISE_OF_THE_SILVER_SURFER },
+  { id: 'fantastic-four-2015', name: "Fantastic Four (2015)", year: 2015, place: "Planet Zero and the Quantum Gate", questions: FANTASTIC_FOUR_2015 },
 ];
 
 const RANKS: ShowConfig['ranks'] = [
@@ -112,6 +162,46 @@ const PRONOUNCE: Record<string, string> = {
   Strucker: 'Strook-er',
   Tesseract: 'Tess-er-act',
   Thanos: 'Than-oss',
+  Kaecilius: 'Kay-sill-ee-us',
+  Dormammu: 'Dor-mah-moo',
+  Agamotto: 'Ag-ah-mot-oh',
+  Sakaar: 'Sah-kar',
+  Surtur: 'Sur-tur',
+  Skurge: 'Skurj',
+  Killmonger: 'Kill-mung-er',
+  "N'Jobu": 'En-joe-boo',
+  "N'Jadaka": 'En-jah-dah-kah',
+  "T'Challa": 'Tih-chah-lah',
+  "T'Chaka": 'Tih-chah-kah',
+  "W'Kabi": 'Wuh-kah-bee',
+  Wenwu: 'Wen-woo',
+  Xialing: 'Shah-ling',
+  'Ta Lo': 'Tah Low',
+  Arishem: 'Ah-rish-em',
+  Tiamut: 'Tee-ah-moot',
+  Ikaris: 'Ih-kar-iss',
+  Sersi: 'Sur-see',
+  Talokan: 'Tah-low-kan',
+  "K'uk'ulkan": 'Koo-kool-kahn',
+  Namor: 'Nay-mor',
+  Jentorra: 'Jen-tor-ah',
+  Xenophage: 'Zee-no-fayj',
+  Xenophages: 'Zee-no-fay-jiz',
+  Klyntar: 'Klin-tar',
+  Genosha: 'Jeh-no-shah',
+  Cerebro: 'Seh-reh-bro',
+  Latveria: 'Lat-veer-ee-ah',
+  Galactus: 'Gah-lak-tus',
+  Sytsevich: 'Sit-seh-vitch',
+  Yashida: 'Yah-shee-dah',
+  Mariko: 'Mah-ree-ko',
+  Yukio: 'Yoo-kee-oh',
+  Shingen: 'Shin-gen',
+  'En Sabah Nur': 'En Sah-bah Noor',
+  "D'Bari": 'Dee-bar-ee',
+  Mahd: 'Mahd',
+  Ayesha: 'Eye-ee-shah',
+  Kasady: 'Kass-ah-dee',
 };
 
 export const MARVEL_FILMS: ShowConfig[] = FILMS.map((f) => ({
