@@ -227,7 +227,7 @@ npm test                     # answer checking, no-repeat decks, daily seeding, 
 npm run typecheck
 ```
 
-This project was written without being able to run `next build` first, so `next.config.ts` has `typescript.ignoreBuildErrors: true`. That way a stray type error can't block your first deploy. Once `npm run typecheck` passes on your machine, set it to `false`.
+`npm run typecheck` passes, so `next.config.ts` has `typescript.ignoreBuildErrors: false`: a type error stops the deploy on Vercel (the live site stays as it was) instead of reaching players. Run `npm run typecheck` before pushing to catch one early.
 
 ## How it's organised
 

@@ -3,10 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   typescript: {
-    // This project was written without being able to run a full type-check, so a type
-    // error won't block your first deploy. Once you can run `npm run typecheck`
-    // cleanly (on a laptop), set this to false so Vercel catches type errors for you.
-    ignoreBuildErrors: true,
+    // The type-check passes, so a type error now stops a deploy instead of reaching players.
+    ignoreBuildErrors: false,
   },
   // Old football quiz pages that no longer exist go to the home page, where the Football tab lists
   // all ten competitions. (Not permanent, so a quiz can come back under the same address later.)

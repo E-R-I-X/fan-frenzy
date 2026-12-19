@@ -59,7 +59,8 @@ export async function postScore(entry: {
     score: Math.round(entry.score),
     correct: entry.correct,
   };
-  let { error } = await sb.from('scores').insert(entry.profileId ? { ...row, profile_id: entry.profileId } : row);
+  const withProfile: typeof row & { profile_id?: string } = entry.profileId ? { ...row, profile_id: entry.profileId } : row;
+  let { error } = await sb.from('scores').insert(withProfile);
   // databases set up before v12 have no profile_id column yet: post the score without it
   if (error && entry.profileId) ({ error } = await sb.from('scores').insert(row));
   return !error;
