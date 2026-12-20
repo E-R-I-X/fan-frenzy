@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 export default function CloudSave() {
   useEffect(() => {
     void import('@/lib/cloudsave').then((m) => m.startCloudSave());
+    void import('@/lib/account').then((m) => m.startAccount());
   }, []);
   return null;
 }

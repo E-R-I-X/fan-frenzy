@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import BadgeToast from './BadgeToast';
 import { ChallengeShare, ChallengeVersus, type ChallengePlay } from './Challenge';
-import InstallTip from './InstallTip';
+import SignInPrompt from './SignInPrompt';
 import { Flame } from './Icons';
 import HostBubble from './HostBubble';
 import ReportQuestion from './ReportQuestion';
@@ -349,7 +349,7 @@ export default function Results({
             />
           )}
 
-          {counted ? <InstallTip /> : null}
+          {counted ? <SignInPrompt /> : null}
 
           <h2 className="sub">Your answers</h2>
           <ol className="review">

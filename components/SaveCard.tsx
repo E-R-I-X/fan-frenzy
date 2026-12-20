@@ -2,6 +2,8 @@
 // On the profile page: your save code (to get your progress back after clearing the browser or on a
 // new phone), and a box to restore from a code. See lib/cloudsave.ts.
 import { useEffect, useState } from 'react';
+import GoogleButton from './GoogleButton';
+import { getAccount, googleSignIn, isLinkedHere, linkAfterSignIn, linkHere, signOut, type Account, type LinkResult } from '@/lib/account';
 import { applyRestore, backupNow, fetchSave, formatCode, getSaveState, looksLikeCode, onSaveState, type SaveState } from '@/lib/cloudsave';
 import { onlineReady } from '@/lib/supabase';
 
@@ -23,6 +25,47 @@ export default function SaveCard({ rounds }: { rounds: number }) {
   const [step, setStep] = useState<'idle' | 'looking' | 'confirm' | 'restoring'>('idle');
   const [found, setFound] = useState<Record<string, unknown> | null>(null);
   const [msg, setMsg] = useState('');
+  const [account, setAccount] = useState<Account | null>(null);
+  const [link, setLink] = useState<'idle' | 'working' | 'linked' | 'error'>('idle');
+  const [choice, setChoice] = useState<Extract<LinkResult, { kind: 'choose' }> | null>(null);
+
+  // Google sign-in: back from Google (or signed in earlier but not linked yet) → link this save
+  useEffect(() => {
+    if (!googleSignIn) return;
+    let live = true;
+    void (async () => {
+      const a = await getAccount();
+      if (!live) return;
+      setAccount(a);
+      const back = new URLSearchParams(window.location.search).has('signedin');
+      if (back) {
+        window.history.replaceState(null, '', '/me');
+        document.getElementById('restore')?.scrollIntoView({ block: 'start' });
+      }
+      if (!a) return;
+      if (isLinkedHere() && !back) {
+        setLink('linked');
+        return;
+      }
+      setLink('working');
+      const r = await linkAfterSignIn();
+      if (!live) return;
+      if (r.kind === 'choose') {
+        // a fresh device just takes the saved progress; otherwise the player picks
+        if (r.hereRounds === 0) {
+          applyRestore(r.saved, r.code);
+          return;
+        }
+        setChoice(r);
+        setLink('idle');
+      } else {
+        setLink(r.kind === 'linked' ? 'linked' : 'error');
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     setState(getSaveState());
@@ -75,6 +118,62 @@ export default function SaveCard({ rounds }: { rounds: number }) {
   return (
     <div className="card panel savecard" id="restore">
       <h2 className="sub">Save your progress</h2>
+      {googleSignIn ? (
+        <div className="account">
+          {choice ? (
+            <>
+              <p>
+                This Google account already has saved progress: <b>{choice.savedRounds} {choice.savedRounds === 1 ? 'round' : 'rounds'}</b>. This
+                device has <b>{choice.hereRounds} {choice.hereRounds === 1 ? 'round' : 'rounds'}</b>. Which do you want to keep?
+              </p>
+              <div className="row">
+                <button type="button" className="btn" onClick={() => applyRestore(choice.saved, choice.code)}>
+                  Use the saved progress
+                </button>
+                <button
+                  type="button"
+                  className="pill"
+                  onClick={async () => {
+                    setChoice(null);
+                    setLink('working');
+                    setLink((await linkHere(true)) ? 'linked' : 'error');
+                  }}
+                >
+                  Keep this device&apos;s
+                </button>
+              </div>
+            </>
+          ) : account ? (
+            <>
+              <p>
+                {link === 'working'
+                  ? 'Linking your progress to Google…'
+                  : link === 'error'
+                    ? "Signed in, but we couldn't link your progress yet. We'll try again after your next round."
+                    : link === 'linked'
+                      ? `Linked to ${account.email}. Sign in with Google on any phone to get your progress back.`
+                      : `Signed in as ${account.email}.`}
+              </p>
+              <button
+                type="button"
+                className="pill"
+                onClick={async () => {
+                  await signOut();
+                  setAccount(null);
+                  setLink('idle');
+                }}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <p>Sign in with Google and your progress comes back on any phone, no code needed.</p>
+              <GoogleButton />
+            </>
+          )}
+        </div>
+      ) : null}
       {state ? (
         <>
           <p className="save-lead">Your save code</p>

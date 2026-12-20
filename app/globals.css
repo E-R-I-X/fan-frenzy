@@ -1489,3 +1489,14 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .save-confirm p { margin: 0 0 12px; font-weight: 800; }
 .save-msg { color: var(--ink); }
 .intro-back { color: var(--ink); font: 800 13px/1.2 var(--text); opacity: 0.85; text-underline-offset: 3px; }
+
+/* Sign in with Google (components/GoogleButton.tsx): white, Google's G, as their guidelines ask */
+.gbtn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 1px solid #747775; border-radius: 99px; background: #fff; color: #1f1f1f; font: 600 16px/1 Roboto, Arial, sans-serif; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.gbtn:disabled { opacity: 0.7; cursor: default; }
+.gbtn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.account { display: grid; gap: 10px; justify-items: start; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 3px dashed rgba(0, 0, 0, 0.15); }
+.account p { margin: 0; font-weight: 800; }
+.account .row { gap: 8px; }
+.signin-tip { display: grid; gap: 10px; justify-items: center; text-align: center; margin: 18px 0 6px; padding: 16px; border: 3px solid var(--ink); border-radius: 18px; background: #fff4e0; }
+.signin-tip b { font: 900 18px/1.2 var(--text); }
+.signin-tip small { font-weight: 800; color: var(--mute); }
