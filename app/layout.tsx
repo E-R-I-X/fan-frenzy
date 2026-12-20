@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Lilita_One, Nunito } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
+import CloudSave from '@/components/CloudSave';
 import RegisterSW from '@/components/RegisterSW';
 import { HOME_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import './globals.css';
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Vercel Web Analytics: counts visitors and page views, no cookies */}
         <Analytics />
         <RegisterSW />
+        <CloudSave />
       </body>
     </html>
   );

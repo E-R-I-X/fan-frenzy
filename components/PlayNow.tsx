@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { QUIZ_NAMES } from '@/lib/catalog';
 import { getIntro, INTRO_OPTIONS, introQuizFor, isChoice, setIntro, type IntroAnswer } from '@/lib/intro';
 import { PLAY_NOW, playNowFor } from '@/lib/playnow';
+import { onlineReady } from '@/lib/supabase';
 
 export default function PlayNow() {
   // the day and the saved answer are read in the browser, so a page built yesterday still shows today's quiz
@@ -54,6 +55,11 @@ export default function PlayNow() {
               Skip
             </button>
           </span>
+          {onlineReady ? (
+            <Link className="intro-back" href="/me#restore">
+              Played before? Get your progress back
+            </Link>
+          ) : null}
         </div>
       )}
       {isChoice(intro) && (

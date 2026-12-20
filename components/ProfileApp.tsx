@@ -7,6 +7,7 @@ import Avatar from './Avatar';
 import Switch from './Switch';
 import Backdrop from './Backdrop';
 import { ProfileNumbers } from './ProfileCard';
+import SaveCard from './SaveCard';
 import SiteHeader from './SiteHeader';
 import Sprite from './Sprite';
 import { logEvent } from '@/lib/analytics';
@@ -245,6 +246,8 @@ export default function ProfileApp() {
             <ProfileNumbers stats={stats} />
             {ready && !stats.rounds ? <p className="note">Play a round and your numbers will start filling in.</p> : null}
           </div>
+
+          {ready ? <SaveCard rounds={stats.rounds ?? 0} /> : null}
 
           {most.length ? (
             <div className="card panel">
