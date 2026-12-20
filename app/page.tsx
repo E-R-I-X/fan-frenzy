@@ -7,6 +7,7 @@ import InstallApp from '@/components/InstallApp';
 import PlayNow from '@/components/PlayNow';
 import SiteHeader from '@/components/SiteHeader';
 import VotePanel from '@/components/VotePanel';
+import Welcome from '@/components/Welcome';
 import type { Metadata } from 'next';
 import { dailyQuizzes } from '@/lib/dailylist';
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
@@ -25,6 +26,7 @@ export default function Hub() {
     <div className="app" data-theme="hub">
       <Backdrop theme="hub" />
       <SiteHeader showLogo={false} />
+      <Welcome />
       <main className="band hub2">
         <div className="wrap">
           <div className="hero2">

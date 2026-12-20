@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { Lilita_One, Nunito } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import CloudSave from '@/components/CloudSave';
+import NavProgress from '@/components/NavProgress';
 import RegisterSW from '@/components/RegisterSW';
+import { FIRST_PAINT_SCRIPT } from '@/lib/firstpaint';
 import { HOME_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import './globals.css';
 
@@ -35,8 +37,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
+      <head>
+        {/* runs before the page is drawn: the welcome screen and "Get ready" never flash (lib/firstpaint.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
+      </head>
       <body>
+        <NavProgress />
         <script dangerouslySetInnerHTML={{ __html: keepInstallOffer }} />
         {children}
         {/* Vercel Web Analytics: counts visitors and page views, no cookies */}

@@ -5,6 +5,7 @@ import Backdrop from './Backdrop';
 import Battle from './Battle';
 import { ChallengeIntro, type ChallengePlay, type ChallengePreview } from './Challenge';
 import Game from './Game';
+import HostBubble from './HostBubble';
 import Leaderboard from './Leaderboard';
 import Results from './Results';
 import ShowMenu from './ShowMenu';
@@ -72,6 +73,8 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
       else if (dailyAsk) daily();
       else if (board === 'daily' && hasDaily(show)) setScreen({ name: 'board', tab: 'daily' });
     }
+    // the round (or battle, or challenge) is on screen now: take away "Get ready" (lib/firstpaint.ts)
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.removeAttribute('data-starting')));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -139,6 +142,16 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
       <Backdrop theme={show.theme} />
       <SiteHeader />
       <main>
+        {/* shown instead of the menu while a link that starts a round is loading (lib/firstpaint.ts) */}
+        <div className="starting" aria-hidden="true">
+          <HostBubble host={show.host} text="Get ready…" />
+          <span className="starting-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        <div className="screen-in" key={'key' in screen ? `${screen.name}-${screen.key}` : screen.name}>
         {screen.name === 'menu' ? (
           <ShowMenu
             show={show}
@@ -208,6 +221,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
         ) : null}
         {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} onExit={menu} /> : null}
         {screen.name === 'board' ? <Leaderboard show={show} dailyId={hasDaily(show) ? dshow.id : null} onBack={menu} start={screen.tab} /> : null}
+        </div>
       </main>
     </div>
   );

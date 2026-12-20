@@ -1,39 +1,36 @@
 'use client';
 // The big "Play now" button at the top of the home page: one tap starts a normal round
 // (10 questions, multiple choice) of a popular quiz, so a new visitor doesn't have to choose first.
-// The quiz changes each day. A first-time visitor is asked one question ("What are you a fan of?"):
-// the answer picks the quiz behind the button (see lib/intro.ts). It can be skipped or changed.
+// The quiz changes each day. A first-time visitor picks what they're a fan of on the welcome screen
+// (components/Welcome.tsx), and that picks the quiz behind the button. "Change" opens it again.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { openWelcome } from './Welcome';
 import { QUIZ_NAMES } from '@/lib/catalog';
-import { getIntro, INTRO_OPTIONS, introQuizFor, isChoice, setIntro, type IntroAnswer } from '@/lib/intro';
+import { getIntro, INTRO_OPTIONS, introQuizFor, isChoice, type IntroAnswer } from '@/lib/intro';
 import { PLAY_NOW, playNowFor } from '@/lib/playnow';
-import { onlineReady } from '@/lib/supabase';
 
 export default function PlayNow() {
   // the day and the saved answer are read in the browser, so a page built yesterday still shows today's quiz
   const [pick, setPick] = useState(PLAY_NOW[0]);
-  const [intro, setIntroState] = useState<IntroAnswer>('skip'); // 'skip' until read: no flash of the question
+  const [intro, setIntroState] = useState<IntroAnswer>('skip');
   useEffect(() => {
-    const answer = getIntro();
-    setIntroState(answer);
-    if (isChoice(answer)) {
-      const id = introQuizFor(answer);
-      setPick({ id, name: QUIZ_NAMES[id] ?? id });
-    } else {
-      setPick(playNowFor());
-    }
+    const read = () => {
+      const answer = getIntro();
+      setIntroState(answer);
+      if (isChoice(answer)) {
+        const id = introQuizFor(answer);
+        setPick({ id, name: QUIZ_NAMES[id] ?? id });
+      } else {
+        setPick(playNowFor());
+      }
+    };
+    read();
+    // the welcome screen changed the answer (or was skipped)
+    window.addEventListener('ff-intro', read);
+    return () => window.removeEventListener('ff-intro', read);
   }, []);
-  const change = (v: IntroAnswer) => {
-    setIntro(v);
-    setIntroState(v);
-    if (isChoice(v)) {
-      const id = introQuizFor(v);
-      setPick({ id, name: QUIZ_NAMES[id] ?? id });
-    } else {
-      setPick(playNowFor());
-    }
-  };
+  const label = isChoice(intro) ? INTRO_OPTIONS.find((o) => o.id === intro)?.label : null;
   return (
     <div className="playnow">
       <Link className="btn playnow-btn" href={`/${pick.id}?play=10`}>
@@ -42,31 +39,9 @@ export default function PlayNow() {
           Play now: {pick.name} <small>(10 questions)</small>
         </span>
       </Link>
-      {intro === '' && (
-        <div className="intro" role="group" aria-label="What are you a fan of?">
-          <span className="intro-q">What are you a fan of?</span>
-          <span className="intro-chips">
-            {INTRO_OPTIONS.map((o) => (
-              <Link key={o.id} className="intro-chip" href={`/${introQuizFor(o.id)}?play=10`} onClick={() => setIntro(o.id)}>
-                {o.label}
-              </Link>
-            ))}
-            <button type="button" className="intro-skip" onClick={() => change('skip')}>
-              Skip
-            </button>
-          </span>
-          {onlineReady ? (
-            <Link className="intro-back" href="/me#restore">
-              Played before? Get your progress back
-            </Link>
-          ) : null}
-        </div>
-      )}
-      {isChoice(intro) && (
-        <button type="button" className="intro-skip" onClick={() => change('')}>
-          Not a {INTRO_OPTIONS.find((o) => o.id === intro)?.label} fan? Change
-        </button>
-      )}
+      <button type="button" className="intro-skip" onClick={openWelcome}>
+        {label ? `Not a ${label} fan? Change` : 'Pick what you\'re a fan of'}
+      </button>
     </div>
   );
 }

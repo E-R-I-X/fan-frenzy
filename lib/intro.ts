@@ -3,16 +3,17 @@
 // It is kept on this device only, can be skipped, and can be changed from the home page.
 import { dayKey, dayNumber } from './daily';
 import { load, save } from './storage';
+import type { ThemeId } from './types';
 
 export type IntroChoice = 'cartoons' | 'anime' | 'tv' | 'marvel' | 'barbie' | 'football';
 
-export const INTRO_OPTIONS: { id: IntroChoice; label: string }[] = [
-  { id: 'cartoons', label: 'Cartoons' },
-  { id: 'anime', label: 'Anime' },
-  { id: 'tv', label: 'TV' },
-  { id: 'marvel', label: 'Marvel' },
-  { id: 'barbie', label: 'Barbie' },
-  { id: 'football', label: 'Football' },
+export const INTRO_OPTIONS: { id: IntroChoice; label: string; hint: string; theme: ThemeId }[] = [
+  { id: 'cartoons', label: 'Cartoons', hint: 'SpongeBob, Avatar and more', theme: 'sea' },
+  { id: 'anime', label: 'Anime', hint: 'Attack on Titan', theme: 'wall' },
+  { id: 'tv', label: 'TV', hint: 'The Vampire Diaries', theme: 'night' },
+  { id: 'marvel', label: 'Marvel', hint: 'A quiz for every film', theme: 'cosmic' },
+  { id: 'barbie', label: 'Barbie', hint: 'Every Barbie film', theme: 'dream' },
+  { id: 'football', label: 'Football', hint: 'Premier League to the World Cup', theme: 'floodlit' },
 ];
 
 /** The quizzes Play now takes turns with for each answer (ids from lib/catalog.ts). */
