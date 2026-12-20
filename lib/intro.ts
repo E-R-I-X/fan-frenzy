@@ -50,3 +50,49 @@ export function introQuizFor(choice: IntroChoice, day: string = dayKey()): strin
   const n = dayNumber(day);
   return list[((n % list.length) + list.length) % list.length];
 }
+
+// ---------- Play now after the first few rounds ----------
+// The welcome answer is a first guess. Once a player has played a few rounds, Play now follows what they
+// actually play most, so nobody has to go back and change their answer.
+
+/** Rounds after which Play now follows what the player plays most, not their welcome answer. */
+export const SETTLE_ROUNDS = 5;
+
+const FAMILY_CHOICE: Record<string, IntroChoice> = { marvel: 'marvel', barbie: 'barbie', football: 'football' };
+
+/** The welcome category a quiz belongs to (a family's quizzes go with the family). */
+export function categoryOf(id: string, family?: string): IntroChoice | null {
+  if (family && FAMILY_CHOICE[family]) return FAMILY_CHOICE[family];
+  for (const o of INTRO_OPTIONS) if (INTRO_QUIZZES[o.id].includes(id)) return o.id;
+  return null;
+}
+
+/**
+ * The category Play now draws from: the welcome answer for the first few rounds, then the category played
+ * most (a tie goes to the welcome answer, then the order on the welcome screen). Null: today's rotation.
+ */
+export function playNowChoice(
+  intro: IntroAnswer,
+  per: Record<string, number>,
+  rounds: number,
+  families: Record<string, string | undefined> = {},
+): IntroChoice | null {
+  if (rounds >= SETTLE_ROUNDS) {
+    const totals = new Map<IntroChoice, number>();
+    for (const [id, n] of Object.entries(per)) {
+      const c = categoryOf(id, families[id]);
+      if (c && n > 0) totals.set(c, (totals.get(c) ?? 0) + n);
+    }
+    let best: IntroChoice | null = null;
+    let most = 0;
+    for (const o of INTRO_OPTIONS) {
+      const n = totals.get(o.id) ?? 0;
+      if (n > most || (n === most && n > 0 && o.id === intro)) {
+        best = o.id;
+        most = n;
+      }
+    }
+    if (best) return best;
+  }
+  return isChoice(intro) ? intro : null;
+}

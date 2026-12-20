@@ -1,36 +1,39 @@
 'use client';
 // The big "Play now" button at the top of the home page: one tap starts a normal round
-// (10 questions, multiple choice) of a popular quiz, so a new visitor doesn't have to choose first.
-// The quiz changes each day. A first-time visitor picks what they're a fan of on the welcome screen
-// (components/Welcome.tsx), and that picks the quiz behind the button. "Change" opens it again.
+// (10 questions, multiple choice), so a player doesn't have to choose first.
+// What it offers: the favourite quiz set on the profile page, if any; otherwise a quiz from the category
+// in lib/intro.ts playNowChoice (the welcome screen's answer for the first few rounds, then whatever the
+// player plays most), changing each day; otherwise today's quiz from the usual rotation.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { openWelcome } from './Welcome';
-import { QUIZ_NAMES } from '@/lib/catalog';
-import { getIntro, INTRO_OPTIONS, introQuizFor, isChoice, type IntroAnswer } from '@/lib/intro';
+import { playerStats } from '@/lib/badges';
+import { QUIZ_LIST, QUIZ_NAMES } from '@/lib/catalog';
+import { getIntro, introQuizFor, playNowChoice } from '@/lib/intro';
 import { PLAY_NOW, playNowFor } from '@/lib/playnow';
+import { getProfile } from '@/lib/profile';
+
+const FAMILIES: Record<string, string | undefined> = Object.fromEntries(QUIZ_LIST.map((q) => [q.id, q.family]));
 
 export default function PlayNow() {
-  // the day and the saved answer are read in the browser, so a page built yesterday still shows today's quiz
+  // read in the browser, so a page built yesterday still shows today's quiz
   const [pick, setPick] = useState(PLAY_NOW[0]);
-  const [intro, setIntroState] = useState<IntroAnswer>('skip');
   useEffect(() => {
     const read = () => {
-      const answer = getIntro();
-      setIntroState(answer);
-      if (isChoice(answer)) {
-        const id = introQuizFor(answer);
-        setPick({ id, name: QUIZ_NAMES[id] ?? id });
-      } else {
-        setPick(playNowFor());
+      const fav = getProfile().fav;
+      if (fav && QUIZ_NAMES[fav]) return setPick({ id: fav, name: QUIZ_NAMES[fav] });
+      const s = playerStats();
+      const choice = playNowChoice(getIntro(), s.per, s.rounds, FAMILIES);
+      if (choice) {
+        const id = introQuizFor(choice);
+        return setPick({ id, name: QUIZ_NAMES[id] ?? id });
       }
+      setPick(playNowFor());
     };
     read();
-    // the welcome screen changed the answer (or was skipped)
+    // the welcome screen was answered or skipped
     window.addEventListener('ff-intro', read);
     return () => window.removeEventListener('ff-intro', read);
   }, []);
-  const label = isChoice(intro) ? INTRO_OPTIONS.find((o) => o.id === intro)?.label : null;
   return (
     <div className="playnow">
       <Link className="btn playnow-btn" href={`/${pick.id}?play=10`}>
@@ -39,9 +42,6 @@ export default function PlayNow() {
           Play now: {pick.name} <small>(10 questions)</small>
         </span>
       </Link>
-      <button type="button" className="intro-skip" onClick={openWelcome}>
-        {label ? `Not a ${label} fan? Change` : 'Pick what you\'re a fan of'}
-      </button>
     </div>
   );
 }

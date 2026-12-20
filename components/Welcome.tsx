@@ -1,8 +1,8 @@
 'use client';
 // The first-visit welcome screen on the home page: "What are you a fan of?" One tap picks a category and
 // starts a 10-question round from it. Shown before the page is drawn (lib/firstpaint.ts), so it never
-// flashes; reopened from Play now's "Change" link. Each choice is a real link, so a tap works even
-// before the page has finished loading.
+// flashes; shown once only. Each choice is a real link, so a tap works even before the page has
+// finished loading.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -11,12 +11,6 @@ import { startNav } from './NavProgress';
 import { QUIZ_NAMES } from '@/lib/catalog';
 import { INTRO_OPTIONS, INTRO_QUIZZES, introQuizFor, setIntro, type IntroChoice } from '@/lib/intro';
 import { onlineReady } from '@/lib/supabase';
-
-/** Play now's "Change" link opens the welcome screen again with this. */
-export function openWelcome(): void {
-  document.documentElement.setAttribute('data-welcome', '');
-  window.dispatchEvent(new Event('ff-welcome'));
-}
 
 const href = (id: IntroChoice) => `/${introQuizFor(id)}?play=10&fan=${id}`;
 /** Before the page is running in the browser: the category's first quiz (the same on the server and in the browser). */
@@ -44,9 +38,7 @@ export default function Welcome() {
       }
     };
     sync();
-    window.addEventListener('ff-welcome', sync);
     return () => {
-      window.removeEventListener('ff-welcome', sync);
       // leaving the home page (a choice was picked, or "Played before?"): the page behind was locked
       // from scrolling while the welcome screen was open, so unlock it, or the next page can't scroll
       document.documentElement.removeAttribute('data-welcome');
