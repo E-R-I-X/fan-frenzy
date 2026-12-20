@@ -45,7 +45,12 @@ export default function Welcome() {
     };
     sync();
     window.addEventListener('ff-welcome', sync);
-    return () => window.removeEventListener('ff-welcome', sync);
+    return () => {
+      window.removeEventListener('ff-welcome', sync);
+      // leaving the home page (a choice was picked, or "Played before?"): the page behind was locked
+      // from scrolling while the welcome screen was open, so unlock it, or the next page can't scroll
+      document.documentElement.removeAttribute('data-welcome');
+    };
   }, []);
 
   const close = useCallback(() => {
