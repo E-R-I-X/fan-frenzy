@@ -109,18 +109,20 @@ export default function Welcome() {
         <p className="welcome-hi" aria-hidden="true">
           <span className="welcome-mark">Fan Frenzy</span>
         </p>
-        <h2 id="welcome-title" className="welcome-title">
-          What are you a fan of?
-        </h2>
-        <p id="welcome-sub" className="welcome-sub" aria-live="polite">
-          {picked ? (
-            <>
-              Starting <b>{pickedName}</b>…
-            </>
-          ) : (
-            'Pick one and your first quiz starts right away: 10 questions, easy to expert.'
-          )}
-        </p>
+        <div className="welcome-head">
+          <h2 id="welcome-title" className="welcome-title">
+            What are you a fan of?
+          </h2>
+          <p id="welcome-sub" className="welcome-sub" aria-live="polite">
+            {picked ? (
+              <>
+                Starting <b>{pickedName}</b>…
+              </>
+            ) : (
+              'Pick one and your first quiz starts right away'
+            )}
+          </p>
+        </div>
         <div className="welcome-grid">
           {INTRO_OPTIONS.map((o, n) => (
             <Link
@@ -136,7 +138,7 @@ export default function Welcome() {
               <span className="wtile-art" aria-hidden="true">
                 <ShowScene theme={o.theme} uid={`welcome-${o.id}`} bare />
               </span>
-              <span className="wtile-text">
+              <span className="wtile-label">
                 <b>{o.label}</b>
                 <small>{o.hint}</small>
               </span>

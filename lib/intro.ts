@@ -8,12 +8,12 @@ import type { ThemeId } from './types';
 export type IntroChoice = 'cartoons' | 'anime' | 'tv' | 'marvel' | 'barbie' | 'football';
 
 export const INTRO_OPTIONS: { id: IntroChoice; label: string; hint: string; theme: ThemeId }[] = [
-  { id: 'cartoons', label: 'Cartoons', hint: 'SpongeBob, Avatar and more', theme: 'sea' },
+  { id: 'cartoons', label: 'Cartoons', hint: 'SpongeBob and more', theme: 'sea' },
   { id: 'anime', label: 'Anime', hint: 'Attack on Titan', theme: 'wall' },
   { id: 'tv', label: 'TV', hint: 'The Vampire Diaries', theme: 'night' },
   { id: 'marvel', label: 'Marvel', hint: 'A quiz for every film', theme: 'cosmic' },
   { id: 'barbie', label: 'Barbie', hint: 'Every Barbie film', theme: 'dream' },
-  { id: 'football', label: 'Football', hint: 'Premier League to the World Cup', theme: 'floodlit' },
+  { id: 'football', label: 'Football', hint: 'Premier League and more', theme: 'floodlit' },
 ];
 
 /** The quizzes Play now takes turns with for each answer (ids from lib/catalog.ts). */
