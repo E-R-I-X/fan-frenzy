@@ -1468,3 +1468,11 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 @media (prefers-reduced-motion: reduce) { .cosmos .stars span, .cosmos .beam { animation: none; } }
 /* the Marvel page sits on a dark sky, so its section headings are light */
 .app[data-theme='cosmic'] .fam-title { color: #fff6e6; }
+
+/* Play now: the one first-visit question ("What are you a fan of?") */
+.intro { display: grid; justify-items: center; gap: 8px; margin-top: 4px; }
+.intro-q { font: 900 15px/1.2 var(--text); color: var(--ink); }
+.intro-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.intro-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 99px; background: #fff4e0; color: var(--ink); font: 900 15px/1 var(--text); text-decoration: none; }
+.intro-chip:hover { background: var(--sun); }
+.intro-skip { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: 900 14px/1 var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -30,7 +30,7 @@ export default function Hub() {
           <div className="hero2">
             <div className="hero-main">
               <h1 className="mark">Fan Frenzy</h1>
-              <p className="tag2">Trivia for cartoon, anime, TV and football fans</p>
+              <p className="tag2">Trivia for cartoon, anime, TV, movie and football fans</p>
               <PlayNow />
             </div>
             <div className="hero-side">

@@ -3,9 +3,9 @@ import type { ShowConfig } from './types';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fan-frenzy-2.vercel.app').replace(/\/+$/, '');
 
-export const HOME_TITLE = 'Free Fan Trivia Quizzes: SpongeBob, Avatar, Anime and Football | Fan Frenzy';
+export const HOME_TITLE = 'Free Fan Trivia Quizzes: Marvel, Barbie, SpongeBob, Anime and Football | Fan Frenzy';
 export const HOME_DESCRIPTION =
-  'Free trivia quizzes for fans of cartoons, anime, TV and football. A new daily challenge for every quiz, solo rounds from easy to expert, and live battles.';
+  'Free trivia for fans of cartoons, anime, TV, Marvel, Barbie and football. A daily challenge for every quiz, rounds from easy to expert, and live battles.';
 
 /** "SpongeBob SquarePants Quiz: Free Trivia Questions" (the layout adds "| Fan Frenzy"). */
 export function quizTitle(show: Pick<ShowConfig, 'name'>): string {
