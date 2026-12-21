@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import BadgeToast from './BadgeToast';
 import { ChallengeShare, ChallengeVersus, type ChallengePlay } from './Challenge';
 import SignInPrompt from './SignInPrompt';
+import Reminder from './Reminder';
 import { Flame } from './Icons';
 import HostBubble from './HostBubble';
 import ReportQuestion from './ReportQuestion';
@@ -10,7 +11,7 @@ import ShareBar from './ShareBar';
 import Sprite from './Sprite';
 import { logEvent } from '@/lib/analytics';
 import { recordRound, type Badge } from '@/lib/badges';
-import { saveDailyResult, untilTomorrow } from '@/lib/daily';
+import { dayKey, saveDailyResult, untilTomorrow } from '@/lib/daily';
 import { familyWord } from '@/lib/family';
 import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
 import { resultLine, survivalLine } from '@/lib/host';
@@ -232,11 +233,14 @@ export default function Results({
           <BadgeToast badges={badges} />
 
           {result.kind === 'daily' ? (
-            <div className="daily-next">
-              <Flame />
-              <span>
-                {streak > 1 ? `${streak} days in a row. ` : streak === 1 ? 'Day 1 of your streak. ' : ''}Come back tomorrow for new questions. Next daily in <b>{untilTomorrow()}</b>.
-              </span>
+            <div className="daily-next rm-box">
+              <div className="rm-top">
+                <Flame />
+                <span>
+                  {streak > 1 ? `${streak} days in a row. ` : streak === 1 ? 'Day 1 of your streak. ' : ''}Come back tomorrow for new questions. Next daily in <b>{untilTomorrow()}</b>.
+                </span>
+              </div>
+              {streak > 0 ? <Reminder info={{ quiz: page, name: dailyName, streak, day: dayKey() }} /> : null}
             </div>
           ) : null}
 

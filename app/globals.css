@@ -1665,3 +1665,18 @@ html[data-welcome] body { overflow: hidden; }
 .rm-ready .ok { color: #1f8f4a; font-weight: 900; }
 .rm-ready .nope { color: #c0392b; font-weight: 900; }
 .rm-ready .wait { color: var(--mute); font-weight: 900; }
+
+/* ---------- daily reminders (in the box after a daily) ---------- */
+.daily-next.rm-box { display: grid; gap: 10px; align-items: stretch; }
+.rm-top { display: flex; align-items: center; gap: 10px; }
+.rm-row { display: grid; gap: 8px; border-top: 2px dashed rgba(0, 0, 0, 0.18); padding-top: 10px; }
+.rm-row small { font-weight: 700; font-size: 13px; color: var(--mute); }
+.rm-bell { width: 22px; height: 22px; flex: none; }
+.rm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-weight: 900; font-size: 16px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+.rm-btn:disabled { opacity: 0.7; }
+.rm-on { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.rm-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rm-times button { display: grid; gap: 1px; min-height: 48px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-weight: 900; font-size: 14px; color: var(--ink); cursor: pointer; }
+.rm-times button small { font-size: 12px; color: inherit; }
+.rm-times button[aria-checked='true'] { background: var(--ink); color: #fff; }
+.rm-off { justify-self: start; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 800; font-size: 13.5px; color: var(--mute); text-decoration: underline; cursor: pointer; }
