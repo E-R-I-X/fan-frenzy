@@ -54,8 +54,12 @@ interface Player {
   mix?: string[];
   /** The player's profile picture. */
   av?: string;
+  /** Set by the host: how many questions the battle will have. */
+  len?: number;
 }
 interface Spec {
+  /** Set when only some of the room play this round (a rematch some players turned down). */
+  only?: string[];
   qids: string[];
   opts: string[][];
   /** Team battles: who was on which team when it started. */
@@ -98,6 +102,15 @@ interface State {
   teamsOn: boolean;
   myTeam: Team | undefined;
   wants: Set<string>;
+  /** The host's chosen number of questions, as players in the lobby see it. */
+  hostLen?: number;
+  /** Host: a rematch invite is out; who has said yes and no. */
+  rematch: { yes: Set<string>; no: Set<string> } | null;
+  /** Player: the host has invited everyone to a rematch of this many questions. */
+  invite: { by: string; n: number } | null;
+  inviteAnswer: 'yes' | 'no' | null;
+  /** Host: why the last rematch didn't start. */
+  rematchMsg: string;
   badges: Badge[];
   /** Mixed battles: the quizzes picked by the host. */
   mix: string[];
@@ -278,6 +291,10 @@ export default function Battle({
       teamsOn: false,
       myTeam: undefined,
       wants: new Set(),
+      rematch: null,
+      invite: null,
+      inviteAnswer: null,
+      rematchMsg: '',
       badges: [],
       mix: mixIds,
       roster: {},
@@ -302,6 +319,10 @@ export default function Battle({
   const question = (i: number) => specQuestion(s.spec, i);
   const nameOf = (pid: string) => s.players.find((p) => p.pid === pid)?.name || 'Someone';
   const isAway = (pid: string) => !!s.away[pid];
+  /** The number of questions the host has picked (a small quiz caps it). */
+  const battleLen = () => (isMix ? getSettings().length : fitLength(show.questions, 'mcq', getSettings().length));
+  /** Whether a player is in the round being played (team battles list their teams; rematches their joiners). */
+  const inRound = (spec: Spec | null, pid: string) => (spec?.teams ? pid in spec.teams : !spec?.only || spec.only.includes(pid));
 
   /** Reads a line in a quiz host's voice. Lines with names read an unrecorded name as "Player 2" and so on. */
   function speakAs(from: ShowConfig, text: string) {
@@ -322,6 +343,7 @@ export default function Battle({
       teams: s.isHost ? s.teamsOn : undefined,
       mix: s.isHost && isMix ? s.mix : undefined,
       av: getProfile().avatar,
+      len: s.isHost ? battleLen() : undefined,
     });
   }
 
@@ -424,6 +446,7 @@ export default function Battle({
     if (!s.isHost && s.hostSeen && !hostP) s.hostGone = true;
     if (!s.isHost && hostP) {
       s.teamsOn = !!hostP.teams;
+      s.hostLen = hostP.len;
       if (hostP.mix?.length) s.mix = hostP.mix;
     }
     // a team battle and we haven't picked a team: alternate by joining order (host Red, next Blue, …)
@@ -516,6 +539,10 @@ export default function Battle({
 
   function toLobby() {
     timer.stop();
+    s.rematch = null;
+    s.invite = null;
+    s.inviteAnswer = null;
+    s.rematchMsg = '';
     s.spec = null;
     s.totals = {};
     s.reveal = null;
@@ -564,6 +591,8 @@ export default function Battle({
       if (!mine()) return;
       const st = ch.presenceState() as unknown as Record<string, Player[]>;
       updateRoster(Object.values(st).map((arr) => arr[0]).filter(Boolean));
+      // someone who left can't answer a rematch invite
+      if (s.isHost && s.rematch) checkRematch();
       rerender();
     });
 
@@ -573,10 +602,14 @@ export default function Battle({
       if (s.spec.shows?.length) preloadVoicePacks([...new Set(s.spec.shows.map((id) => byId(id)?.host.voice).filter((v): v is string => !!v))]);
       s.totals = {};
       s.reveal = null;
-      s.lateJoin = false;
+      s.lateJoin = !inRound(s.spec, s.pid);
       s.wants = new Set();
+      s.rematch = null;
+      s.invite = null;
+      s.inviteAnswer = null;
+      s.rematchMsg = '';
       s.badges = [];
-      s.phase = 'ready';
+      s.phase = s.lateJoin ? 'lobby' : 'ready';
       s.host = line(fitting(home().host.start.battle, s.spec.qids.length));
       sfx.go();
       rerender();
@@ -586,7 +619,7 @@ export default function Battle({
     ch.on('broadcast', { event: 'q' }, ({ payload }) => {
       if (!mine()) return;
       const { i } = payload as { i: number };
-      if (!s.spec || s.lateJoin || (s.spec.teams && !(s.pid in s.spec.teams))) {
+      if (!s.spec || s.lateJoin || !inRound(s.spec, s.pid)) {
         s.lateJoin = true;
         rerender();
         return;
@@ -610,6 +643,29 @@ export default function Battle({
 
     ch.on('broadcast', { event: 'end' }, ({ payload }) => {
       if (mine()) showEnd((payload as { totals: Record<string, number> }).totals, false);
+    });
+
+    ch.on('broadcast', { event: 'rematch-invite' }, ({ payload }) => {
+      if (!mine() || s.isHost) return;
+      const r = payload as { pid: string; n: number };
+      s.invite = { by: nameOf(r.pid), n: r.n };
+      s.inviteAnswer = null;
+      rerender();
+    });
+
+    ch.on('broadcast', { event: 'rematch-answer' }, ({ payload }) => {
+      if (!mine() || !s.isHost || !s.rematch) return;
+      const r = payload as { pid: string; yes: boolean };
+      (r.yes ? s.rematch.yes : s.rematch.no).add(r.pid);
+      (r.yes ? s.rematch.no : s.rematch.yes).delete(r.pid);
+      checkRematch();
+    });
+
+    ch.on('broadcast', { event: 'rematch-cancel' }, () => {
+      if (!mine() || s.isHost) return;
+      s.invite = null;
+      s.inviteAnswer = null;
+      rerender();
     });
 
     ch.on('broadcast', { event: 'rematch-please' }, ({ payload }) => {
@@ -779,7 +835,8 @@ export default function Battle({
     }
   }
 
-  function hostStart() {
+  function hostStart(only?: Set<string>) {
+    const playing = only ? s.players.filter((p) => only.has(p.pid)) : s.players;
     const qids: string[] = [];
     const opts: string[][] = [];
     const shows: string[] = [];
@@ -811,15 +868,16 @@ export default function Battle({
     qids.forEach((id, k) => H.played.add(`${isMix ? shows[k] : show.id}|${id}`));
     H.spec = { qids, opts };
     if (isMix) H.spec.shows = shows;
-    if (s.teamsOn) H.spec.teams = Object.fromEntries(s.players.map((p) => [p.pid, p.team ?? 'red']));
-    H.totals = Object.fromEntries(s.players.map((p) => [p.pid, 0]));
+    if (s.teamsOn) H.spec.teams = Object.fromEntries(playing.map((p) => [p.pid, p.team ?? 'red']));
+    else if (only) H.spec.only = playing.map((p) => p.pid);
+    H.totals = Object.fromEntries(playing.map((p) => [p.pid, 0]));
     H.idx = -1;
     H.revealed = -1;
     H.ended = false;
     H.lastReveal = null;
     send('spec', H.spec);
     persist();
-    logEvent('battle_start', { show: room, mode: 'mcq', n: s.players.length, info: { teams: !!s.teamsOn, mix: isMix, questions: qids.length } });
+    logEvent('battle_start', { show: room, mode: 'mcq', n: playing.length, info: { teams: !!s.teamsOn, mix: isMix, questions: qids.length } });
     clearTimeout(H.timer);
     H.timer = setTimeout(() => hostQuestion(0), 2600);
   }
@@ -838,7 +896,7 @@ export default function Battle({
     if (a.i !== H.idx || H.answers[a.pid] || H.revealed === a.i) return;
     H.answers[a.pid] = { choice: a.choice, ms: a.ms };
     // don't wait for players who have dropped out
-    const active = s.players.filter((p) => !isAway(p.pid) && (!H.spec?.teams || p.pid in H.spec.teams)).map((p) => p.pid);
+    const active = s.players.filter((p) => !isAway(p.pid) && inRound(H.spec, p.pid)).map((p) => p.pid);
     if (active.length && active.every((p) => H.answers[p])) {
       clearTimeout(H.timer);
       H.timer = setTimeout(() => hostReveal(a.i), 700);
@@ -859,7 +917,7 @@ export default function Battle({
     }
     const picks: Record<string, string | null> = {};
     for (const p of s.players) {
-      if (H.spec.teams && !(p.pid in H.spec.teams)) continue;
+      if (!inRound(H.spec, p.pid)) continue;
       picks[p.pid] = H.answers[p.pid]?.choice ?? null;
       if (!(p.pid in H.totals)) H.totals[p.pid] = 0;
     }
@@ -879,10 +937,50 @@ export default function Battle({
     persist();
   }
 
-  /** Same players, new questions, straight away. */
+  /** Asks everyone for a rematch; it starts once they've all answered (see checkRematch). */
   function rematch() {
-    clearTimeout(H.timer);
-    hostStart();
+    if (s.rematch) return;
+    s.rematch = { yes: new Set([s.pid]), no: new Set() };
+    s.rematchMsg = '';
+    send('rematch-invite', { pid: s.pid, n: battleLen() });
+    rerender();
+    checkRematch();
+  }
+
+  /** Host: start the rematch once every player still here has answered; cancel it if under two said yes. */
+  function checkRematch() {
+    const r = s.rematch;
+    if (!r) return;
+    const here = s.players.filter((p) => !isAway(p.pid));
+    // a player who asked for a rematch has already said yes
+    for (const p of here) if (s.wants.has(p.pid) && !r.no.has(p.pid)) r.yes.add(p.pid);
+    if (here.some((p) => !r.yes.has(p.pid) && !r.no.has(p.pid))) {
+      rerender();
+      return;
+    }
+    const yes = new Set(here.filter((p) => r.yes.has(p.pid)).map((p) => p.pid));
+    s.rematch = null;
+    if (yes.size >= 2) {
+      clearTimeout(H.timer);
+      hostStart(yes);
+      return;
+    }
+    const said = here.filter((p) => r.no.has(p.pid)).map((p) => p.name);
+    s.rematchMsg = `${said.join(' and ') || 'Nobody'} said no thanks, so there's no rematch this time.`;
+    send('rematch-cancel', {});
+    rerender();
+  }
+
+  function cancelRematch() {
+    s.rematch = null;
+    send('rematch-cancel', {});
+    rerender();
+  }
+
+  function answerInvite(yes: boolean) {
+    s.inviteAnswer = yes ? 'yes' : 'no';
+    send('rematch-answer', { pid: s.pid, yes });
+    rerender();
   }
 
   function backToLobby() {
@@ -1204,20 +1302,35 @@ export default function Battle({
               </>
             )}
             {s.isHost ? (
-              <div className="lengths" role="group" aria-label="Questions in this battle">
-                <span>Questions</span>
-                <div>
-                  {ROUND_LENGTHS.filter((n) => isMix || n <= roundCap(show.questions, 'mcq')).map((n) => (
-                    <button key={n} type="button" aria-pressed={(isMix ? settings.length : fitLength(show.questions, 'mcq', settings.length)) === n} onClick={() => updateSettings({ length: n })}>
-                      {n}
-                    </button>
-                  ))}
+              <div className="bt-len">
+                <b id="bt-len-label">How many questions?</b>
+                <div className="lengths" role="group" aria-labelledby="bt-len-label">
+                  <div>
+                    {ROUND_LENGTHS.filter((n) => isMix || n <= roundCap(show.questions, 'mcq')).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={battleLen() === n}
+                        onClick={() => {
+                          updateSettings({ length: n });
+                          // friends in the lobby see the new number
+                          setTimeout(track, 0);
+                        }}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
+            ) : s.hostLen ? (
+              <p className="bt-count">
+                <b>{s.hostLen} questions</b> · the host picks
+              </p>
             ) : null}
             {s.isHost ? (
-              <button type="button" className="btn btn-sun big" disabled={!canStart} onClick={hostStart}>
-                {canStart ? 'Start the battle' : s.players.length < 2 ? 'Waiting for a friend to join…' : 'Each team needs a player'}
+              <button type="button" className="btn btn-sun big" disabled={!canStart} onClick={() => hostStart()}>
+                {canStart ? `Start the battle · ${battleLen()} questions` : s.players.length < 2 ? 'Waiting for a friend to join…' : 'Each team needs a player'}
               </button>
             ) : (
               <p className="note">{s.teamsOn ? 'Team battle! Pick your team, then wait for the host to start.' : 'Waiting for the host to start…'}</p>
@@ -1278,22 +1391,72 @@ export default function Battle({
               ))}
             </ol>
             <BadgeToast badges={s.badges} />
-            {wanting.length ? (
+            {wanting.length && !s.rematch && !s.invite ? (
               <p className="note">
                 {wanting.map((p) => (p.pid === s.pid ? 'You' : p.name)).join(', ')} {wanting.length === 1 && wanting[0].pid !== s.pid ? 'wants' : 'want'} a rematch!
               </p>
             ) : null}
+            {s.isHost && s.rematch ? (
+              <div className="rm-invite" role="status">
+                <b>Rematch asked for</b>
+                <ul className="rm-ready">
+                  {s.players
+                    .filter((p) => !isAway(p.pid))
+                    .map((p) => {
+                      const yes = s.rematch!.yes.has(p.pid) || (s.wants.has(p.pid) && !s.rematch!.no.has(p.pid));
+                      const no = s.rematch!.no.has(p.pid);
+                      return (
+                        <li key={p.pid}>
+                          <span className={yes ? 'ok' : no ? 'nope' : 'wait'} aria-hidden="true">
+                            {yes ? '✓' : no ? '✗' : '…'}
+                          </span>{' '}
+                          {p.pid === s.pid ? `${p.name} (you)` : yes ? `${p.name} is in` : no ? `${p.name} said no thanks` : `${p.name} is deciding`}
+                        </li>
+                      );
+                    })}
+                </ul>
+                <span>It starts as soon as everyone has answered. Anyone who says no thanks sits it out.</span>
+              </div>
+            ) : null}
+            {!s.isHost && s.invite && s.inviteAnswer !== 'no' ? (
+              <div className="rm-invite" role="alertdialog" aria-label="Rematch invite">
+                <b>{s.invite.by} wants a rematch!</b>
+                <span>
+                  Same players, new questions · {s.invite.n} questions
+                </span>
+                {s.inviteAnswer === 'yes' ? (
+                  <span>You&apos;re in! Waiting for the others…</span>
+                ) : (
+                  <div className="row">
+                    <button type="button" className="btn btn-sun" onClick={() => answerInvite(true)}>
+                      Join the rematch
+                    </button>
+                    <button type="button" className="btn" onClick={() => answerInvite(false)}>
+                      No thanks
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : null}
+            {!s.isHost && s.inviteAnswer === 'no' ? <p className="note">You&apos;re sitting this rematch out.</p> : null}
+            {s.isHost && s.rematchMsg && !s.rematch ? <p className="note">{s.rematchMsg}</p> : null}
             <div className="row">
               {s.isHost ? (
-                <>
-                  <button type="button" className="btn btn-sun" disabled={s.players.length < 2} onClick={rematch}>
-                    Rematch
+                s.rematch ? (
+                  <button type="button" className="btn" onClick={cancelRematch}>
+                    Cancel rematch
                   </button>
-                  <button type="button" className="btn" onClick={backToLobby}>
-                    Change teams or length
-                  </button>
-                </>
-              ) : (
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-sun" disabled={s.players.length < 2} onClick={rematch}>
+                      Rematch
+                    </button>
+                    <button type="button" className="btn" onClick={backToLobby}>
+                      Change teams or length
+                    </button>
+                  </>
+                )
+              ) : s.invite ? null : (
                 <button type="button" className="btn btn-sun" disabled={s.wants.has(s.pid)} onClick={askRematch}>
                   {s.wants.has(s.pid) ? 'Asked for a rematch' : 'Ask for a rematch'}
                 </button>

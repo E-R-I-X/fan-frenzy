@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Avatar from './Avatar';
+import ShareSite from './ShareSite';
 import { useProfile } from '@/lib/profile';
 import { updateSettings, useSettings } from '@/lib/settings';
 
@@ -21,6 +22,7 @@ export default function SiteHeader({ showLogo = true }: { showLogo?: boolean }) 
         <span />
       )}
       <div className="toptools">
+      <ShareSite />
       <Link className="me-btn" href="/me" aria-label="Your profile">
         {here ? <Avatar name={profile.avatar} color={profile.color} size="sm" /> : <span className="av av-sm" />}
       </Link>
