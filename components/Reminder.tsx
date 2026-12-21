@@ -10,12 +10,12 @@ export default function Reminder({ info }: { info: ReminderInfo }) {
   return <ReminderControls info={info} />;
 }
 
-/** On the profile page: the reminder's time and the way to turn it off (turning on happens after a daily). */
-export function ReminderSettings() {
-  return <ReminderControls />;
+/** On the profile page: turn reminders on, change their time, or turn them off. */
+export function ReminderSettings({ fallback }: { fallback: () => ReminderInfo | null }) {
+  return <ReminderControls fallback={fallback} />;
 }
 
-function ReminderControls({ info }: { info?: ReminderInfo }) {
+function ReminderControls({ info, fallback }: { info?: ReminderInfo; fallback?: () => ReminderInfo | null }) {
   const profile = !info;
   const [support, setSupport] = useState<'yes' | 'ios-install' | 'no' | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -35,14 +35,10 @@ function ReminderControls({ info }: { info?: ReminderInfo }) {
 
   if (profile) {
     if (!support) return null;
-    if (!slot)
+    if (!slot && support !== 'yes')
       return (
         <p className="note rm-note">
-          {support === 'no'
-            ? "Off. This browser can't show reminders."
-            : support === 'ios-install'
-              ? 'Off. Add Fan Frenzy to your Home Screen, then turn them on from the box after any daily.'
-              : 'Off. You can turn them on from the box after any daily.'}
+          {support === 'no' ? "Off. This browser can't show reminders." : 'Off. Add Fan Frenzy to your Home Screen to get reminders.'}
         </p>
       );
   }
@@ -58,8 +54,8 @@ function ReminderControls({ info }: { info?: ReminderInfo }) {
     if (busy) return;
     setBusy(true);
     setNote('');
-    const use = info ?? reminderInfo();
-    if (!use) return setNote("Couldn't change the time here. Play any daily and change it there.");
+    const use = info ?? reminderInfo() ?? fallback?.() ?? null;
+    if (!use) return setNote("Couldn't turn reminders on here. Play any daily and turn them on there.");
     const r = await setReminder(next, use);
     setBusy(false);
     if (r === 'on') setSlot(next);
@@ -68,6 +64,16 @@ function ReminderControls({ info }: { info?: ReminderInfo }) {
       setSupport(reminderSupport());
     } else setNote("Couldn't turn reminders on just now. Try again in a moment.");
   }
+
+  if (!slot && profile)
+    return (
+      <div className="rm-row rm-plain">
+        <button type="button" className="rm-btn" disabled={busy} onClick={() => choose('evening')}>
+          <Bell /> {busy ? 'Turning on…' : 'Turn on reminders'}
+        </button>
+        <small>{note || "One notification a day when your daily's ready, in the evening. You can change the time after."}</small>
+      </div>
+    );
 
   if (!slot)
     return (

@@ -16,6 +16,9 @@ import { challengePath, madeChallenges } from '@/lib/challenge';
 import { AVATAR_COLORS, AVATARS, favouriteShow, publicStats, queueSync, syncProfile, updateProfile, useProfile } from '@/lib/profile';
 import { updateSettings, useSettings } from '@/lib/settings';
 import { ReminderSettings } from './Reminder';
+import { dayKey, dailyResult } from '@/lib/daily';
+import { dayBefore, quizStreak, type DailyQuiz } from '@/lib/streaks';
+import type { ReminderInfo } from '@/lib/reminders';
 import { QUIZ_LIST, QUIZ_NAMES } from '@/lib/catalog';
 import { onlineReady, supabase } from '@/lib/supabase';
 
@@ -24,7 +27,7 @@ interface ChallengeSummary {
   beat: number;
 }
 
-export default function ProfileApp() {
+export default function ProfileApp({ dailies = [] }: { dailies?: Pick<DailyQuiz, 'home' | 'id' | 'name'>[] }) {
   const profile = useProfile();
   const settings = useSettings();
   const [ready, setReady] = useState(false);
@@ -133,7 +136,7 @@ export default function ProfileApp() {
 
             <h2 className="sub">Daily reminders</h2>
             <div className="rm-settings">
-              <ReminderSettings />
+              <ReminderSettings fallback={() => reminderFor(dailies, fav)} />
             </div>
 
             <h2 className="sub">Your picture</h2>
@@ -302,4 +305,19 @@ export default function ProfileApp() {
       </main>
     </div>
   );
+}
+
+/**
+ * Turning reminders on from the profile page: the daily they'll point to. Your favourite quiz's daily, else the
+ * one with your longest streak going, else the most popular. Each daily you play moves it to that one.
+ */
+function reminderFor(dailies: Pick<DailyQuiz, 'home' | 'id' | 'name'>[], fav: string): ReminderInfo | null {
+  if (!dailies.length) return null;
+  const today = dayKey();
+  const favDaily = dailies.find((d) => d.id === fav || d.home === fav);
+  const best = [...dailies].sort((a, b) => quizStreak(b.home, today) - quizStreak(a.home, today))[0];
+  const d = favDaily ?? (quizStreak(best.home, today) > 0 ? best : dailies[0]);
+  const streak = quizStreak(d.home, today);
+  const day = dailyResult(d.home, today) ? today : streak > 0 ? dayBefore(today) : null;
+  return { quiz: d.id, name: d.name, streak, day };
 }

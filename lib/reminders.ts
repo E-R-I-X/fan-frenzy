@@ -23,8 +23,8 @@ export interface ReminderInfo {
   /** How the reminder names it: "SpongeBob", "Marvel". */
   name: string;
   streak: number;
-  /** Today's daily day key (UTC), already played. */
-  day: string;
+  /** The last day its daily was played (UTC day key), if ever. */
+  day: string | null;
 }
 
 /** Whether this browser can get reminders: yes, only once added to the Home Screen (iPhone), or not at all. */
@@ -133,7 +133,7 @@ export function reminderPlayed(info: ReminderInfo): void {
 /** What the last reminder was set up with (the profile page changes the time with it). */
 export function reminderInfo(): ReminderInfo | null {
   const v = load<ReminderInfo | null>(INFO_KEY, null);
-  return v && typeof v.quiz === 'string' && typeof v.day === 'string' ? v : null;
+  return v && typeof v.quiz === 'string' && (typeof v.day === 'string' || v.day === null) ? v : null;
 }
 
 /**

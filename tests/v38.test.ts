@@ -26,7 +26,7 @@ test('normal rounds of 5 to 30 questions can be posted, with their length', () =
 });
 
 test('reminders can be turned off from the profile page and from the notification', () => {
-  assert.match(read('components/ProfileApp.tsx'), /<ReminderSettings \/>/);
+  assert.match(read("components/ProfileApp.tsx"), /<ReminderSettings\b/);
   const sw = read('public/sw.js');
   assert.match(sw, /action: 'off'/);
   assert.match(sw, /event\.action === 'off'/);
@@ -45,4 +45,12 @@ test('a sign-up made with an older sender key is renewed', () => {
   const r = read('lib/reminders.ts');
   assert.match(r, /b64url\(had\.options\?\.applicationServerKey\) === key/);
   assert.match(r, /await had\.unsubscribe\(\)/);
+});
+
+test('reminders can be turned on from the profile page too', () => {
+  const r = read('components/Reminder.tsx');
+  assert.match(r, /Turn on reminders/);
+  assert.match(r, /fallback\?\.\(\)/);
+  assert.match(read('components/ProfileApp.tsx'), /function reminderFor\(/);
+  assert.match(read('app/me/page.tsx'), /dailyQuizzes\(\)/);
 });
