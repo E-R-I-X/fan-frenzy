@@ -15,6 +15,7 @@ import { BADGES, earnedBadges, playerStats } from '@/lib/badges';
 import { challengePath, madeChallenges } from '@/lib/challenge';
 import { AVATAR_COLORS, AVATARS, favouriteShow, publicStats, queueSync, syncProfile, updateProfile, useProfile } from '@/lib/profile';
 import { updateSettings, useSettings } from '@/lib/settings';
+import { ReminderSettings } from './Reminder';
 import { QUIZ_LIST, QUIZ_NAMES } from '@/lib/catalog';
 import { onlineReady, supabase } from '@/lib/supabase';
 
@@ -126,6 +127,10 @@ export default function ProfileApp() {
                 <small className="note">Used on leaderboards, challenges and battles. Use a nickname rather than your real name.</small>
                 <div className="boardswitch">
                   <Switch id="p-board" label="Show me on leaderboards" note="Your daily scores and new bests go up by themselves." checked={settings.board} onChange={(on) => updateSettings({ board: on })} />
+                </div>
+                <div className="rm-settings">
+                  <h3 className="field-label">Daily reminders</h3>
+                  <ReminderSettings />
                 </div>
               </div>
             </div>

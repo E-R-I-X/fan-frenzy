@@ -6,6 +6,10 @@ export interface ScoreRow {
   correct: number;
   created_at: string;
   profile_id?: string | null;
+  /** questions in the round (Classic board) */
+  total?: number;
+  /** the daily's day (Best dailies board) */
+  day?: string | null;
 }
 
 /** Each player once, with their best score (rows come best first). Old rows without a profile all stay. */

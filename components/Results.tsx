@@ -125,7 +125,7 @@ export default function Results({
         const n = boardName();
         setName(n);
         setAuto('posting');
-        void postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, profileId: getProfile().id, autoName: getSettings().autoName }).then((ok) => {
+        void postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, total: result.total, profileId: getProfile().id, autoName: getSettings().autoName }).then((ok) => {
           if (ok) {
             setAuto('posted');
             queueSync(0);
@@ -153,8 +153,8 @@ export default function Results({
       : result.kind === 'daily'
         ? `/${page}?daily=invite${settings.name.trim() ? `&by=${encodeURIComponent(settings.name.trim().slice(0, 20))}` : ''}&c=${result.correct}&src=share`
         : `/${page}?src=share`;
-  // only standard rounds go on the leaderboards, so everyone is scored the same way
-  const postable = !mix && !isChallenge && (survival || result.total === ROUND_SIZE);
+  // dailies, survival runs and normal rounds of 5 to 30 questions (Classic, ranked by points per question)
+  const postable = !mix && !isChallenge && (survival || result.kind === 'daily' || (result.total >= 5 && result.total <= 30));
   const shareBase = shareText({
     title: `${show.name}${result.kind === 'daily' ? ` · Daily ${result.day ?? ''}` : survival ? ' · Survival' : ''}`.trim(),
     score: result.score,
@@ -174,7 +174,7 @@ export default function Results({
     if (!n) return;
     updateSettings({ name: n });
     setPost('posting');
-    const ok = await postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, profileId: getProfile().id });
+    const ok = await postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, total: result.total, profileId: getProfile().id });
     setPost(ok ? 'posted' : 'error');
     queueSync(0);
   }
@@ -251,7 +251,7 @@ export default function Results({
           ) : onlineReady && mix ? (
             <p className="note">Mixed rounds aren&apos;t on the leaderboards, because everyone picks different quizzes.</p>
           ) : onlineReady && !postable ? (
-            <p className="note">The all-time leaderboard is for 10-question rounds, so everyone is scored the same way.</p>
+            <p className="note">The Classic leaderboard is for rounds of 5 to 30 questions.</p>
           ) : onlineReady && auto !== 'none' ? (
             <div className="post autopost">
               {auto === 'posting' ? (
@@ -259,10 +259,10 @@ export default function Results({
               ) : auto === 'kept' ? (
                 best.value > 0 ? (
                   <p>
-                    Your best on the {survival ? 'survival' : 'all-time'} leaderboard is still <b>{best.value.toLocaleString('en-US')}</b>. Beat it to move up.
+                    Your best on the {survival ? 'survival' : 'Classic'} leaderboard is still <b>{best.value.toLocaleString('en-US')}</b>. Beat it to move up.
                   </p>
                 ) : (
-                  <p>Score some points to get on the {survival ? 'survival' : 'all-time'} leaderboard.</p>
+                  <p>Score some points to get on the {survival ? 'survival' : 'Classic'} leaderboard.</p>
                 )
               ) : renaming ? (
                 <form
@@ -290,7 +290,7 @@ export default function Results({
                   <span className="tick" aria-hidden="true">
                     ✓
                   </span>{' '}
-                  Added to {result.kind === 'daily' ? "today's" : survival ? 'the survival' : 'the all-time'} leaderboard as <b>{settings.name || name}</b> ·{' '}
+                  Added to {result.kind === 'daily' ? "today's" : survival ? 'the survival' : 'the Classic'} leaderboard as <b>{settings.name || name}</b> ·{' '}
                   <button type="button" className="linkbtn" onClick={() => setRenaming(true)}>
                     change name
                   </button>
@@ -304,7 +304,7 @@ export default function Results({
           ) : onlineReady ? (
             <form className="post" onSubmit={submit}>
               <label htmlFor="post-name">
-                {result.kind === 'daily' ? "Post to today's leaderboard" : survival ? 'Post to the survival leaderboard' : 'Post to the all-time leaderboard'}
+                {result.kind === 'daily' ? "Post to today's leaderboard" : survival ? 'Post to the survival leaderboard' : 'Post to the Classic leaderboard'}
               </label>
               <div className="row">
                 <input

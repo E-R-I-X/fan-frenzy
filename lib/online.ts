@@ -43,6 +43,8 @@ export async function postScore(entry: {
   name: string;
   score: number;
   correct: number;
+  /** questions in the round (normal rounds can be 5 to 30) */
+  total?: number;
   profileId?: string | null;
   /** a nickname we made up for them: don't ask the hosts to record it */
   autoName?: boolean;
@@ -58,6 +60,7 @@ export async function postScore(entry: {
     name: entry.name.trim().slice(0, 20),
     score: Math.round(entry.score),
     correct: entry.correct,
+    ...(entry.kind === 'solo' && entry.total && entry.total !== 10 ? { total: entry.total } : {}),
   };
   const withProfile: typeof row & { profile_id?: string } = entry.profileId ? { ...row, profile_id: entry.profileId } : row;
   let { error } = await sb.from('scores').insert(withProfile);
@@ -66,22 +69,33 @@ export async function postScore(entry: {
   return !error;
 }
 
-export async function topScores(show: string, kind: RoundKind, mode: Mode, day?: string): Promise<ScoreRow[] | null> {
+/**
+ * A board's top 20, each player once. Daily: one day's board, or with `allDays` each player's best daily ever.
+ * Survival: the most points in one run.
+ */
+export async function topScores(show: string, kind: RoundKind, mode: Mode, day?: string, allDays = false): Promise<ScoreRow[] | null> {
   const sb = supabase();
   if (!sb) return null;
   const run = async (cols: string) => {
     let q = sb.from('scores').select(cols).eq('show', show).eq('kind', kind).eq('mode', mode);
-    if (kind === 'daily' && day) q = q.eq('day', day);
-    return q.order('score', { ascending: false }).order('created_at', { ascending: true }).limit(100);
+    if (kind === 'daily' && day && !allDays) q = q.eq('day', day);
+    return q.order('score', { ascending: false }).order('created_at', { ascending: true }).limit(allDays ? 300 : 100);
   };
-  let { data, error } = await run('name, score, correct, created_at, profile_id');
+  let { data, error } = await run('name, score, correct, created_at, profile_id, day');
   // before v12.sql has been run there's no profile_id column
-  if (error) ({ data, error } = await run('name, score, correct, created_at'));
+  if (error) ({ data, error } = await run('name, score, correct, created_at, day'));
   if (error || !data) return null;
   return bestPerPlayer(data as unknown as ScoreRow[]).slice(0, 20);
 }
 
-
+/** The Classic board: normal rounds of any length, as points per question (supabase/v20.sql). */
+export async function classicScores(show: string, mode: Mode): Promise<ScoreRow[] | null> {
+  const sb = supabase();
+  if (!sb) return null;
+  const { data, error } = await sb.rpc('classic_scores', { p_show: show, p_mode: mode });
+  if (error || !data) return null;
+  return bestPerPlayer(data as ScoreRow[]).slice(0, 20);
+}
 
 export type ReportReason = 'wrong' | 'unclear' | 'typo' | 'other';
 

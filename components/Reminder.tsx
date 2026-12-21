@@ -2,10 +2,21 @@
 // "Remind me tomorrow" in the box after a daily (see lib/reminders.ts). Once on: pick morning, afternoon or
 // evening, or turn reminders off. iPhones only allow notifications once the site is on the Home Screen.
 import { useEffect, useState } from 'react';
-import { reminderPlayed, reminderSlot, reminderSupport, setReminder, SLOTS, stopReminders, type ReminderInfo, type Slot } from '@/lib/reminders';
+import { checkReminder, reminderInfo, reminderPlayed, reminderSlot, reminderSupport, setReminder, SLOTS, stopReminders, type ReminderInfo, type Slot } from '@/lib/reminders';
 import { onlineReady } from '@/lib/supabase';
 
+/** After a daily: the opt-in button, or the reminder's time. */
 export default function Reminder({ info }: { info: ReminderInfo }) {
+  return <ReminderControls info={info} />;
+}
+
+/** On the profile page: the reminder's time and the way to turn it off (turning on happens after a daily). */
+export function ReminderSettings() {
+  return <ReminderControls />;
+}
+
+function ReminderControls({ info }: { info?: ReminderInfo }) {
+  const profile = !info;
   const [support, setSupport] = useState<'yes' | 'ios-install' | 'no' | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -14,10 +25,27 @@ export default function Reminder({ info }: { info: ReminderInfo }) {
   useEffect(() => {
     setSupport(onlineReady ? reminderSupport() : 'no');
     setSlot(reminderSlot());
-    reminderPlayed(info);
+    if (info) reminderPlayed(info);
+    void checkReminder().then((on) => !on && setSlot(null));
+    const off = () => setSlot(reminderSlot());
+    window.addEventListener('ff-remind', off);
+    return () => window.removeEventListener('ff-remind', off);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  if (profile) {
+    if (!support) return null;
+    if (!slot)
+      return (
+        <p className="note rm-note">
+          {support === 'no'
+            ? "Off. This browser can't show reminders."
+            : support === 'ios-install'
+              ? 'Off. Add Fan Frenzy to your Home Screen, then turn them on from the box after any daily.'
+              : 'Off. You can turn them on from the box after any daily.'}
+        </p>
+      );
+  }
   if (!support || support === 'no') return null;
   if (support === 'ios-install')
     return (
@@ -30,7 +58,9 @@ export default function Reminder({ info }: { info: ReminderInfo }) {
     if (busy) return;
     setBusy(true);
     setNote('');
-    const r = await setReminder(next, info);
+    const use = info ?? reminderInfo();
+    if (!use) return setNote("Couldn't change the time here. Play any daily and change it there.");
+    const r = await setReminder(next, use);
     setBusy(false);
     if (r === 'on') setSlot(next);
     else if (r === 'denied') {
@@ -51,9 +81,9 @@ export default function Reminder({ info }: { info: ReminderInfo }) {
 
   const label = SLOTS.find((s) => s.id === slot)!.label.toLowerCase();
   return (
-    <div className="rm-row">
+    <div className={`rm-row${profile ? ' rm-plain' : ''}`}>
       <b className="rm-on">
-        <Bell /> Reminder on, every {label}
+        <Bell /> {profile ? 'On' : 'Reminder on'}, every {label}
       </b>
       <div className="rm-times" role="radiogroup" aria-label="Remind me in the">
         {SLOTS.map((s) => (

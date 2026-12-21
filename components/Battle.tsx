@@ -1336,6 +1336,7 @@ export default function Battle({
               <p className="note">{s.teamsOn ? 'Team battle! Pick your team, then wait for the host to start.' : 'Waiting for the host to start…'}</p>
             )}
           </div>
+          <PointsCard />
         </div>
       </section>
     );
@@ -1613,4 +1614,36 @@ export function BackIcon() {
 /** A player's picture in the lobby and scoreboards (a plain dot for players on older versions). */
 function Dot({ p, bg }: { p: Player; bg: string }) {
   return p.av ? <Avatar name={p.av} color={bg} size="xs" /> : <i style={{ background: bg }} />;
+}
+
+/** In the lobby: how battle points work (lib/scoring.ts battlePoints). */
+function PointsCard() {
+  return (
+    <div className="card panel">
+      <h2 className="sub">How points work</h2>
+      <ul className="bt-rules">
+        <li>
+          <span aria-hidden="true">✅</span>
+          <b>Right answer</b>
+          <em>100</em>
+        </li>
+        <li>
+          <span aria-hidden="true">⚡</span>
+          <b>Faster answer</b>
+          <em>up to +100</em>
+        </li>
+        <li>
+          <span aria-hidden="true">🔥</span>
+          <b>First to get it right</b>
+          <em>+50</em>
+        </li>
+        <li>
+          <span aria-hidden="true">❌</span>
+          <b>Wrong or too slow</b>
+          <em>0</em>
+        </li>
+      </ul>
+      <p className="note">Answer right and fast. The quickest right answer on each question gets the bonus.</p>
+    </div>
+  );
 }

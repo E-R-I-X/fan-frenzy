@@ -14,6 +14,8 @@ export const SLOTS: { id: Slot; label: string; hour: number; time: string }[] = 
 ];
 
 const KEY = 'ff-remind';
+/** The quiz and streak the last reminder was set up with, so the time can be changed from the profile page. */
+const INFO_KEY = 'ff-remind-info';
 
 export interface ReminderInfo {
   /** The quiz page the reminder opens (a family's daily opens from one of its films). */
@@ -83,6 +85,7 @@ export async function setReminder(slot: Slot, info: ReminderInfo): Promise<'on' 
     });
     if (error || data !== true) return 'failed';
     save(KEY, slot);
+    save(INFO_KEY, info);
     return 'on';
   } catch {
     return 'failed';
@@ -91,6 +94,7 @@ export async function setReminder(slot: Slot, info: ReminderInfo): Promise<'on' 
 
 export async function stopReminders(): Promise<void> {
   save(KEY, '');
+  window.dispatchEvent(new Event('ff-remind'));
   try {
     await supabase()?.rpc('push_off', { p_device: getProfile().id });
     await (await subscription(false))?.unsubscribe();
@@ -102,10 +106,33 @@ export async function stopReminders(): Promise<void> {
 /** After a daily: tomorrow's reminder names this quiz and streak (and reminders start again after a quiet week). */
 export function reminderPlayed(info: ReminderInfo): void {
   if (!reminderSlot()) return;
+  save(INFO_KEY, info);
   void supabase()
     ?.rpc('push_played', { p_device: getProfile().id, p_quiz: info.quiz, p_name: info.name, p_streak: info.streak, p_day: info.day })
     .then(
       () => undefined,
       () => undefined,
     );
+}
+
+/** What the last reminder was set up with (the profile page changes the time with it). */
+export function reminderInfo(): ReminderInfo | null {
+  const v = load<ReminderInfo | null>(INFO_KEY, null);
+  return v && typeof v.quiz === 'string' && typeof v.day === 'string' ? v : null;
+}
+
+/**
+ * Reminders turned off from the notification's own button: the browser has dropped the subscription, so this
+ * device forgets its reminder time too (and the database row goes). Returns whether reminders are still on.
+ */
+export async function checkReminder(): Promise<boolean> {
+  if (!reminderSlot()) return false;
+  if (reminderSupport() !== 'yes') return true;
+  try {
+    if (await subscription(false)) return true;
+  } catch {
+    return true;
+  }
+  await stopReminders();
+  return false;
 }

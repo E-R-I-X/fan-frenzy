@@ -4,20 +4,23 @@ import Avatar from './Avatar';
 import { BackIcon } from './Battle';
 import ProfileCard from './ProfileCard';
 import { dayKey } from '@/lib/daily';
-import { topScores, type ScoreRow } from '@/lib/online';
+import { classicScores, topScores, type ScoreRow } from '@/lib/online';
 import { fetchProfiles, getProfile, type PublicProfile } from '@/lib/profile';
 import { onlineReady } from '@/lib/supabase';
 import type { Mode, RoundKind, ShowConfig } from '@/lib/types';
 
-const TABS: { id: string; label: string; kind: RoundKind; mode: Mode }[] = [
-  { id: 'daily', label: "Today's challenge", kind: 'daily', mode: 'mcq' },
-  { id: 'mcq', label: 'All-time', kind: 'solo', mode: 'mcq' },
+const TABS: { id: string; label: string; kind: RoundKind; mode: Mode; note?: string }[] = [
+  { id: 'daily', label: "Today's daily", kind: 'daily', mode: 'mcq' },
+  { id: 'best', label: 'Best dailies', kind: 'daily', mode: 'mcq', note: "Each player's best daily score, from every day so far." },
   { id: 'survival', label: 'Survival', kind: 'survival', mode: 'mcq' },
+  // 'mcq' is the id older links and the results screen use
+  { id: 'mcq', label: 'Classic', kind: 'solo', mode: 'mcq', note: 'Normal rounds of any length, ranked by points per question.' },
 ];
+const DAILY_TABS = ['daily', 'best'];
 
 export default function Leaderboard({ show, onBack, start, dailyId = show.id }: { show: ShowConfig; onBack: () => void; start?: string; dailyId?: string | null }) {
   // the daily tab shows the family's shared daily board; quizzes without a daily challenge don't have one
-  const tabs = dailyId ? TABS : TABS.filter((t) => t.id !== 'daily');
+  const tabs = dailyId ? TABS : TABS.filter((t) => !DAILY_TABS.includes(t.id));
   const [tab, setTab] = useState(start && tabs.some((t) => t.id === start) ? start : tabs[0].id);
   const [rows, setRows] = useState<ScoreRow[] | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -30,7 +33,9 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
     const t = tabs.find((x) => x.id === tab)!;
     let alive = true;
     setState('loading');
-    topScores(t.kind === 'daily' && dailyId ? dailyId : show.id, t.kind, t.mode, dayKey()).then((r) => {
+    const load =
+      t.id === 'mcq' ? classicScores(show.id, t.mode) : topScores(t.kind === 'daily' && dailyId ? dailyId : show.id, t.kind, t.mode, dayKey(), t.id === 'best');
+    load.then((r) => {
       if (!alive) return;
       setRows(r);
       setState(r ? 'ready' : 'error');
@@ -56,10 +61,11 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
               <div className="tabs" role="tablist">
                 {tabs.map((t) => (
                   <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-                    {t.id === 'daily' && show.family ? `Today's ${show.family.name.toLowerCase()} challenge` : t.label}
+                    {t.id === 'daily' && show.family ? `Today's ${show.family.name.toLowerCase()} daily` : t.label}
                   </button>
                 ))}
               </div>
+              {tabs.find((t) => t.id === tab)?.note ? <p className="note board-note">{tabs.find((t) => t.id === tab)!.note}</p> : null}
               {state === 'loading' ? <p className="note">Loading…</p> : null}
               {state === 'error' ? <p className="error">Couldn&apos;t load the leaderboard right now.</p> : null}
               {state === 'ready' && rows && !rows.length ? <p className="note">No scores yet. Be the first!</p> : null}
@@ -76,7 +82,7 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
                         </button>
                       ) : null}
                       <span className="who">{who(r, p)}</span>
-                      <small>{tab === 'survival' ? `${r.correct} right` : `${r.correct}/10`}</small>
+                      <small>{tab === 'survival' ? `${r.correct} right` : tab === 'best' ? dayLabel(r.day) : `${r.correct}/${r.total ?? 10}`}</small>
                       <b>{r.score.toLocaleString('en-US')}</b>
                     </li>
                     );
@@ -91,6 +97,12 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
       </div>
     </section>
   );
+}
+
+/** "Dec 18": the day of a daily score. */
+function dayLabel(day?: string | null): string {
+  if (!day) return '';
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 /** A player's current name (if they've changed it since posting), otherwise the name on the score. */

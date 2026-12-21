@@ -1696,3 +1696,16 @@ html[data-welcome] body { overflow: hidden; }
 .vm-add div { display: flex; gap: 8px; }
 .vm-add input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 12px; font: inherit; font-size: 16px; background: #fff; }
 .vm-add .btn { min-height: 44px; font-size: 16px; }
+
+.board-note { margin: -4px 0 10px; }
+.rm-settings { margin-top: 14px; }
+.rm-settings h3 { margin: 0 0 6px; }
+.rm-plain { border-top: 0; padding-top: 0; }
+.rm-note { margin-top: 0; }
+
+/* battle lobby: how points work */
+.bt-rules { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.bt-rules li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; }
+.bt-rules span { font-size: 18px; }
+.bt-rules b { font-weight: 900; }
+.bt-rules em { font-style: normal; font-weight: 900; color: var(--ink); white-space: nowrap; }

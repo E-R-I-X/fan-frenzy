@@ -80,12 +80,23 @@ self.addEventListener('push', (event) => {
       badge: '/icons/icon-192.png',
       tag: data.tag || 'ff-daily',
       data: { url: data.url || '/?src=reminder' },
+      // Android shows these as buttons; iPhones don't (players turn reminders off from the profile page there)
+      actions: [
+        { action: 'play', title: 'Play now' },
+        { action: 'off', title: 'Turn off reminders' },
+      ],
     }),
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action === 'off') {
+    // stop them here and now; the sender forgets this phone the next time it tries (the browser answers 410),
+    // and the site clears its own setting the next time it opens
+    event.waitUntil(self.registration.pushManager.getSubscription().then((sub) => sub && sub.unsubscribe()));
+    return;
+  }
   const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
