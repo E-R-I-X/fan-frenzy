@@ -125,6 +125,7 @@ export const QUIZ_LIST: QuizName[] = [
   { id: "victorious", name: "Victorious" },
   { id: "henry-danger", name: "Henry Danger" },
   { id: "miraculous", name: "Miraculous" },
+  { id: "stranger-things", name: "Stranger Things" },
   { id: "premier-league", name: "Premier League", family: "football" },
   { id: "champions-league", name: "Champions League", family: "football" },
   { id: "la-liga", name: "La Liga", family: "football" },

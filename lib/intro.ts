@@ -20,7 +20,7 @@ export const INTRO_OPTIONS: { id: IntroChoice; label: string; hint: string; them
 export const INTRO_QUIZZES: Record<IntroChoice, string[]> = {
   cartoons: ['spongebob', 'avatar', 'game-shakers', 'the-thundermans', 'victorious', 'henry-danger', 'miraculous'],
   anime: ['attack-on-titan'],
-  tv: ['the-vampire-diaries'],
+  tv: ['the-vampire-diaries', 'stranger-things'],
   marvel: ['avengers-endgame', 'iron-man', 'the-avengers', 'spider-man-no-way-home', 'black-panther', 'thor-ragnarok', 'guardians-of-the-galaxy', 'deadpool-and-wolverine'],
   barbie: ['barbie-swan-lake', 'barbie-princess-charm-school', 'barbie-rapunzel', 'barbie-nutcracker', 'barbie-mermaidia', 'barbie-fairytopia'],
   football: ['premier-league', 'champions-league', 'la-liga', 'world-cup'],

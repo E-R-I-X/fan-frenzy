@@ -32,3 +32,15 @@ test('the Harry Potter page has a card and picture for every film', () => {
   }
   assert.ok(getShow('harry-potter-deathly-hallows-part-2'));
 });
+
+test('Stranger Things has enough questions for its own daily, across all five seasons', async () => {
+  const { DAILY_MIN } = await import('../lib/family');
+  const { categoryOf } = await import('../lib/intro');
+  const st = getShow('stranger-things')!;
+  assert.ok(st.questions.length >= DAILY_MIN, `only ${st.questions.length}`);
+  assert.equal(st.theme, 'upside');
+  assert.equal(st.host.name, 'Static');
+  assert.ok(hasDaily(st));
+  for (const n of [1, 2, 3, 4, 5]) assert.ok(st.questions.filter((q) => q.q.startsWith(`In Season ${n},`)).length >= 25, `season ${n} is thin`);
+  assert.equal(categoryOf('stranger-things'), 'tv');
+});
