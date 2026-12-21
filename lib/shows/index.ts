@@ -19,12 +19,13 @@ import { henryDanger } from './henrydanger';
 import { miraculous } from './miraculous';
 import { spongebob } from './spongebob';
 import { strangerThings } from './strangerthings';
+import { samAndCat } from './samandcat';
 import { thundermans } from './thundermans';
 import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings,
+  spongebob, avatar, aot, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -62,6 +63,7 @@ export const SEARCH_WORDS: Record<string, string> = {
   victorious: 'tori vega hollywood arts nickelodeon',
   'henry-danger': 'captain man kid danger swellview nickelodeon',
   miraculous: 'ladybug cat noir marinette adrien paris',
+  'sam-and-cat': 'sam and cat sam puckett cat valentine babysitting nona dice goomer icarly victorious nickelodeon',
   'stranger-things': 'stranger things eleven hawkins upside down demogorgon vecna netflix mike dustin lucas will max steve',
   "premier-league": "epl england english pl fa cup arsenal chelsea liverpool manchester united city tottenham newcastle",
   "la-liga": "spain spanish laliga primera division real madrid barcelona barca atletico clasico sevilla valencia",

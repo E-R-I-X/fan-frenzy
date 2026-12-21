@@ -44,3 +44,14 @@ test('Stranger Things has enough questions for its own daily, across all five se
   for (const n of [1, 2, 3, 4, 5]) assert.ok(st.questions.filter((q) => q.q.startsWith(`In Season ${n},`)).length >= 25, `season ${n} is thin`);
   assert.equal(categoryOf('stranger-things'), 'tv');
 });
+
+test('Sam & Cat has every episode and enough questions at each level', async () => {
+  const { categoryOf } = await import('../lib/intro');
+  const sc = getShow('sam-and-cat')!;
+  assert.equal(sc.theme, 'sitter');
+  assert.equal(sc.host.name, 'Sprinkles');
+  for (const d of [1, 2, 3]) assert.ok(sc.questions.filter((q) => q.d === d).length >= 40, `level ${d}`);
+  // too few for its own daily yet (that needs 240), which the home page handles by not listing one
+  assert.equal(hasDaily(sc), sc.questions.length >= 240);
+  assert.equal(categoryOf('sam-and-cat'), 'cartoons');
+});

@@ -719,12 +719,13 @@ export function UpsideScene({ uid }: { uid: string }) {
 export function SitterScene({ uid }: { uid: string }) {
   const wall = `siwall-${uid}`;
   const view = `siview-${uid}`;
-  const block = (x: number, y: number, c: string, letter: string) => (
+  // toy blocks with a shape on each face (drawn, not text, so the picture adds no words to the page)
+  const block = (x: number, y: number, c: string, shape: 'dot' | 'star' | 'heart') => (
     <g key={`${x}-${y}`}>
       <rect x={x} y={y} width="30" height="30" rx="4" fill={c} />
-      <text x={x + 15} y={y + 22} textAnchor="middle" fontSize="18" fontWeight="900" fill="#fff" stroke="none" fontFamily="system-ui, sans-serif">
-        {letter}
-      </text>
+      {shape === 'dot' ? <circle cx={x + 15} cy={y + 15} r="6" fill="#fff" stroke="none" /> : null}
+      {shape === 'star' ? <path d={`M${x + 15} ${y + 6}l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z`} fill="#fff" stroke="none" /> : null}
+      {shape === 'heart' ? <path d={`M${x + 15} ${y + 23}c-7-4.5-9-8-7.5-11 1.4-2.6 5-2.8 7.5-.2 2.5-2.6 6.1-2.4 7.5.2 1.5 3-.5 6.5-7.5 11z`} fill="#fff" stroke="none" /> : null}
     </g>
   );
   return (
@@ -772,9 +773,9 @@ export function SitterScene({ uid }: { uid: string }) {
         <path d="M104 166q-4-26 22-28q2-16 18-14q18-2 18 16q20 4 14 26z" fill="#fff4f8" />
         <circle cx="140" cy="118" r="9" fill="#e0213b" />
         <path d="M140 109q4-10 12-12" fill="none" strokeWidth="3" />
-        {block(300, 226, '#c77dff', 'A')}
-        {block(334, 226, '#ff8a3b', 'B')}
-        {block(317, 196, '#3b9bff', 'C')}
+        {block(300, 226, '#c77dff', 'dot')}
+        {block(334, 226, '#ff8a3b', 'heart')}
+        {block(317, 196, '#3b9bff', 'star')}
       </g>
       <g stroke="none">
         <rect x="118" y="150" width="6" height="2.5" rx="1" fill="#5ec8ff" transform="rotate(-30 121 151)" />
