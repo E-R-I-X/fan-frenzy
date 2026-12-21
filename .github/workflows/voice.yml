@@ -68,8 +68,10 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q espeak-ng ffmpeg
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "kokoro>=0.9.4" numpy
+          # Pinned: newer torch drops torch.jit.script, which spaCy's curated-transformers (loaded with the
+          # voice's English model) still uses, so every run crashed before recording anything.
+          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro==0.9.4" numpy
 
       - name: Record
         if: steps.plan.outputs.count != '0'
