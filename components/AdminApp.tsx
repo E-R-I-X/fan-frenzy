@@ -34,6 +34,10 @@ interface Analytics {
   pages: { page: string; n: number }[];
   /** Added by supabase/v14.sql; missing until that's been run. */
   sources?: SourceRow[];
+  /** Added by supabase/v17.sql: people at each step, and devices left out as bots. */
+  quality?: { real: number; left_out: number; visitors: number; started: number; finished: number; shared: number };
+  /** Added by supabase/v17.sql: the welcome screen's choices, and what those players did next. */
+  welcome?: { choice: string; picked: number; started: number; finished: number }[];
 }
 
 interface SourceRow {
@@ -329,22 +333,26 @@ function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; over
         </div>
       ) : null}
 
+      <RealPlayers data={data} />
+
       <Section title="At a glance">
         <div className="stat-grid">
           <Stat label="Players" value={fmt(k.players)} delta={change(n(k.players), n(k.players_prev))} deltaLabel={vs} />
-          <Stat label="New players" value={fmt(k.new_players)} delta={change(n(k.new_players), n(k.new_players_prev))} deltaLabel={vs} />
           <Stat label="Rounds finished" value={fmt(k.rounds)} delta={change(n(k.rounds), n(k.rounds_prev))} deltaLabel={vs} />
-          <Stat label="Visits" value={fmt(k.sessions)} delta={change(n(k.sessions), n(k.sessions_prev))} deltaLabel={vs} />
           <Stat label="Rounds finished, of those started" value={finishRate == null ? '–' : `${fmt(finishRate, 0)}%`} note={`${fmt(k.quits)} quit part-way`} />
+          <Stat label="Rounds per player" value={k.players ? fmt(n(k.rounds) / n(k.players), 1) : '–'} />
           <Stat label="Answers right" value={k.accuracy == null ? '–' : `${fmt(k.accuracy, 1)}%`} note="Survival rounds left out" />
           <Stat label="Average answer time" value={k.avg_secs == null ? '–' : `${fmt(k.avg_secs, 1)}s`} />
-          <Stat label="Rounds per player" value={k.players ? fmt(n(k.rounds) / n(k.players), 1) : '–'} />
-          <Stat label="Played on more than one day" value={k.players ? `${fmt(pct(n(k.returning), n(k.players)), 0)}%` : '–'} note={`${fmt(k.returning)} players`} />
-          <Stat label="Active today · 7 days · 30 days" value={`${fmt(k.dau)} · ${fmt(k.wau)} · ${fmt(k.mau)}`} note={`${fmt(k.all_players)} players ever`} />
-          <Stat label="Came back the next day" value={k.d1 == null ? '–' : `${fmt(k.d1, 0)}%`} note={k.d1_base ? `of ${fmt(k.d1_base)} new players` : 'Needs new players from before today'} />
-          <Stat label="Came back a week later" value={k.d7 == null ? '–' : `${fmt(k.d7, 0)}%`} note={k.d7_base ? `of ${fmt(k.d7_base)} new players` : 'Needs players who started 7+ days ago'} />
+          <Stat label="Active today · 7 days · 30 days" value={`${fmt(k.dau)} · ${fmt(k.wau)} · ${fmt(k.mau)}`} />
+          <Stat
+            label="Came back next day · a week later"
+            value={`${k.d1 == null ? '–' : `${fmt(k.d1, 0)}%`} · ${k.d7 == null ? '–' : `${fmt(k.d7, 0)}%`}`}
+            note={k.d1_base ? `of ${fmt(k.d1_base)} and ${fmt(k.d7_base)} new players` : 'Needs new players from before today'}
+          />
         </div>
       </Section>
+
+      <WelcomePicks data={data} />
 
       <Sources data={data} />
 
@@ -456,7 +464,8 @@ function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; over
 
       <Section title="Sharing and growth">
         <div className="stat-grid">
-          <Stat label="Shares" value={fmt(data.shares.reduce((a, s) => a + s.n, 0))} />
+          <Stat label="Shares" value={fmt(data.shares.reduce((a, s) => a + s.n, 0))} note={k.rounds ? `${fmt(pct(data.shares.reduce((a, s) => a + s.n, 0) + data.challenges.made, n(k.rounds)), 0)}% of finished rounds, with challenge links` : undefined} />
+          <Stat label="Challenge links opened by a friend" value={data.challenges.made ? `${fmt(pct(data.challenges.opened, data.challenges.made), 0)}%` : '–'} note={`${fmt(data.challenges.opened)} of ${fmt(data.challenges.made)}`} />
           <Stat label="App installs" value={fmt(data.growth.installs)} />
           <Stat label="Votes for new shows" value={fmt(data.growth.votes)} />
           <Stat label="Questions reported" value={fmt(data.growth.reports)} />
@@ -513,24 +522,100 @@ function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; over
 
 // ---------------- where players come from: the four steps, and one row per ?src= tag ----------------
 
+const WELCOME_NAMES: Record<string, string> = {
+  cartoons: 'Cartoons',
+  anime: 'Anime',
+  tv: 'TV series',
+  marvel: 'Marvel',
+  barbie: 'Barbie',
+  football: 'Football',
+  skip: 'Looked around',
+  restore: 'Restored progress',
+};
+
+/** The one funnel that matters: real people at each step. Bots (never touched the page) are left out. */
+function RealPlayers({ data }: { data: Analytics }) {
+  const q = data.quality;
+  const returning = data.kpi.returning ?? 0;
+  if (!q) {
+    return (
+      <Section title="Real players">
+        <p className="note">Run supabase/v17.sql in Supabase to leave bots out and see this.</p>
+      </Section>
+    );
+  }
+  return (
+    <Section
+      title="Real players"
+      sub="People, not page loads. A visitor counts once they touch, scroll or play. Search engines and link previews are left out."
+    >
+      <Funnel
+        steps={[
+          { label: 'Visited', value: q.visitors },
+          { label: 'Started a round', value: q.started },
+          { label: 'Finished a round', value: q.finished },
+          { label: 'Came back another day', value: returning },
+          { label: 'Shared or challenged', value: q.shared },
+        ]}
+      />
+      <p className="note dash-bots">
+        <b>{fmt(q.left_out)}</b> bot {q.left_out === 1 ? 'visit' : 'visits'} left out. Before 21 Dec a visitor only counted once they played, so
+        “Started a round” reads close to 100% for older days.
+      </p>
+    </Section>
+  );
+}
+
+function WelcomePicks({ data }: { data: Analytics }) {
+  if (!data.welcome) return null;
+  const rows = data.welcome;
+  const rate = (part: number, whole: number) => (whole ? `${fmt(pct(part, whole), 0)}%` : '');
+  return (
+    <Section title="Welcome screen" sub="What first-time visitors picked, and how many of them went on to play a round and finish one.">
+      {rows.length ? (
+        <div className="tv-scroll">
+          <table className="dash-table dash-compact">
+            <thead>
+              <tr>
+                <th scope="col">Picked</th>
+                <th scope="col">Players</th>
+                <th scope="col">Played</th>
+                <th scope="col">Finished</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.choice}>
+                  <th scope="row">{WELCOME_NAMES[r.choice] ?? r.choice}</th>
+                  <td>{fmt(r.picked)}</td>
+                  <td>
+                    {fmt(r.started)}
+                    <small>{rate(r.started, r.picked)}</small>
+                  </td>
+                  <td>
+                    {fmt(r.finished)}
+                    <small>{rate(r.finished, r.picked)}</small>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="note">Nothing yet. Picks show here from the next first-time visitor.</p>
+      )}
+    </Section>
+  );
+}
+
 function Sources({ data }: { data: Analytics }) {
-  const k = data.kpi;
-  const n = (x: number | null | undefined) => x ?? 0;
   const rows = data.sources ?? [];
-  const sum = (key: keyof Omit<SourceRow, 'src'>) => rows.reduce((a, r) => a + n(r[key]), 0);
-  const shared = data.shares.reduce((a, s) => a + s.n, 0) + data.challenges.made;
   const rate = (part: number, whole: number) => (whole ? `${fmt(pct(part, whole), 0)}%` : '–');
   return (
     <Section
       title="Where players come from"
       sub="Add a tag to every link you post, like ?⁠src=tt for TikTok. Each player counts under the first tag they arrived with. Players without one show as Direct."
     >
-      <div className="stat-grid">
-        <Stat label="Visit → Start" value={data.sources ? rate(sum('starters'), sum('visitors')) : '–'} note={data.sources ? `${fmt(sum('starters'))} of ${fmt(sum('visitors'))} visitors started a round` : 'Needs supabase/v14.sql'} />
-        <Stat label="Start → Finish" value={rate(n(k.rounds), n(k.starts))} note={`${fmt(k.rounds)} of ${fmt(k.starts)} rounds started`} />
-        <Stat label="Finish → Share" value={rate(shared, n(k.rounds))} note={`${fmt(shared)} shares and challenge links`} />
-        <Stat label="Share → Friend plays" value={rate(data.challenges.opened, data.challenges.made)} note={`${fmt(data.challenges.opened)} of ${fmt(data.challenges.made)} challenge links opened by a friend`} />
-      </div>
       {data.sources ? (
         rows.length ? (
           <div className="tv-scroll">

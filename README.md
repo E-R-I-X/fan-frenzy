@@ -150,6 +150,9 @@ Without them, the common names still work and everything else is read as "Player
 - [`supabase/v12.sql`](supabase/v12.sql): challenges, player profiles, the event log and the admin dashboard.
 - [`supabase/v13.sql`](supabase/v13.sql): the dashboard leaves out the admin page and your own devices.
 - [`supabase/v14.sql`](supabase/v14.sql): the dashboard shows where players come from (see **Tag your links** below). It has three parts; on a phone, run each as its own query.
+- [`supabase/v15.sql`](supabase/v15.sql): cloud saves, so players can get their progress back with a code.
+- [`supabase/v16.sql`](supabase/v16.sql): links a cloud save to a Google account (for Google sign-in).
+- [`supabase/v17.sql`](supabase/v17.sql): the dashboard counts real people only (bots and link previews are left out) and shows what visitors pick on the welcome screen.
 
 Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
 

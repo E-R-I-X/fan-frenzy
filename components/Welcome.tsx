@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ShowScene from './ShowScene';
 import { startNav } from './NavProgress';
+import { logEvent } from '@/lib/analytics';
 import { QUIZ_NAMES } from '@/lib/catalog';
 import { INTRO_OPTIONS, INTRO_QUIZZES, introQuizFor, setIntro, type IntroChoice } from '@/lib/intro';
 import { onlineReady } from '@/lib/supabase';
@@ -57,6 +58,7 @@ export default function Welcome() {
 
   const skip = useCallback(() => {
     setIntro('skip');
+    logEvent('intro', { info: { choice: 'skip' } });
     window.dispatchEvent(new Event('ff-intro'));
     close();
   }, [close]);
@@ -89,6 +91,7 @@ export default function Welcome() {
     if (picked) return;
     const to = href(id);
     setIntro(id);
+    logEvent('intro', { show: introQuizFor(id), info: { choice: id } });
     setPicked(id);
     router.prefetch(to);
     // a moment to see the choice land, then on to the quiz
@@ -152,7 +155,14 @@ export default function Welcome() {
             I&apos;ll look around first
           </button>
           {onlineReady ? (
-            <Link className="welcome-back" href="/me#restore" onClick={() => setIntro('skip')}>
+            <Link
+              className="welcome-back"
+              href="/me#restore"
+              onClick={() => {
+                setIntro('skip');
+                logEvent('intro', { info: { choice: 'restore' } });
+              }}
+            >
               Played before? Get your progress back
             </Link>
           ) : null}

@@ -25,7 +25,9 @@ export type EventName =
   | 'profile'
   | 'streak_banner_shown'
   | 'streak_banner_clicked'
-  | 'install_prompt_shown';
+  | 'install_prompt_shown'
+  | 'engaged'
+  | 'intro';
 
 export interface EventProps {
   show?: string;
@@ -59,8 +61,17 @@ export function setStaffDevice(on: boolean): void {
   }
 }
 
+/**
+ * Crawlers and link previews that run the page's code (Google, Facebook, uptime checks...). They're
+ * never recorded. In-app browsers (WhatsApp, Instagram, TikTok) are real players, so their names aren't here. Ones that hide it are caught by never touching anything (see logEngaged).
+ */
+export function looksLikeBot(ua: string, webdriver = false): boolean {
+  return webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|vercel|pingdom|uptime|monitor|curl|wget|python|node-fetch|axios/i.test(ua);
+}
+
 function notCounted(): boolean {
   if (typeof window === 'undefined') return true;
+  if (looksLikeBot(navigator.userAgent, navigator.webdriver === true)) return true;
   const page = window.location.pathname.replace(/\/+$/, '');
   return page === '/admin' || page.startsWith('/admin/') || isStaffDevice();
 }
@@ -125,4 +136,29 @@ export function logSession(): void {
       battle: new URLSearchParams(location.search).has('battle'),
     },
   });
+}
+
+/**
+ * Once per visit, the first time someone touches, scrolls or presses a key. Only real people do, so the
+ * admin dashboard counts a visitor once they've done this (or played), and leaves the rest out as bots.
+ */
+export function logEngaged(): void {
+  if (notCounted()) return;
+  try {
+    if (sessionStorage.getItem('ff-engaged')) return;
+  } catch {
+    return;
+  }
+  const kinds = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'] as const;
+  const once = () => {
+    kinds.forEach((k) => window.removeEventListener(k, once, true));
+    try {
+      if (sessionStorage.getItem('ff-engaged')) return;
+      sessionStorage.setItem('ff-engaged', '1');
+    } catch {
+      return;
+    }
+    logEvent('engaged', { info: { page: (location.pathname.replace(/\/+$/, '') || '/').slice(0, 40) } });
+  };
+  kinds.forEach((k) => window.addEventListener(k, once, { capture: true, passive: true }));
 }

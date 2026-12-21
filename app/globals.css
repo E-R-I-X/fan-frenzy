@@ -1103,6 +1103,12 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .fn-track i { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
 .fn-value { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
 .fn-value small { font-size: 11.5px; color: var(--ink-2); }
+.dash-sec > .note + .funnel { margin-top: 16px; }
+.dash-bots { margin-top: 14px; }
+.dash-bots b { color: var(--ink-1); }
+.dash-table td small { color: var(--ink-2); font-size: 12px; }
+.dash-table.dash-compact th, .dash-table.dash-compact td { padding: 6px 6px; white-space: normal; }
+.dash-table.dash-compact td small { display: block; }
 .tableview { margin-top: 10px; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; }
 .tableview summary { cursor: pointer; font-weight: 600; color: var(--ink-2); min-height: 32px; display: flex; align-items: center; }
 .tv-scroll { overflow-x: auto; margin-top: 8px; }
