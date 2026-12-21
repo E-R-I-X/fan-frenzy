@@ -507,6 +507,8 @@ function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; over
 
       <Reports reports={overview.reports} pass={pass} onResolved={onResolved} />
 
+      <VoteManager pass={pass} />
+
       <Section title="In the database" sub="All-time totals.">
         <div className="stat-grid">
           <Stat label="Player profiles" value={fmt(overview.profiles)} />
@@ -862,6 +864,148 @@ function Reports({ reports, pass, onResolved }: { reports: Report[]; pass: strin
         </ol>
       ) : (
         <p className="note">No open reports.</p>
+      )}
+    </Section>
+  );
+}
+
+// ---------------- "Vote for the next show": take out the shows already made, add new ones ----------------
+
+interface VoteShow {
+  id: string;
+  name: string;
+  votes: number;
+  made_at: string | null;
+}
+interface Suggestion {
+  name: string;
+  n: number;
+  last: string;
+}
+
+function VoteManager({ pass }: { pass: string }) {
+  const [shows, setShows] = useState<VoteShow[] | null>(null);
+  const [sugg, setSugg] = useState<Suggestion[]>([]);
+  const [busy, setBusy] = useState('');
+  const [name, setName] = useState('');
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    const sb = supabase();
+    if (!sb) return;
+    const { data, error } = await sb.rpc('admin_votes', { p_pass: pass });
+    if (error || !data) return setFailed(true);
+    setShows((data as { shows: VoteShow[] }).shows ?? []);
+    setSugg((data as { suggestions: Suggestion[] }).suggestions ?? []);
+  }, [pass]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function call(key: string, fn: string, args: Record<string, unknown>) {
+    const sb = supabase();
+    if (!sb || busy) return;
+    setBusy(key);
+    const { error } = await sb.rpc(fn, { p_pass: pass, ...args });
+    if (error) setFailed(true);
+    await load();
+    setBusy('');
+  }
+
+  async function add(e: FormEvent) {
+    e.preventDefault();
+    const n = name.trim();
+    if (n.length < 2) return;
+    await call('add', 'admin_vote_add', { p_name: n });
+    setName('');
+  }
+
+  const open = (shows ?? []).filter((s) => !s.made_at);
+  const made = (shows ?? []).filter((s) => s.made_at);
+  const total = open.reduce((a, s) => a + s.votes, 0);
+
+  return (
+    <Section title={`Vote for the next show · ${fmt(open.length)} on the vote`} sub="Once a show is made, take it off the vote. Players stop seeing it; its votes are kept.">
+      {failed ? <p className="note">Couldn't load or save just now. Refresh to try again.</p> : null}
+      {shows === null ? (
+        <p className="note">Loading…</p>
+      ) : (
+        <>
+          <ul className="vm-list">
+            {open.map((s) => (
+              <li key={s.id}>
+                <span className="vm-name">
+                  <b>{s.name}</b>
+                  <small>
+                    {fmt(s.votes)} {s.votes === 1 ? 'vote' : 'votes'}
+                    {total ? ` · ${fmt(pct(s.votes, total), 0)}%` : ''}
+                  </small>
+                </span>
+                <button type="button" className="btn vm-btn" disabled={!!busy} onClick={() => void call(s.id, 'admin_vote_made', { p_id: s.id, p_made: true })}>
+                  {busy === s.id ? 'Saving…' : 'Made it ✓'}
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <form className="vm-add" onSubmit={add}>
+            <label htmlFor="vm-new">Add a show to the vote</label>
+            <div>
+              <input id="vm-new" value={name} maxLength={60} placeholder="e.g. Teen Titans" onChange={(e) => setName(e.target.value)} />
+              <button type="submit" className="btn" disabled={!!busy || name.trim().length < 2}>
+                {busy === 'add' ? 'Adding…' : 'Add'}
+              </button>
+            </div>
+          </form>
+
+          <h3 className="mini">Suggested by players</h3>
+          {sugg.length ? (
+            <ul className="vm-list">
+              {sugg.map((g) => (
+                <li key={g.name}>
+                  <span className="vm-name">
+                    <b>{g.name}</b>
+                    <small>
+                      {g.n > 1 ? `${fmt(g.n)} players` : '1 player'} · {new Date(g.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                    </small>
+                  </span>
+                  <span className="vm-two">
+                    <button type="button" className="btn vm-btn" disabled={!!busy} onClick={() => void call(`s:${g.name}`, 'admin_vote_add', { p_name: g.name })}>
+                      {busy === `s:${g.name}` ? 'Adding…' : 'Add to vote'}
+                    </button>
+                    <button type="button" className="vm-skip" disabled={!!busy} onClick={() => void call(`d:${g.name}`, 'admin_suggestion_done', { p_name: g.name })}>
+                      Dismiss
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="note">No new suggestions.</p>
+          )}
+
+          {made.length ? (
+            <>
+              <h3 className="mini">Made, off the vote</h3>
+              <ul className="vm-list vm-made">
+                {made.map((s) => (
+                  <li key={s.id}>
+                    <span className="vm-name">
+                      <b>{s.name}</b>
+                      <small>
+                        {fmt(s.votes)} {s.votes === 1 ? 'vote' : 'votes'} · made {new Date(s.made_at!).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                      </small>
+                    </span>
+                    <button type="button" className="vm-skip" disabled={!!busy} onClick={() => void call(s.id, 'admin_vote_made', { p_id: s.id, p_made: false })}>
+                      Put back
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </>
       )}
     </Section>
   );

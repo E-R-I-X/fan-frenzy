@@ -18,9 +18,10 @@ export const INTRO_OPTIONS: { id: IntroChoice; label: string; hint: string; them
 
 /** The quizzes Play now takes turns with for each answer (ids from lib/catalog.ts). */
 export const INTRO_QUIZZES: Record<IntroChoice, string[]> = {
-  cartoons: ['spongebob', 'avatar', 'game-shakers', 'the-thundermans', 'victorious', 'henry-danger', 'miraculous', 'sam-and-cat'],
+  // animated shows only: Nickelodeon's live-action shows are TV
+  cartoons: ['spongebob', 'avatar', 'miraculous'],
   anime: ['attack-on-titan'],
-  tv: ['the-vampire-diaries', 'stranger-things'],
+  tv: ['the-vampire-diaries', 'stranger-things', 'henry-danger', 'the-thundermans', 'victorious', 'game-shakers', 'sam-and-cat'],
   marvel: ['avengers-endgame', 'iron-man', 'the-avengers', 'spider-man-no-way-home', 'black-panther', 'thor-ragnarok', 'guardians-of-the-galaxy', 'deadpool-and-wolverine'],
   barbie: ['barbie-swan-lake', 'barbie-princess-charm-school', 'barbie-rapunzel', 'barbie-nutcracker', 'barbie-mermaidia', 'barbie-fairytopia'],
   football: ['premier-league', 'champions-league', 'la-liga', 'world-cup'],

@@ -16,7 +16,7 @@ export interface QuizCard {
   family?: string;
 }
 
-/** A family this size or smaller opens up when its category chip is picked (football's ten do). */
+/** A family this size or smaller opens up when its category chip is picked and it is the whole category (football's ten do). */
 export const UNFOLD_MAX = 12;
 
 /** Whether a ticket is a family's folder (it opens /<family> instead of a quiz). */
@@ -30,11 +30,14 @@ export function foldFamilies(shown: QuizCard[], query: boolean, category: boolea
   if (query) return shown;
   const sizes = new Map<string, number>();
   for (const q of shown) if (q.family) sizes.set(q.family, (sizes.get(q.family) ?? 0) + 1);
+  // a category's families stay folded when it has others (Movies: Barbie, Marvel and Harry Potter side by side);
+  // a category that is one family opens it up (Football shows each competition)
+  const alone = new Set([...sizes.keys()].filter((f) => sizes.get(f) === shown.length));
   const out: QuizCard[] = [];
   const placed = new Set<string>();
   for (const q of shown) {
     const info = familyInfo(q.family);
-    if (!info || (category && (sizes.get(info.id) ?? 0) <= UNFOLD_MAX)) {
+    if (!info || (category && alone.has(info.id) && (sizes.get(info.id) ?? 0) <= UNFOLD_MAX)) {
       out.push(q);
       continue;
     }

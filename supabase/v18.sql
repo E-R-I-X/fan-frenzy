@@ -4,8 +4,8 @@
 -- with no daily played, and start again when they play one.
 --
 -- The sending is done by the Supabase Edge Function "send-reminders" (supabase/functions/send-reminders),
--- called every hour by a pg_cron job. Its keys live in Supabase Vault (see supabase/v18-setup.md), never in
--- this repository.
+-- called every hour by a pg_cron job. Its keys live in Supabase Vault, never in this repository: the cron
+-- secret is made at the end of this file, and the function makes the sending keys on its first run.
 
 create table if not exists public.push_subs (
   device uuid primary key,
@@ -141,3 +141,51 @@ grant execute on function public.push_due(integer, date) to service_role;
 grant execute on function public.push_gone(text) to service_role;
 grant execute on function public.push_one(uuid) to service_role;
 grant execute on function public.push_config() to service_role;
+
+-- The sending keys: made once by the Edge Function and kept in the Vault. Only the public half is readable.
+create or replace function public.push_save_keys(p_public text, p_private text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if exists (select 1 from vault.secrets where name = 'ff_vapid_private') then return; end if;
+  perform vault.create_secret(p_public, 'ff_vapid_public');
+  perform vault.create_secret(p_private, 'ff_vapid_private');
+end;
+$$;
+revoke all on function public.push_save_keys(text, text) from public, anon, authenticated;
+grant execute on function public.push_save_keys(text, text) to service_role;
+
+create or replace function public.push_public_key()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select decrypted_secret from vault.decrypted_secrets where name = 'ff_vapid_public';
+$$;
+grant execute on function public.push_public_key() to anon, authenticated;
+
+-- The secret the hourly job sends to the Edge Function (random, made here, kept in the Vault).
+do $$
+begin
+  if not exists (select 1 from vault.secrets where name = 'ff_push_cron') then
+    perform vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'ff_push_cron');
+  end if;
+end;
+$$;
+
+-- Every hour at :01, run the sender (needs the pg_cron and pg_net extensions).
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule('ff-reminders', '1 * * * *', $job$
+  select net.http_post(
+    url := 'https://ebgtsaeexcefqmsexlqp.supabase.co/functions/v1/send-reminders',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'ff_push_cron')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 30000)
+$job$);

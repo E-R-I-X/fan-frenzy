@@ -1,5 +1,7 @@
 // Supabase Edge Function: sends this hour's daily reminders (see supabase/v18.sql).
 // Called every hour by a pg_cron job with the x-cron-secret header; the keys come from Supabase Vault.
+// The first call makes the sending keys and keeps them in the Vault, so the private key never leaves Supabase
+// (the site reads the public half with push_public_key()).
 // POST {"test": "<device id>"} with the same header sends one test notification to that device.
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -28,6 +30,13 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: cfg } = await sb.rpc('push_config');
   if (!cfg?.cron || req.headers.get('x-cron-secret') !== cfg.cron) return new Response('Not allowed', { status: 401 });
+  if (!cfg.public || !cfg.private) {
+    const keys = webpush.generateVAPIDKeys();
+    const { error } = await sb.rpc('push_save_keys', { p_public: keys.publicKey, p_private: keys.privateKey });
+    if (error) return Response.json({ error: error.message }, { status: 500 });
+    const { data: again } = await sb.rpc('push_config');
+    Object.assign(cfg, again);
+  }
   webpush.setVapidDetails(cfg.subject, cfg.public, cfg.private);
 
   const now = new Date();

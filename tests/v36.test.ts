@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SLOTS, utcHour, VAPID_PUBLIC_KEY } from '../lib/reminders';
+import { SLOTS, utcHour } from '../lib/reminders';
 
 test('reminder times follow the player\'s own clock', () => {
   // getTimezoneOffset is minutes behind UTC: Lagos (UTC+1) is -60, New York (UTC-5) is +300
@@ -13,12 +13,10 @@ test('reminder times follow the player\'s own clock', () => {
   assert.deepEqual(SLOTS.map((s) => s.hour), [8, 13, 18]);
 });
 
-test('the public key is a P-256 point and the private key is nowhere in the code', () => {
-  const raw = Buffer.from(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
-  assert.equal(raw.length, 65);
-  assert.equal(raw[0], 4);
-  for (const f of ['supabase/v18.sql', 'supabase/functions/send-reminders/index.ts', 'lib/reminders.ts'])
-    assert.ok(!/ff_vapid_private'\s*,\s*'[A-Za-z0-9_-]{20,}/.test(readFileSync(f, 'utf8')), f);
+test('no sending keys are kept in the code', () => {
+  for (const f of ['supabase/v18.sql', 'supabase/functions/send-reminders/index.ts', 'lib/reminders.ts', 'public/sw.js'])
+    assert.ok(!/['"][A-Za-z0-9_-]{43}['"]|['"]B[A-Za-z0-9_-]{86}['"]/.test(readFileSync(f, 'utf8')), f);
+  assert.match(readFileSync('lib/reminders.ts', 'utf8'), /push_public_key/);
 });
 
 test('the service worker shows reminders and opens the daily when tapped', () => {

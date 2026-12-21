@@ -11,7 +11,7 @@ test('every quiz belongs to a welcome category', () => {
   for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '')) assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
   assert.equal(categoryOf('harry-potter-goblet-of-fire', 'harry-potter'), null);
   assert.equal(categoryOf('iron-man-2', 'marvel'), 'marvel');
-  assert.equal(categoryOf('henry-danger'), 'cartoons');
+  assert.equal(categoryOf('henry-danger'), 'tv');
   assert.equal(categoryOf('attack-on-titan'), 'anime');
 });
 

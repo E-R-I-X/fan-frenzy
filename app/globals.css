@@ -1680,3 +1680,19 @@ html[data-welcome] body { overflow: hidden; }
 .rm-times button small { font-size: 12px; color: inherit; }
 .rm-times button[aria-checked='true'] { background: var(--ink); color: #fff; }
 .rm-off { justify-self: start; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 800; font-size: 13.5px; color: var(--mute); text-decoration: underline; cursor: pointer; }
+
+/* ---------- admin: vote for the next show ---------- */
+.vm-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.vm-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.vm-name { display: grid; min-width: 0; }
+.vm-name b { font-weight: 650; color: var(--ink-1); }
+.vm-name small { color: var(--ink-2); font-size: 13px; }
+.vm-btn { min-height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; flex: none; }
+.vm-two { display: flex; align-items: center; gap: 4px; flex: none; }
+.vm-skip { background: none; border: 0; min-height: 40px; padding: 0 8px; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.vm-made b { color: var(--ink-2); }
+.vm-add { margin: 16px 0 6px; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.vm-add label { display: block; font-weight: 600; font-size: 14px; color: var(--ink-1); margin-bottom: 6px; }
+.vm-add div { display: flex; gap: 8px; }
+.vm-add input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 12px; font: inherit; font-size: 16px; background: #fff; }
+.vm-add .btn { min-height: 44px; font-size: 16px; }

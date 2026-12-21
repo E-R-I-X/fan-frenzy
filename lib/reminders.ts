@@ -5,8 +5,6 @@ import { getProfile } from './profile';
 import { load, save } from './storage';
 import { supabase } from './supabase';
 
-/** The sender's public key (public by design; its private half is in Supabase Vault). */
-export const VAPID_PUBLIC_KEY = 'BFQDLVIMw24AqPEX5LNTGq8DiNB1aW7vJA-vhkmlQ3cr3QTptZfDTDY969T_Q6l5yJBnSVAfOE4yQOnb_esjikk';
 
 export type Slot = 'morning' | 'afternoon' | 'evening';
 export const SLOTS: { id: Slot; label: string; hour: number; time: string }[] = [
@@ -59,7 +57,10 @@ async function subscription(create: boolean): Promise<PushSubscription | null> {
   const reg = await navigator.serviceWorker.ready;
   const had = await reg.pushManager.getSubscription();
   if (had || !create) return had;
-  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) as BufferSource });
+  // the sender's public key (its private half stays in Supabase Vault)
+  const { data: key } = (await supabase()?.rpc('push_public_key')) ?? {};
+  if (typeof key !== 'string' || !key) return null;
+  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) as BufferSource });
 }
 
 /** Turns reminders on (asking the phone's permission the first time) or changes their time. */

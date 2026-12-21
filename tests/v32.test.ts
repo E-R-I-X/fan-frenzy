@@ -53,5 +53,5 @@ test('Sam & Cat has every episode and enough questions at each level', async () 
   for (const d of [1, 2, 3]) assert.ok(sc.questions.filter((q) => q.d === d).length >= 40, `level ${d}`);
   // too few for its own daily yet (that needs 240), which the home page handles by not listing one
   assert.equal(hasDaily(sc), sc.questions.length >= 240);
-  assert.equal(categoryOf('sam-and-cat'), 'cartoons');
+  assert.equal(categoryOf('sam-and-cat'), 'tv');
 });
