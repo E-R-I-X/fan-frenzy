@@ -1698,8 +1698,8 @@ html[data-welcome] body { overflow: hidden; }
 .vm-add .btn { min-height: 44px; font-size: 16px; }
 
 .board-note { margin: -4px 0 10px; }
-.rm-settings { margin-top: 14px; }
-.rm-settings h3 { margin: 0 0 6px; }
+.rm-settings { max-width: 460px; }
+.rm-settings .rm-on { font-size: 16px; }
 .rm-plain { border-top: 0; padding-top: 0; }
 .rm-note { margin-top: 0; }
 

@@ -128,11 +128,12 @@ export default function ProfileApp() {
                 <div className="boardswitch">
                   <Switch id="p-board" label="Show me on leaderboards" note="Your daily scores and new bests go up by themselves." checked={settings.board} onChange={(on) => updateSettings({ board: on })} />
                 </div>
-                <div className="rm-settings">
-                  <h3 className="field-label">Daily reminders</h3>
-                  <ReminderSettings />
-                </div>
               </div>
+            </div>
+
+            <h2 className="sub">Daily reminders</h2>
+            <div className="rm-settings">
+              <ReminderSettings />
             </div>
 
             <h2 className="sub">Your picture</h2>

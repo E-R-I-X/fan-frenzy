@@ -55,13 +55,28 @@ function keyBytes(b64: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+function b64url(buf: ArrayBuffer | null | undefined): string {
+  if (!buf) return '';
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** The sender's public key (its private half stays in Supabase Vault). */
+async function senderKey(): Promise<string | null> {
+  const { data } = (await supabase()?.rpc('push_public_key')) ?? {};
+  return typeof data === 'string' && data ? data : null;
+}
+
+/** This browser's subscription, made with the sender's current key (an older one is replaced when `create`). */
 async function subscription(create: boolean): Promise<PushSubscription | null> {
   const reg = await navigator.serviceWorker.ready;
   const had = await reg.pushManager.getSubscription();
-  if (had || !create) return had;
-  // the sender's public key (its private half stays in Supabase Vault)
-  const { data: key } = (await supabase()?.rpc('push_public_key')) ?? {};
-  if (typeof key !== 'string' || !key) return null;
+  if (!create) return had;
+  const key = await senderKey();
+  if (!key) return null;
+  if (had) {
+    if (b64url(had.options?.applicationServerKey) === key) return had;
+    await had.unsubscribe();
+  }
   return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) as BufferSource });
 }
 
@@ -129,10 +144,19 @@ export async function checkReminder(): Promise<boolean> {
   if (!reminderSlot()) return false;
   if (reminderSupport() !== 'yes') return true;
   try {
-    if (await subscription(false)) return true;
+    const sub = await subscription(false);
+    if (sub) {
+      // made with an older sender key (the first days of reminders): the sender can't reach it, so sign up again
+      const key = await senderKey();
+      const info = reminderInfo();
+      const slot = reminderSlot();
+      if (!key || b64url(sub.options?.applicationServerKey) === key) return true;
+      if (info && slot && (await setReminder(slot, info)) === 'on') return true;
+    }
   } catch {
     return true;
   }
+  // turned off from the notification, or the old sign-up couldn't be renewed: show reminders as off
   await stopReminders();
   return false;
 }

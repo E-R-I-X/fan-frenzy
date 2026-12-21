@@ -40,3 +40,9 @@ test('the battle points card matches the scoring', () => {
   const b = read('components/Battle.tsx');
   for (const t of ['Right answer', '<em>100</em>', 'up to +100', 'First to get it right', '+50']) assert.ok(b.includes(t), t);
 });
+
+test('a sign-up made with an older sender key is renewed', () => {
+  const r = read('lib/reminders.ts');
+  assert.match(r, /b64url\(had\.options\?\.applicationServerKey\) === key/);
+  assert.match(r, /await had\.unsubscribe\(\)/);
+});
