@@ -358,3 +358,75 @@ export function Matchday(props: DialProps & { variant: keyof typeof FOOTBALL_LOO
     );
   return <Dial {...rest} look={{ id: `foot-${variant}`, ink: L.ink, rim: L.rim, face: L.face, trim: <>{studs}{stars}</>, top }} />;
 }
+
+/** Castle theme: a carved stone dial with gold rune marks and a little spire on top. */
+export function Spire(props: DialProps) {
+  const ink = '#1d1830';
+  const runes = Array.from({ length: 12 }, (_, i) => {
+    const p = at(i * 30, 72);
+    return i % 3 ? (
+      <circle key={i} cx={p.x} cy={p.y} r="3" fill="#f2c14e" stroke={ink} strokeWidth="1.5" />
+    ) : (
+      <path key={i} d={`M${p.x} ${p.y - 6}l4 6-4 6-4-6z`} fill="#f2c14e" stroke={ink} strokeWidth="1.5" />
+    );
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'spire',
+        ink,
+        rim: '#5b4a7e',
+        face: ['#fffaf0', '#ece2f6'],
+        trim: <>{runes}</>,
+        top: <path d="M88 20V12l12-12 12 12v8z" fill="#3d2f5c" stroke={ink} strokeWidth="3" strokeLinejoin="round" />,
+      }}
+    />
+  );
+}
+
+/** Upside theme: a dial ringed with coloured Christmas lights. */
+export function Fairylights(props: DialProps) {
+  const ink = '#0d0812';
+  const colors = ['#ff3b3b', '#ffcf3b', '#3bd16f', '#3b9bff', '#ff8a3b', '#d13bff'];
+  const bulbs = Array.from({ length: 12 }, (_, i) => {
+    const p = at(i * 30, 72);
+    return <circle key={i} cx={p.x} cy={p.y} r="5" fill={colors[i % 6]} stroke={ink} strokeWidth="2" />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'fairylights',
+        ink,
+        rim: '#3a1a28',
+        face: ['#fff8f4', '#f6dfe2'],
+        trim: <>{bulbs}</>,
+        top: <path d="M100 18V2" stroke="#ff3b3b" strokeWidth="5" strokeLinecap="round" />,
+      }}
+    />
+  );
+}
+
+/** Sitter theme: a frosted cupcake-pink dial with sprinkles and a cherry on top. */
+export function Cupcake(props: DialProps) {
+  const ink = '#3a1530';
+  const colors = ['#5ec8ff', '#ffd23f', '#7be07b', '#c77dff', '#ff8a3b'];
+  const bits = Array.from({ length: 15 }, (_, i) => {
+    const p = at(i * 24, 72);
+    return <rect key={i} x={p.x - 4} y={p.y - 1.75} width="8" height="3.5" rx="1.75" fill={colors[i % 5]} stroke={ink} strokeWidth="1.2" transform={`rotate(${(i * 47) % 180} ${p.x} ${p.y})`} />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'cupcake',
+        ink,
+        rim: '#ff8fc0',
+        face: ['#fffafc', '#ffe3f0'],
+        trim: <>{bits}</>,
+        top: <circle cx="100" cy="10" r="9" fill="#e0213b" stroke={ink} strokeWidth="3" />,
+      }}
+    />
+  );
+}

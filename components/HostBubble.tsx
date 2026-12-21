@@ -1,6 +1,6 @@
 import type { HostPack } from '@/lib/types';
 import Ember from './Ember';
-import { Bitsy, Bola, Corvin, Encore, Gadget, Glimmer, Jules, Kestrel, Kix, Mimi, Pip, Spark, Zap } from './Hosts';
+import { Bitsy, Bola, Corvin, Encore, Gadget, Glimmer, Jules, Kestrel, Kix, Mimi, Pip, Quill, Spark, Sprinkles, Static, Zap } from './Hosts';
 import Lumi from './Lumi';
 
 /** The host's drawing for each show (see `avatar` in the show's host pack). */
@@ -20,6 +20,12 @@ export function HostAvatar({ avatar, talking = false }: { avatar: HostPack['avat
       return <Zap talking={talking} />;
     case 'encore':
       return <Encore talking={talking} />;
+    case 'quill':
+      return <Quill talking={talking} />;
+    case 'static':
+      return <Static talking={talking} />;
+    case 'sprinkles':
+      return <Sprinkles talking={talking} />;
     case 'gadget':
       return <Gadget talking={talking} />;
     case 'mimi':

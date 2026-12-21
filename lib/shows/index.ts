@@ -13,6 +13,7 @@ import { aot } from './aot';
 import { avatar } from './avatar';
 import { BARBIE_FILMS } from './barbie';
 import { MARVEL_FILMS } from './marvel';
+import { HARRY_POTTER_FILMS } from './harrypotter';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
 import { miraculous } from './miraculous';
@@ -22,7 +23,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, ...BARBIE_FILMS, ...MARVEL_FILMS, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous,
+  spongebob, avatar, aot, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -76,3 +77,5 @@ export const SEARCH_WORDS: Record<string, string> = {
 for (const f of BARBIE_FILMS) SEARCH_WORDS[f.id] = `barbie movies movie film princess ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')}`;
 // every Marvel film can be found by "marvel", "mcu", "superhero" and the like, plus its own name's words
 for (const f of MARVEL_FILMS) SEARCH_WORDS[f.id] = `marvel mcu movies movie film superhero heroes ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')}`;
+// every Harry Potter film can be found by "harry potter", "hogwarts", "wizard" and the like, plus its own name's words
+for (const f of HARRY_POTTER_FILMS) SEARCH_WORDS[f.id] = `harry potter hp hogwarts wizard wizards magic movies movie film ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')}`;

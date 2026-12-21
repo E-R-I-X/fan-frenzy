@@ -208,6 +208,36 @@ const MARVEL: FamilyInfo = {
 };
 FAMILIES.push(MARVEL);
 
+const HARRY_POTTER_CARDS: Record<string, { short: string; note: string; icon: string }> = {
+  'harry-potter-philosophers-stone': { short: "Philosopher's Stone", note: '2001', icon: 'gem' },
+  'harry-potter-chamber-of-secrets': { short: 'Chamber of Secrets', note: '2002', icon: 'book' },
+  'harry-potter-prisoner-of-azkaban': { short: 'Prisoner of Azkaban', note: '2004', icon: 'hourglass' },
+  'harry-potter-goblet-of-fire': { short: 'Goblet of Fire', note: '2005', icon: 'goblet' },
+  'harry-potter-order-of-the-phoenix': { short: 'Order of the Phoenix', note: '2007', icon: 'feather' },
+  'harry-potter-half-blood-prince': { short: 'Half-Blood Prince', note: '2009', icon: 'scroll' },
+  'harry-potter-deathly-hallows-part-1': { short: 'Deathly Hallows Part 1', note: '2010', icon: 'wand' },
+  'harry-potter-deathly-hallows-part-2': { short: 'Deathly Hallows Part 2', note: '2011', icon: 'castle' },
+};
+
+const HARRY_POTTER: FamilyInfo = {
+  id: 'harry-potter',
+  name: 'Harry Potter',
+  word: 'Harry Potter',
+  back: 'All Harry Potter films',
+  blurb: "8 films · Philosopher's Stone to Deathly Hallows",
+  theme: 'castle',
+  group: 'Movies',
+  intro: "A quiz for every Harry Potter film, easy to expert and all from the films themselves. One Harry Potter daily, drawn from every film.",
+  dailyFrom: 'from every film',
+  cards: HARRY_POTTER_CARDS,
+  foot: 'Fan Frenzy is an unofficial fan trivia game. It is not affiliated with Warner Bros. or the Harry Potter brand.',
+  seoTitle: 'Harry Potter Quizzes: A Quiz for Every Harry Potter Film',
+  seoDescription:
+    "Free quizzes for all eight Harry Potter films, from Philosopher's Stone to Deathly Hallows Part 2, easy to expert, plus a daily Harry Potter challenge.",
+};
+FAMILIES.push(HARRY_POTTER);
+
+
 export function familyInfo(id: string | undefined): FamilyInfo | undefined {
   return id ? FAMILIES.find((f) => f.id === id) : undefined;
 }

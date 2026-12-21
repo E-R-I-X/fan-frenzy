@@ -572,3 +572,215 @@ export function CosmicScene({ uid, bare = false }: { uid: string; bare?: boolean
     </svg>
   );
 }
+
+/** Castle (the Harry Potter films): a castle of towers above a dark lake, floating candles and an owl. */
+export function CastleScene({ uid }: { uid: string }) {
+  const sky = `casky-${uid}`;
+  const glow = `caglow-${uid}`;
+  const lake = `calake-${uid}`;
+  const tower = (x: number, base: number, w: number, h: number, roof: number) => (
+    <g key={`t${x}`}>
+      <rect x={x} y={base - h} width={w} height={h} fill="#2b2540" />
+      <path d={`M${x - 4} ${base - h}l${w / 2 + 4} -${roof}l${w / 2 + 4} ${roof}z`} fill="#3d2f5c" />
+      <rect x={x + w / 2 - 4} y={base - h + 14} width="8" height="12" rx="4" fill="#ffcf5a" stroke="none" />
+    </g>
+  );
+  const candle = (x: number, y: number, s: number) => (
+    <g key={`c${x}`} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="-14" rx="9" ry="12" fill={`url(#${glow})`} stroke="none" />
+      <rect x="-4" y="-6" width="8" height="22" rx="2" fill="#fff4dc" />
+      <path d="M0-16q5 6 0 10q-5-4 0-10z" fill="#ffb02e" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0b0d2b" />
+          <stop offset=".65" stopColor="#2a2160" />
+          <stop offset="1" stopColor="#5b3f86" />
+        </linearGradient>
+        <radialGradient id={glow}>
+          <stop offset="0" stopColor="#ffd77a" stopOpacity=".8" />
+          <stop offset="1" stopColor="#ffd77a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={lake} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#241c4d" />
+          <stop offset="1" stopColor="#0d0b22" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${sky})`} />
+      <g fill="#fff" opacity=".75">
+        <circle cx="30" cy="40" r="1.4" />
+        <circle cx="96" cy="18" r="1.2" />
+        <circle cx="180" cy="50" r="1.5" />
+        <circle cx="250" cy="20" r="1.1" />
+        <circle cx="300" cy="64" r="1.3" />
+        <circle cx="456" cy="36" r="1.4" />
+      </g>
+      <path d="M404 40a30 30 0 1 0 22 50a24 24 0 1 1-22-50z" fill="#f6edcf" />
+      <path d="M0 210l70-60 50 30 60-56 70 62 60-40 80 50 90-46v160H0z" fill="#1c1838" />
+      <g stroke="#120f26" strokeWidth="3.5" strokeLinejoin="round">
+        <path d="M150 232l12-60h170l14 60z" fill="#231d3c" />
+        {[tower(158, 190, 30, 70, 40), tower(204, 180, 36, 100, 50), tower(256, 186, 28, 64, 36), tower(296, 190, 34, 84, 46)]}
+        <rect x="186" y="150" width="120" height="44" fill="#2b2540" />
+        <g fill="#ffcf5a" stroke="none">
+          <rect x="196" y="162" width="8" height="12" rx="4" />
+          <rect x="216" y="162" width="8" height="12" rx="4" />
+          <rect x="268" y="162" width="8" height="12" rx="4" />
+          <rect x="288" y="162" width="8" height="12" rx="4" />
+        </g>
+      </g>
+      <rect y="232" width="480" height="88" fill={`url(#${lake})`} />
+      <g fill="#ffcf5a" opacity=".35">
+        <rect x="194" y="242" width="10" height="3" />
+        <rect x="214" y="252" width="14" height="3" />
+        <rect x="266" y="246" width="12" height="3" />
+        <rect x="286" y="258" width="8" height="3" />
+      </g>
+      <path d="M0 232h480" stroke="#120f26" strokeWidth="4" />
+      <g stroke="#3a2a14" strokeWidth="2.5">
+        {[candle(60, 92, 0.9), candle(120, 60, 0.75), candle(366, 118, 0.85), candle(440, 84, 0.7), candle(30, 150, 0.6)]}
+      </g>
+    </svg>
+  );
+}
+
+/** Upside (Stranger Things): a quiet 1980s street at night under a red, stormy sky, with a dropped bike. */
+export function UpsideScene({ uid }: { uid: string }) {
+  const sky = `upsky-${uid}`;
+  const lamp = `uplamp-${uid}`;
+  const bulbs = ['#ff3b3b', '#ffcf3b', '#3bd16f', '#3b9bff', '#ff8a3b', '#d13bff'];
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0e0a1a" />
+          <stop offset=".55" stopColor="#3a0c1e" />
+          <stop offset="1" stopColor="#8c1428" />
+        </linearGradient>
+        <radialGradient id={lamp}>
+          <stop offset="0" stopColor="#ffe9a8" stopOpacity=".7" />
+          <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${sky})`} />
+      <path d="M300 30l-18 40h16l-24 50 40-60h-18l16-30z" fill="#ff5a6e" opacity=".85" />
+      <path d="M90 50l-10 24h10l-14 30 24-36h-10l10-18z" fill="#ff5a6e" opacity=".6" />
+      <g fill="#fff" opacity=".45">
+        <circle cx="60" cy="120" r="2" />
+        <circle cx="150" cy="96" r="1.6" />
+        <circle cx="210" cy="140" r="2.2" />
+        <circle cx="360" cy="110" r="1.8" />
+        <circle cx="420" cy="150" r="2" />
+        <circle cx="250" cy="80" r="1.4" />
+        <circle cx="330" cy="170" r="1.5" />
+      </g>
+      <path d="M-10 62q125 40 250 14t250 12" fill="none" stroke="#1a1020" strokeWidth="3" />
+      {bulbs.concat(bulbs).map((c, i) => {
+        const x = 10 + i * 40;
+        const t = x / 480;
+        const y = 62 + (t < 0.5 ? 40 * Math.sin(Math.PI * t * 2) * 0.55 : 12 * Math.sin(Math.PI * (t - 0.5) * 2)) - (t > 0.5 ? 2 : 0) + (t >= 0.5 ? 14 - 28 * (t - 0.5) : 0) * 0;
+        return (
+          <g key={i}>
+            <circle cx={x} cy={y + 10} r="9" fill={c} opacity=".35" />
+            <path d={`M${x - 4} ${y + 2}h8v4q0 10-4 12q-4-2-4-12z`} fill={c} stroke="#1a1020" strokeWidth="2" />
+          </g>
+        );
+      })}
+      <g stroke="#0d0812" strokeWidth="3.5" strokeLinejoin="round">
+        <path d="M250 214v-56l50-34 50 34v56z" fill="#24182c" />
+        <path d="M242 162l58-42 58 42" fill="none" strokeWidth="6" />
+        <rect x="268" y="170" width="20" height="18" fill="#ffcf5a" />
+        <rect x="314" y="176" width="18" height="38" fill="#120a16" />
+        <path d="M0 214v-30h230v30M20 184v30M60 184v30M100 184v30M140 184v30M180 184v30M220 184v30" fill="none" stroke="#3a2632" strokeWidth="5" />
+      </g>
+      <circle cx="420" cy="140" r="60" fill={`url(#${lamp})`} />
+      <g stroke="#0d0812" strokeWidth="3.5" strokeLinecap="round">
+        <path d="M420 300v-150q0-14-14-14h-10" fill="none" strokeWidth="6" />
+        <path d="M388 134h20l-4 10h-12z" fill="#ffe9a8" />
+      </g>
+      <path d="M0 214h480v106H0z" fill="#1b1220" />
+      <path d="M0 214h480" stroke="#0d0812" strokeWidth="4" />
+      <path d="M40 268h60M160 268h60M280 268h60M400 268h60" stroke="#c9b37a" strokeWidth="4" opacity=".5" />
+      <g transform="translate(120 238) rotate(-8)" fill="none" stroke="#0d0812" strokeWidth="4" strokeLinejoin="round">
+        <circle cx="0" cy="22" r="20" fill="#2a1f2c" />
+        <circle cx="0" cy="22" r="13" />
+        <circle cx="76" cy="22" r="20" fill="#2a1f2c" />
+        <circle cx="76" cy="22" r="13" />
+        <path d="M0 22l26-30h34l16 30M26-8l18 30 16-30M44 22h-44" stroke="#d6342c" strokeWidth="5" />
+        <path d="M20-14h14M58-8l6-12h10" stroke="#0d0812" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+/** Sitter (Sam & Cat): a sunny, candy-coloured apartment with palm trees outside, a cupcake and toy blocks. */
+export function SitterScene({ uid }: { uid: string }) {
+  const wall = `siwall-${uid}`;
+  const view = `siview-${uid}`;
+  const block = (x: number, y: number, c: string, letter: string) => (
+    <g key={`${x}-${y}`}>
+      <rect x={x} y={y} width="30" height="30" rx="4" fill={c} />
+      <text x={x + 15} y={y + 22} textAnchor="middle" fontSize="18" fontWeight="900" fill="#fff" stroke="none" fontFamily="system-ui, sans-serif">
+        {letter}
+      </text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={wall} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffd0e4" />
+          <stop offset="1" stopColor="#ffe3ef" />
+        </linearGradient>
+        <linearGradient id={view} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5ec8ff" />
+          <stop offset="1" stopColor="#bdeeff" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${wall})`} />
+      <g fill="#ffb8d6">
+        <rect x="0" width="24" height="320" />
+        <rect x="72" width="24" height="320" />
+        <rect x="144" width="24" height="320" />
+        <rect x="216" width="24" height="320" />
+        <rect x="288" width="24" height="320" />
+        <rect x="360" width="24" height="320" />
+        <rect x="432" width="24" height="320" />
+      </g>
+      <g stroke="#3a1530" strokeWidth="4" strokeLinejoin="round">
+        <rect x="250" y="40" width="180" height="140" rx="6" fill={`url(#${view})`} />
+        <circle cx="390" cy="78" r="18" fill="#ffd23f" />
+        <path d="M250 152q60-18 180 0v28H250z" fill="#ffcf8a" stroke="none" />
+        <path d="M300 180q4-60-6-90" fill="none" stroke="#8a5a2b" strokeWidth="7" />
+        <path d="M294 92q-30-6-40 14q22-12 40-10q-20 10-26 30q18-22 30-24q6 22 22 30q-6-26-16-32q24-6 40 8q-10-20-40-18q20-18 4-26q-8 16-14 28z" fill="#2fb56a" />
+        <path d="M340 104v76M250 110h180" fill="none" strokeWidth="5" />
+      </g>
+      <path d="M20 70q110 34 220 0" fill="none" stroke="#3a1530" strokeWidth="2.5" />
+      {[[40, 78], [80, 88], [120, 94], [160, 92], [200, 82]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="5" fill={['#ff5fa2', '#ffd23f', '#5ec8ff', '#7be07b', '#c77dff'][i]} stroke="#3a1530" strokeWidth="2" />
+      ))}
+      <path d="M0 244h480v76H0z" fill="#3fd0c9" />
+      <path d="M0 244h480" stroke="#3a1530" strokeWidth="4" />
+      <ellipse cx="190" cy="290" rx="150" ry="18" fill="#2db3ad" />
+      <g stroke="#3a1530" strokeWidth="4" strokeLinejoin="round">
+        <rect x="60" y="196" width="150" height="14" rx="6" fill="#ffffff" />
+        <path d="M76 210v40M194 210v40" fill="none" strokeWidth="7" />
+        <path d="M108 196l6-30h42l6 30z" fill="#ff5fa2" />
+        <path d="M118 196l3-30M134 196v-30M150 196l-3-30" fill="none" stroke="#d63c82" strokeWidth="3" />
+        <path d="M104 166q-4-26 22-28q2-16 18-14q18-2 18 16q20 4 14 26z" fill="#fff4f8" />
+        <circle cx="140" cy="118" r="9" fill="#e0213b" />
+        <path d="M140 109q4-10 12-12" fill="none" strokeWidth="3" />
+        {block(300, 226, '#c77dff', 'A')}
+        {block(334, 226, '#ff8a3b', 'B')}
+        {block(317, 196, '#3b9bff', 'C')}
+      </g>
+      <g stroke="none">
+        <rect x="118" y="150" width="6" height="2.5" rx="1" fill="#5ec8ff" transform="rotate(-30 121 151)" />
+        <rect x="150" y="146" width="6" height="2.5" rx="1" fill="#ffd23f" transform="rotate(20 153 147)" />
+        <rect x="132" y="138" width="6" height="2.5" rx="1" fill="#7be07b" transform="rotate(-10 135 139)" />
+      </g>
+    </svg>
+  );
+}

@@ -16,6 +16,9 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'stage') return <Theater />;
   if (theme === 'lair') return <Lair />;
   if (theme === 'paris') return <ParisSky />;
+  if (theme === 'castle') return <CastleSky />;
+  if (theme === 'upside') return <UpsideSky />;
+  if (theme === 'sitter') return <SitterRoom />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
     const size = 6 + ((i * 37) % 18);
@@ -356,6 +359,63 @@ function Stadium({ variant }: { variant: FootballTheme }) {
       </div>
       <div className="stands" />
       <div className="turf" />
+    </div>
+  );
+}
+
+/** A deterministic spread of floating things, so server and browser draw the same page. */
+function floaters(n: number, min: number, spread: number, slow: number) {
+  return Array.from({ length: n }, (_, i) => {
+    const size = min + ((i * 7) % spread);
+    return (
+      <span
+        key={i}
+        style={{
+          left: `${(i * 59 + 9) % 96}%`,
+          width: size,
+          height: size,
+          animationDuration: `${slow + ((i * 5) % 10)}s`,
+          animationDelay: `-${(i * 13) % 22}s`,
+        }}
+      />
+    );
+  });
+}
+
+/** Castle theme: a night sky over far-off towers, with candles drifting slowly upward. */
+function CastleSky() {
+  return (
+    <div className="castle-bg" aria-hidden="true">
+      <div className="candles">{floaters(10, 10, 8, 20)}</div>
+      <svg className="towers" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+        <path d="M0 300V220l120-70 90 50 120-90 110 80 80-50 120 70 140-80 130 70 90-40 110 60v80z" fill="#1c1838" />
+        <path d="M760 300V170h26v-40l14-40 14 40v40h22v-60l16-46 16 46v60h22v130z" fill="#231d3c" stroke="#120f26" strokeWidth="5" strokeLinejoin="round" />
+        <g fill="#ffcf5a"><rect x="796" y="188" width="10" height="16" rx="5" /><rect x="840" y="150" width="10" height="16" rx="5" /><rect x="840" y="210" width="10" height="16" rx="5" /></g>
+      </svg>
+    </div>
+  );
+}
+
+/** Upside theme: a red, stormy night with spores floating up and a flicker of lights along the top. */
+function UpsideSky() {
+  const bulbs = ['#ff3b3b', '#ffcf3b', '#3bd16f', '#3b9bff', '#ff8a3b', '#d13bff'];
+  return (
+    <div className="upside-bg" aria-hidden="true">
+      <div className="spores">{floaters(16, 3, 5, 18)}</div>
+      <div className="bulbs">
+        {Array.from({ length: 14 }, (_, i) => (
+          <span key={i} style={{ left: `${3 + i * 7}%`, background: bulbs[i % 6], animationDelay: `-${(i * 0.53).toFixed(2)}s` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Sitter theme: candy-stripe wallpaper with sprinkles drifting down. */
+function SitterRoom() {
+  return (
+    <div className="sitter-bg" aria-hidden="true">
+      <div className="sprinkles">{floaters(14, 6, 4, 16)}</div>
     </div>
   );
 }

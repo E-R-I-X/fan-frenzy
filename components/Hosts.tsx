@@ -304,3 +304,87 @@ export function Spark({ talking = false }: { talking?: boolean }) {
     </svg>
   );
 }
+
+/** Quill: a small owl in a pointed hat and a striped scarf (hosts the Harry Potter quiz). */
+export function Quill({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi quill${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#1d1830" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M24 72c-12 6-14 22-6 28 8-2 14-10 16-20zM96 72c12 6 14 22 6 28-8-2-14-10-16-20z" fill="#6b5a7e" />
+        <ellipse cx="60" cy="78" rx="34" ry="34" fill="#8a76a0" />
+        <ellipse cx="60" cy="88" rx="20" ry="20" fill="#efe4d0" stroke="none" />
+        <path d="M50 86q4 4 8 0M62 86q4 4 8 0M56 96q4 4 8 0" fill="none" stroke="#b9a487" strokeWidth="2.5" />
+        <circle cx="60" cy="50" r="28" fill="#8a76a0" />
+        <circle cx="48" cy="50" r="11" fill="#fff8e6" />
+        <circle cx="72" cy="50" r="11" fill="#fff8e6" />
+        <circle cx="49" cy="51" r="5" fill="#1d1830" stroke="none" />
+        <circle cx="71" cy="51" r="5" fill="#1d1830" stroke="none" />
+        <circle cx="50.6" cy="49.4" r="1.6" fill="#fff" stroke="none" />
+        <circle cx="72.6" cy="49.4" r="1.6" fill="#fff" stroke="none" />
+        <path d="M55 58h10l-5 7z" fill="#ffb02e" />
+        <path className="mouth" d="M56 66q4 4 8 0z" fill="#c9752c" strokeWidth="2.5" />
+        <path d="M36 70c16 8 32 8 48 0l-2 9c-14 6-30 6-44 0z" fill="#7b2d6e" />
+        <path d="M44 74l2 8M56 76v8M68 76v8M78 73l-2 8" fill="none" stroke="#f2c14e" strokeWidth="3" />
+        <path d="M74 78l8 18-8 2-5-16z" fill="#7b2d6e" />
+        <path d="M34 30q26-8 52 0l-26-28z" fill="#3d2f5c" />
+        <path d="M30 31q30-10 60 0" fill="none" strokeWidth="5" />
+        <path d="M62 12l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" fill="#f2c14e" strokeWidth="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Static: a retro walkie-talkie with a glowing antenna (hosts the Stranger Things quiz). */
+export function Static({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi static${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#1a1020" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M76 30V6" fill="none" strokeWidth="6" />
+        <circle cx="76" cy="6" r="5" fill="#ff3b3b" />
+        <rect x="30" y="26" width="60" height="88" rx="12" fill="#ffcf3b" />
+        <rect x="38" y="34" width="44" height="34" rx="6" fill="#2a1f2c" />
+        <circle cx="50" cy="50" r="5" fill="#9cf0a8" stroke="none" />
+        <circle cx="70" cy="50" r="5" fill="#9cf0a8" stroke="none" />
+        <circle cx="51.6" cy="48.4" r="1.6" fill="#fff" stroke="none" />
+        <circle cx="71.6" cy="48.4" r="1.6" fill="#fff" stroke="none" />
+        <path className="mouth" d="M53 58q7 6 14 0z" fill="#9cf0a8" strokeWidth="2" />
+        <g fill="none" strokeWidth="3">
+          <path d="M42 80h36M42 88h36M42 96h36M42 104h36" />
+        </g>
+        <rect x="88" y="40" width="8" height="22" rx="3" fill="#d6342c" />
+        <path d="M14 46q-6 10 0 20M6 40q-10 16 0 32" fill="none" stroke="#ff3b3b" strokeWidth="3" opacity=".8" />
+      </g>
+    </svg>
+  );
+}
+
+/** Sprinkles: a cupcake with a cherry on top (hosts the Sam & Cat quiz). */
+export function Sprinkles({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi sprinkles${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#3a1530" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M26 66h68l-10 46H36z" fill="#ff5fa2" />
+        <path d="M40 66l4 46M54 66l2 46M66 66l-2 46M80 66l-4 46" fill="none" stroke="#d63c82" strokeWidth="3" />
+        <circle cx="49" cy="86" r="4" fill="#3a1530" stroke="none" />
+        <circle cx="71" cy="86" r="4" fill="#3a1530" stroke="none" />
+        <circle cx="50.4" cy="84.6" r="1.4" fill="#fff" stroke="none" />
+        <circle cx="72.4" cy="84.6" r="1.4" fill="#fff" stroke="none" />
+        <ellipse cx="42" cy="94" rx="4.5" ry="2.5" fill="#fff" opacity=".5" stroke="none" />
+        <ellipse cx="78" cy="94" rx="4.5" ry="2.5" fill="#fff" opacity=".5" stroke="none" />
+        <path className="mouth" d="M53 94q7 8 14 0z" fill="#a3123f" strokeWidth="2.5" />
+        <path d="M20 68q-6-22 18-26q-2-18 22-18q24 0 22 18q24 4 18 26z" fill="#fff4f8" />
+        <path d="M36 52q12 6 24 0q12 6 24 0" fill="none" stroke="#f3d2e0" strokeWidth="3" />
+        <circle cx="60" cy="16" r="9" fill="#e0213b" />
+        <path d="M60 7q4-6 12-6" fill="none" strokeWidth="3" />
+        <circle cx="57" cy="13" r="2.5" fill="#fff" opacity=".7" stroke="none" />
+      </g>
+      <g stroke="none">
+        <rect x="34" y="50" width="7" height="3" rx="1.5" fill="#5ec8ff" transform="rotate(-30 37 51)" />
+        <rect x="76" y="46" width="7" height="3" rx="1.5" fill="#ffd23f" transform="rotate(25 79 47)" />
+        <rect x="58" y="36" width="7" height="3" rx="1.5" fill="#7be07b" transform="rotate(-10 61 37)" />
+        <rect x="44" y="38" width="7" height="3" rx="1.5" fill="#c77dff" transform="rotate(40 47 39)" />
+        <rect x="84" y="58" width="7" height="3" rx="1.5" fill="#ff8a3b" transform="rotate(-20 87 59)" />
+      </g>
+    </svg>
+  );
+}
