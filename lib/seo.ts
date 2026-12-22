@@ -5,7 +5,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fan-frenzy
 
 export const HOME_TITLE = 'Free Fan Trivia Quizzes: Marvel, Barbie, SpongeBob, Anime and Football | Fan Frenzy';
 export const HOME_DESCRIPTION =
-  'Free trivia for fans of cartoons, anime, TV, Marvel, Barbie and football. A daily challenge for every quiz, rounds from easy to expert, and live battles.';
+  'Free trivia for fans of cartoons, anime, TV, Marvel, Harry Potter, Barbie and football. A daily for every quiz, rounds from easy to expert, and live battles.';
 
 /** "SpongeBob SquarePants Quiz: Free Trivia Questions" (the layout adds "| Fan Frenzy"). */
 export function quizTitle(show: Pick<ShowConfig, 'name'>): string {
@@ -16,7 +16,7 @@ export function quizTitle(show: Pick<ShowConfig, 'name'>): string {
 export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'>): string {
   const football = show.kind.startsWith('Football');
   const film = /\bmovie\b/i.test(show.kind);
-  const family = show.kind.startsWith('Marvel movie') ? 'Marvel' : 'Barbie';
+  const family = show.kind.startsWith('Marvel movie') ? 'Marvel' : show.kind.startsWith('Harry Potter movie') ? 'Harry Potter' : 'Barbie';
   const play = football
     ? "Take today's football daily, play solo or battle a friend live."
     : film

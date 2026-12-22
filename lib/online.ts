@@ -1,6 +1,7 @@
 // Leaderboards and "Ask the crowd", stored in Supabase (see supabase/schema.sql).
 import { supabase } from './supabase';
 import { bestPerPlayer, type ScoreRow } from './boards';
+import { getProfile } from './profile';
 import type { Mode, RoundKind } from './types';
 
 export type { ScoreRow } from './boards';
@@ -45,28 +46,27 @@ export async function postScore(entry: {
   correct: number;
   /** questions in the round (normal rounds can be 5 to 30) */
   total?: number;
-  profileId?: string | null;
   /** a nickname we made up for them: don't ask the hosts to record it */
   autoName?: boolean;
 }): Promise<boolean> {
   const sb = supabase();
   if (!sb || entry.kind === 'challenge') return false;
   if (!entry.autoName) void rememberName(entry.name);
-  const row = {
-    show: entry.show,
-    mode: entry.mode,
-    kind: entry.kind,
-    day: entry.kind === 'daily' ? entry.day : null,
-    name: entry.name.trim().slice(0, 20),
-    score: Math.round(entry.score),
-    correct: entry.correct,
-    ...(entry.kind === 'solo' && entry.total && entry.total !== 10 ? { total: entry.total } : {}),
-  };
-  const withProfile: typeof row & { profile_id?: string } = entry.profileId ? { ...row, profile_id: entry.profileId } : row;
-  let { error } = await sb.from('scores').insert(withProfile);
-  // databases set up before v12 have no profile_id column yet: post the score without it
-  if (error && entry.profileId) ({ error } = await sb.from('scores').insert(row));
-  return !error;
+  // checked in the database (supabase/v21.sql): it's really this player, and the score is one the game can give
+  const me = getProfile();
+  const { data, error } = await sb.rpc('post_score', {
+    p_id: me.id,
+    p_key: me.key,
+    p_show: entry.show,
+    p_mode: entry.mode,
+    p_kind: entry.kind,
+    p_day: entry.kind === 'daily' ? entry.day : null,
+    p_name: entry.name.trim().slice(0, 20),
+    p_score: Math.round(entry.score),
+    p_correct: entry.correct,
+    p_total: entry.total ?? 10,
+  });
+  return !error && data === true;
 }
 
 /**
@@ -125,8 +125,8 @@ export async function showVotes(): Promise<ShowVote[] | null> {
 export async function voteShow(id: string): Promise<boolean> {
   const sb = supabase();
   if (!sb) return false;
-  const { error } = await sb.rpc('vote_show', { p_id: id });
-  return !error;
+  const { data, error } = await sb.rpc('vote_show', { p_id: id, p_player: getProfile().id, p_key: getProfile().key });
+  return !error && data === true;
 }
 
 /** A show that isn't on the list. Kept private. */

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { securityHeaders } from './lib/headers';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -15,6 +16,14 @@ const nextConfig: NextConfig = {
   // The hosts' recorded voices (public/voice) rarely change, so phones can keep them for a week.
   async headers() {
     return [
+      {
+        source: '/:path*',
+        headers: securityHeaders({
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          voiceBase: process.env.NEXT_PUBLIC_VOICE_BASE,
+          dev: process.env.NODE_ENV !== 'production',
+        }),
+      },
       { source: '/voice/:voice/:file*.mp3', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       { source: '/voice/:voice/index.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=300' }] },
       // the offline helper must always be checked for updates

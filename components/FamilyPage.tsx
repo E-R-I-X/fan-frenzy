@@ -4,10 +4,12 @@ import Link from 'next/link';
 import Backdrop from './Backdrop';
 import FamilyDaily from './FamilyDaily';
 import { BackIcon } from './Icons';
+import JsonLd from './JsonLd';
 import ShowScene from './ShowScene';
 import SiteHeader from './SiteHeader';
 import Sprite from './Sprite';
 import { familyInfo } from '@/lib/families';
+import { familyData } from '@/lib/jsonld';
 import { familyOf } from '@/lib/shows';
 
 export default function FamilyPage({ id }: { id: string }) {
@@ -41,6 +43,7 @@ export default function FamilyPage({ id }: { id: string }) {
   };
   return (
     <div className="app" data-theme={info.theme}>
+      <JsonLd data={familyData(info, members)} />
       <Backdrop theme={info.theme} />
       <SiteHeader />
       <main className="band">

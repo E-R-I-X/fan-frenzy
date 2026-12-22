@@ -97,7 +97,9 @@ self.addEventListener('notificationclick', (event) => {
     event.waitUntil(self.registration.pushManager.getSubscription().then((sub) => sub && sub.unsubscribe()));
     return;
   }
-  const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  // only ever opens a page on this site
+  const to = new URL(event.notification.data?.url || '/', self.location.origin);
+  const url = to.origin === self.location.origin ? to.href : `${self.location.origin}/`;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
       for (const w of wins) if (w.url === url && 'focus' in w) return w.focus();

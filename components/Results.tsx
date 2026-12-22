@@ -125,7 +125,7 @@ export default function Results({
         const n = boardName();
         setName(n);
         setAuto('posting');
-        void postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, total: result.total, profileId: getProfile().id, autoName: getSettings().autoName }).then((ok) => {
+        void postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, total: result.total, autoName: getSettings().autoName }).then((ok) => {
           if (ok) {
             setAuto('posted');
             queueSync(0);
@@ -174,7 +174,7 @@ export default function Results({
     if (!n) return;
     updateSettings({ name: n });
     setPost('posting');
-    const ok = await postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, total: result.total, profileId: getProfile().id });
+    const ok = await postScore({ show: result.show, mode: result.mode, kind: result.kind, day: result.day, name: n, score: result.score, correct: result.correct, total: result.total });
     setPost(ok ? 'posted' : 'error');
     queueSync(0);
   }

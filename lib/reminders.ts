@@ -91,6 +91,7 @@ export async function setReminder(slot: Slot, info: ReminderInfo): Promise<'on' 
     const hour = SLOTS.find((s) => s.id === slot)!.hour;
     const { data, error } = await sb.rpc('push_set', {
       p_device: getProfile().id,
+      p_key: getProfile().key,
       p_sub: sub.toJSON(),
       p_hour: utcHour(hour),
       p_quiz: info.quiz,
@@ -111,7 +112,7 @@ export async function stopReminders(): Promise<void> {
   save(KEY, '');
   window.dispatchEvent(new Event('ff-remind'));
   try {
-    await supabase()?.rpc('push_off', { p_device: getProfile().id });
+    await supabase()?.rpc('push_off', { p_device: getProfile().id, p_key: getProfile().key });
     await (await subscription(false))?.unsubscribe();
   } catch {
     /* already off */
@@ -123,7 +124,7 @@ export function reminderPlayed(info: ReminderInfo): void {
   if (!reminderSlot()) return;
   save(INFO_KEY, info);
   void supabase()
-    ?.rpc('push_played', { p_device: getProfile().id, p_quiz: info.quiz, p_name: info.name, p_streak: info.streak, p_day: info.day })
+    ?.rpc('push_played', { p_device: getProfile().id, p_key: getProfile().key, p_quiz: info.quiz, p_name: info.name, p_streak: info.streak, p_day: info.day })
     .then(
       () => undefined,
       () => undefined,

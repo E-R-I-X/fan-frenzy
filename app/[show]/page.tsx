@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import JsonLd from '@/components/JsonLd';
 import ShowApp from '@/components/ShowApp';
+import { quizData } from '@/lib/jsonld';
 import { quizDescription, quizTitle } from '@/lib/seo';
 import { familyDailyShow } from '@/lib/family';
 import { familyOf, getShow, SHOWS } from '@/lib/shows';
@@ -29,5 +31,10 @@ export default async function ShowPage({ params }: { params: Promise<{ show: str
   const s = getShow(show);
   if (!s) notFound();
   // only this quiz's questions (and, for football, the shared daily's) go to the browser
-  return <ShowApp show={s} daily={s.family ? familyDailyShow(s, familyOf(s.family.id)) : undefined} />;
+  return (
+    <>
+      <JsonLd data={quizData(s)} />
+      <ShowApp show={s} daily={s.family ? familyDailyShow(s, familyOf(s.family.id)) : undefined} />
+    </>
+  );
 }

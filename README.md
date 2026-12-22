@@ -153,6 +153,7 @@ Without them, the common names still work and everything else is read as "Player
 - [`supabase/v15.sql`](supabase/v15.sql): cloud saves, so players can get their progress back with a code.
 - [`supabase/v16.sql`](supabase/v16.sql): links a cloud save to a Google account (for Google sign-in).
 - [`supabase/v17.sql`](supabase/v17.sql): the dashboard counts real people only (bots and link previews are left out) and shows what visitors pick on the welcome screen.
+- [`supabase/v21.sql`](supabase/v21.sql): locks things down: reminders, scores and votes need the player's private key, impossible scores are refused, and everything a visitor can write has a limit per connection. Run it before v41 of the site goes live, then [`supabase/v22.sql`](supabase/v22.sql) after.
 
 Live battles use Supabase Realtime and need no tables. If battles never connect, check your project's Realtime settings and make sure public channels are allowed.
 
@@ -343,7 +344,7 @@ To add questions, add lines to the right list and run `npx tsx scripts/football/
 - **Voice:**
   - Reading aloud plays the host's recordings, which works in any browser that can play sound. Until the first recordings are made, the device's own voice is used where there is one.
   - Answering out loud works in Chrome, Edge and Safari.
-- **Leaderboard scores** are sent by the player's browser, so a determined cheater could fake one. That's fine for a fan game. To make it tamper-proof, you'd move score checking to a server function.
+- **Leaderboard scores** are sent by the player's browser and checked in the database: only from the player's own device, never more points than the game can give, and one daily a day. A determined cheater could still claim a perfect round; to stop that too, the questions would have to be marked on a server.
 - **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **Barbie** (a Mattel brand), **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**, along with the Premier League, La Liga, Serie A, the Bundesliga, Ligue 1, the NPFL, the UEFA Champions League, the UEFA Europa League, the UEFA European Championship, the FIFA World Cup and the other competitions named, are trademarks of their owners. This is a fan-made quiz and isn't affiliated with any studio, network, league or club. All artwork here is original.
 - **Badges, streaks and bests** are kept in the browser on each device. Clearing the browser's data resets them.
 - **Profiles belong to a device.** There are no accounts: the device keeps a secret key that proves the profile is its own, so nobody else can change it. Clearing the browser's data starts a fresh profile.
