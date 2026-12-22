@@ -16,7 +16,7 @@ import { getProfile } from '@/lib/profile';
 import { dailyLabel, quizStreak, shortName } from '@/lib/streaks';
 import { useNextDaily } from '@/lib/useNextDaily';
 import { greeting } from '@/lib/host';
-import { bestKey, ROUND_LENGTHS } from '@/lib/scoring';
+import { bestKey, ROUND_LENGTHS, TIME_CHOICES } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
@@ -201,6 +201,7 @@ export default function ShowMenu({
               </div>
               <p className="playmeta" id="playmeta">
                 {len} questions
+                {settings.time === 15 ? null : settings.time ? ` · ${settings.time} seconds each` : ' · no time limit'}
                 {myBest ? (
                   <>
                     {' · '}Your best <b>{myBest}</b>
@@ -223,6 +224,19 @@ export default function ShowMenu({
                     </button>
                   ))}
                 </div>
+              </div>
+              <div className="setrow">
+                <h3 className="mini">Time per question</h3>
+                <div className="lengths times" role="group" aria-label="Time per question" aria-describedby="time-note">
+                  {TIME_CHOICES.map((t) => (
+                    <button key={t} type="button" aria-pressed={settings.time === t} onClick={() => updateSettings({ time: t })}>
+                      {t ? `${t} sec` : 'No limit'}
+                    </button>
+                  ))}
+                </div>
+                <p className="note" id="time-note">
+                  For normal rounds. Dailies, survival and battles are 15 seconds for everyone.
+                </p>
               </div>
               <div className="setrow">
                 <h3 className="mini">Voice</h3>

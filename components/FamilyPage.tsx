@@ -25,7 +25,7 @@ export default function FamilyPage({ id }: { id: string }) {
     if (!s) return null;
     const c = info.cards?.[sid];
     return (
-      <Link key={sid} className="ticket" href={`/${sid}`} aria-label={s.name}>
+      <Link key={sid} className="ticket" href={`/${sid}`}>
         <span className="art">
           <ShowScene theme={s.theme} uid={`fam-${sid}`} bare={!!c} />
           {c ? (
@@ -35,7 +35,10 @@ export default function FamilyPage({ id }: { id: string }) {
           ) : null}
         </span>
         <span className="tb">
-          <b>{c?.short ?? s.name}</b>
+          <b>
+            {c?.short && c.short !== s.name ? <span className="sr">{s.name}. </span> : null}
+            {c?.short ?? s.name}
+          </b>
           <small>{c?.note ?? s.kind.replace(/^Football · /, '')}</small>
         </span>
       </Link>

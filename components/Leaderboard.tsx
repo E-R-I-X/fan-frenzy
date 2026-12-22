@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Avatar from './Avatar';
 import { BackIcon } from './Battle';
 import ProfileCard from './ProfileCard';
@@ -28,6 +28,10 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
   const [open, setOpen] = useState<PublicProfile | null>(null);
   const myId = getProfile().id;
 
+  const topRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    topRef.current?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => {
     if (!onlineReady) return;
     const t = tabs.find((x) => x.id === tab)!;
@@ -53,7 +57,9 @@ export default function Leaderboard({ show, onBack, start, dailyId = show.id }: 
           <BackIcon /> Back
         </button>
         <div className="card panel">
-          <h2 className="title">Leaderboard</h2>
+          <h2 className="title lb-title" ref={topRef} tabIndex={-1}>
+            Leaderboard
+          </h2>
           {!onlineReady ? (
             <p>Leaderboards need Supabase. Add your Supabase URL and key (see the README) and redeploy.</p>
           ) : (

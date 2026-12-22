@@ -124,7 +124,7 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --soft: #efe9ff;
   --mute: #5a4f7a;
   --card: #fff;
-  --hi: #e23636;
+  --hi: #d42a2a;
   --medal: #ffe9a8;
   --scene: #2a1463;
   --sprink: #1b1033;
@@ -194,7 +194,7 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --soft: #fff0f7;
   --mute: #7a4a68;
   --card: #fffafc;
-  --hi: #e0347f;
+  --hi: #c9286d;
   --medal: #ffe3f0;
   --scene: #ffb8d6;
   --sprink: #3a1530;
@@ -412,7 +412,10 @@ body { margin: 0; overflow-x: clip; font: 600 16px/1.5 var(--text); }
 .app { position: relative; min-height: 100vh; color: var(--ink); }
 button, input { font: inherit; color: inherit; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
+/* white on the dark quizzes' backdrops, where a dark ring can't be seen; back to dark on their white cards */
+.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'] { --focus: #fff; }
+.card > *, .setpanel > *, .sheet > * { --focus: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 h1, h2, h3 { margin: 0; letter-spacing: -0.01em; font-weight: 400; }
 p { margin: 0 0 12px; }
@@ -685,7 +688,7 @@ a.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
 @keyframes pulse { 50% { transform: scale(1.1); } }
 .meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .meta .from { flex-basis: 100%; text-align: center; font-weight: 900; font-size: 14px; color: var(--ink); background: color-mix(in srgb, var(--card) 85%, transparent); border: 2.5px solid var(--ink); border-radius: 12px; padding: 4px 10px; }
-.chip { border: 2.5px solid var(--ink); border-radius: 99px; padding: 3px 12px; font-weight: 900; font-size: 14px; background: var(--mint); }
+.chip { align-self: center; border: 2.5px solid var(--ink); border-radius: 99px; padding: 3px 12px; font-weight: 900; font-size: 14px; background: var(--mint); }
 .chip[data-d='2'] { background: var(--sun); }
 .chip[data-d='3'] { background: var(--coral); }
 .qcard { padding: clamp(18px, 2.6vw, 30px); }
@@ -749,7 +752,7 @@ section:has(.sheet) { padding-bottom: 220px; }
 .code-input { width: 7.5em; text-transform: uppercase; letter-spacing: 0.2em; text-align: center; }
 .lobby { text-align: center; }
 .lobby .row { margin-bottom: 20px; }
-.foot { margin: 28px 0 0; text-align: center; font-weight: 800; color: var(--ink); opacity: 0.8; font-size: 14px; }
+.foot { margin: 28px 0 0; text-align: center; font-weight: 800; color: var(--ink); font-size: 14px; }
 .code-label { margin: 0; font-weight: 900; color: var(--mute); }
 .code { font: 400 clamp(56px, 12vw, 96px)/1 var(--display); letter-spacing: 0.12em; margin: 4px 0 14px; color: var(--hi); }
 .players { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; text-align: left; }
@@ -1410,7 +1413,7 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .dailies2 { text-align: left; margin: 14px 0 0; }
 .d2-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .d2-head h2 { margin: 0; font: 400 21px/1.1 var(--display); }
-.d2-head small { font-weight: 800; font-size: 13px; opacity: 0.85; }
+.d2-head small { font-weight: 800; font-size: 13px; }
 .d2-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 10px 4px 4px; margin: 0 -4px; }
 .d2-row::-webkit-scrollbar { display: none; }
 .d2 { flex: none; width: 70px; display: grid; justify-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
@@ -1520,6 +1523,8 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .setpanel .setrow + .setrow { border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); margin-top: 14px; }
 .setpanel .lengths { flex-wrap: nowrap; justify-content: flex-start; gap: 8px; margin: 0; }
 .setpanel .lengths button { flex: 0 1 60px; min-width: 0; min-height: 48px; padding: 0; }
+.setpanel .lengths.times button { flex: 1 1 0; max-width: 130px; padding: 0 4px; font-size: 14.5px; }
+.setpanel .setrow > .note { margin: 10px 0 0; }
 @keyframes dropin { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .setpanel { animation: none; }
@@ -1709,3 +1714,8 @@ html[data-welcome] body { overflow: hidden; }
 .bt-rules span { font-size: 18px; }
 .bt-rules b { font-weight: 900; }
 .bt-rules em { font-style: normal; font-weight: 900; color: var(--ink); white-space: nowrap; }
+
+/* Each question takes the focus when it appears (for keyboards and screen readers): it isn't a control, so no ring */
+.qtext:focus, .rank:focus, .lb-title:focus { outline: none; }
+/* No time limit: the dial keeps its picture and a full ring, without a number */
+.stage[data-free] .badge { display: none; }

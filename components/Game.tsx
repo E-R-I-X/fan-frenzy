@@ -15,7 +15,7 @@ import { burst, shake } from '@/lib/fx';
 import { fitting, leadLine, line, reactLine } from '@/lib/host';
 import { crowdStats, recordAnswer } from '@/lib/online';
 import { shuffle } from '@/lib/random';
-import { DIFFICULTY_NAMES, MODES, multiplier, points } from '@/lib/scoring';
+import { bonusLeft, DIFFICULTY_NAMES, MODES, multiplier, points } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
 import { canListen, hush, listen, preloadSpeech, say, setVoicePack } from '@/lib/speech';
@@ -116,6 +116,10 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
   const host = owner(s.idx).host;
 
   const T = MODES[mode].time;
+  // solo rounds can have more time, or no limit (Infinity). The choice is fixed when the round starts.
+  const limit = useRef(kind === 'solo' && mode === 'mcq' ? settings.time || Infinity : T).current;
+  const liveAt = useRef(0);
+  const questionRef = useRef<HTMLHeadingElement>(null);
   const q = show.questions[ids[s.idx]];
   const isLast = s.idx === ids.length - 1 || (survival && s.lives <= 0);
 
@@ -144,8 +148,10 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
     onQuestion?.(i);
     const lead = i === 0 ? s.host : leadLine(from.host, question.d, i, span);
     s.host = lead;
-    timer.reset(T);
+    timer.reset(limit === Infinity ? T : limit);
     rerender();
+    // keyboard and screen reader users land on each new question instead of being left at the top of the page
+    setTimeout(() => questionRef.current?.focus({ preventScroll: true }), 0);
     const tok = ++token.current;
     const upcoming = ownerOf ? undefined : show.questions[ids[i + 1]];
     if (getSettings().read && upcoming) preloadSpeech([spokenQuestion(upcoming, [upcoming.a, ...upcoming.w], mode)]);
@@ -159,7 +165,8 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
   function goLive() {
     s.phase = 'live';
     rerender();
-    timer.begin(T, () => answer(null));
+    liveAt.current = performance.now();
+    if (limit !== Infinity) timer.begin(limit, () => answer(null));
     if (mode === 'type') setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 30);
     const st = getSettings();
     if (st.voice && st.handsFree && canListen()) startListening();
@@ -168,7 +175,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
   function answer(given: string | null, el?: Element | null) {
     if (s.phase === 'answered') return;
     const question = show.questions[ids[s.idx]];
-    const left = s.phase === 'intro' ? T : timer.remaining();
+    const taken = s.phase === 'intro' ? 0 : limit === Infinity ? (performance.now() - liveAt.current) / 1000 : limit - timer.remaining();
     token.current++;
     timer.stop();
     stopListening();
@@ -184,7 +191,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
       s.streak++;
       s.bestStreak = Math.max(s.bestStreak, s.streak);
       s.wrongRun = 0;
-      pts = points(mode, question.d, left, T, s.streak, s.halved);
+      pts = points(mode, question.d, bonusLeft(taken, T), T, s.streak, s.halved);
       s.score += pts;
       sfx.ok();
       burst(el);
@@ -195,7 +202,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
       sfx.bad();
       shake(cardRef.current);
     }
-    s.log.push({ qi: ids[s.idx], given: given ?? '', ok, pts, secs: Math.round((T - left) * 10) / 10, lifeline: s.halved });
+    s.log.push({ qi: ids[s.idx], given: given ?? '', ok, pts, secs: Math.round(taken * 10) / 10, lifeline: s.halved });
     s.picked = given ?? '';
     s.phase = 'answered';
     if (mode === 'mcq' && given && onlineReady) void recordAnswer(owner(s.idx).id, qid(question), given).catch(() => {});
@@ -207,8 +214,8 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
       streak: s.streak,
       prevStreak,
       wrongRun: wrongRunBefore,
-      secsTaken: T - left,
-      total: T,
+      secsTaken: taken,
+      total: limit,
       lifeline: s.halved,
       answer: question.a,
     });
@@ -429,13 +436,13 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
             {s.quitArmed ? 'Tap again to quit' : 'Quit'}
           </button>
           {survival ? (
-            <div className="lives" aria-label={`${s.lives} of ${LIVES} lives left`}>
+            <div className="lives" role="img" aria-label={`${s.lives} of ${LIVES} lives left`}>
               {Array.from({ length: LIVES }, (_, i) => (
                 <HeartIcon key={i} full={i < s.lives} />
               ))}
             </div>
           ) : (
-            <div className="dots" data-many={ids.length > 15 ? '' : undefined} aria-label={`Question ${s.idx + 1} of ${ids.length}`}>
+            <div className="dots" role="img" data-many={ids.length > 15 ? '' : undefined} aria-label={`Question ${s.idx + 1} of ${ids.length}`}>
               {ids.map((_, i) => {
                 const l = s.log[i];
                 return <i key={i} className={l ? (l.ok ? 'ok' : 'no') : i === s.idx ? 'now' : ''} />;
@@ -474,7 +481,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
 
         <HostBubble host={host} text={s.host} talking={s.phase === 'intro' && settings.read} />
 
-        <div className="stage">
+        <div className="stage" data-free={limit === Infinity ? '' : undefined}>
           <div className="side">
             <TimerFrame theme={owner(s.idx).theme} sprite={q.p} secs={timer.secs} hurry={timer.hurry && s.phase === 'live'} reading={s.phase === 'intro' && settings.read} ringRef={ringRef} />
             <div className="meta">
@@ -491,7 +498,7 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
 
           <div className="qcard card" ref={cardRef}>
             <div className="qhead">
-              <h2 className="qtext">{q.q}</h2>
+              <h2 className="qtext" ref={questionRef} tabIndex={-1}>{q.q}</h2>
               <button type="button" className="say" aria-label="Read this question aloud" title="Read aloud" onClick={() => say(spokenQuestion(q, s.opts, mode))}>
                 <SpeechIcon />
               </button>

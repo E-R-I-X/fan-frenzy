@@ -1,7 +1,7 @@
 'use client';
 // Player settings shared by every screen, kept on the device.
 import { useSyncExternalStore } from 'react';
-import { roundLength } from './scoring';
+import { questionTime, roundLength } from './scoring';
 import type { Mode } from './types';
 import { load, save } from './storage';
 
@@ -13,6 +13,8 @@ export interface Settings {
   name: string;
   /** Questions per solo round or battle (the daily challenge is always 10). */
   length: number;
+  /** Seconds per question in solo rounds: 15, 30 or 0 for no limit. */
+  time: number;
   /**
    * How questions are asked. Always multiple choice for now: straight (typed) answers were taken out of
    * the app in v19, but the code for them is kept (Game.tsx, deck.ts) so they can come back as a hard mode.
@@ -24,7 +26,7 @@ export interface Settings {
   autoName: boolean;
 }
 
-const DEFAULTS: Settings = { muted: false, read: false, voice: false, handsFree: false, name: '', length: 10, mode: 'mcq', board: true, autoName: false };
+const DEFAULTS: Settings = { muted: false, read: false, voice: false, handsFree: false, name: '', length: 10, time: 15, mode: 'mcq', board: true, autoName: false };
 const KEY = 'ff-settings';
 
 let state: Settings | null = null;
@@ -33,7 +35,7 @@ const listeners = new Set<() => void>();
 export function getSettings(): Settings {
   if (!state) {
     const saved = { ...DEFAULTS, ...load<Partial<Settings>>(KEY, {}) };
-    state = { ...saved, length: roundLength(saved.length), mode: 'mcq', board: saved.board !== false, autoName: saved.autoName === true };
+    state = { ...saved, length: roundLength(saved.length), time: questionTime(saved.time), mode: 'mcq', board: saved.board !== false, autoName: saved.autoName === true };
   }
   return state;
 }

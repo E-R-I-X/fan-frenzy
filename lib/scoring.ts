@@ -12,6 +12,19 @@ export const ROUND_SIZE = PER_ROUND[0] + PER_ROUND[1] + PER_ROUND[2];
 /** Round lengths players can pick for solo rounds and battles. */
 export const ROUND_LENGTHS = [5, 10, 15, 20, 30] as const;
 
+/** Seconds per question a player can choose for solo rounds; 0 is no limit. Dailies, survival, challenges and battles always use 15. */
+export const TIME_CHOICES = [15, 30, 0] as const;
+
+/** A valid time per question (anything else becomes the standard 15). */
+export function questionTime(n: unknown): number {
+  return (TIME_CHOICES as readonly unknown[]).includes(n) ? (n as number) : MODES.mcq.time;
+}
+
+/** The time left on the standard clock. Everyone's speed bonus runs out at the same moment, however long they've chosen. */
+export function bonusLeft(taken: number, standard: number): number {
+  return Math.max(0, standard - taken);
+}
+
 /** A valid round length (anything else becomes the standard 10). */
 export function roundLength(n: unknown): number {
   return (ROUND_LENGTHS as readonly unknown[]).includes(n) ? (n as number) : ROUND_SIZE;

@@ -85,6 +85,11 @@ export default function Results({
   const [counted, setCounted] = useState(false);
   const recorded = useRef(false);
 
+  const topRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // the game's buttons are gone: carry on from the result, not the top of the page
+    topRef.current?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => {
     // once per round (React may run this twice while developing)
     if (recorded.current) return;
@@ -191,7 +196,7 @@ export default function Results({
               </svg>
             </div>
             <div>
-              <h1 className="rank">{r.title}</h1>
+              <h1 className="rank" ref={topRef} tabIndex={-1}>{r.title}</h1>
               <p className="rank-sub">{r.line}</p>
               <div className="final">
                 <b>{result.score.toLocaleString('en-US')}</b>
