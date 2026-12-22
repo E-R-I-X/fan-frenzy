@@ -30,7 +30,7 @@ export default function ChallengeFallback({ code }: { code: string | null }) {
               <>
                 <h1 className="title">That challenge link doesn&apos;t work</h1>
                 <p>Check the link with the friend who sent it, or play a quiz instead.</p>
-                <Link className="btn btn-sun" href="/">
+                <Link className="btn btn-sun up" href="/">
                   Pick a quiz
                 </Link>
               </>

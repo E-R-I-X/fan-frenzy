@@ -8,6 +8,7 @@ import MicButton from './MicButton';
 import Options from './Options';
 import ReportQuestion from './ReportQuestion';
 import TimerFrame, { RING } from './TimerFrame';
+import { useBackGuard } from '@/lib/nav';
 import { checkAnswer, hintOf, isClose, matchSpokenOption } from '@/lib/answer';
 import { markSeen, qid } from '@/lib/deck';
 import { burst, shake } from '@/lib/fx';
@@ -350,6 +351,13 @@ export default function Game({ show, mode, kind, ids, fixedOpts, day, onFinish, 
   }
 
   // ---------- quit ----------
+  // the phone's back button does what the Quit button does: asks first, and ends a daily with the score so far
+  useBackGuard(() => {
+    const ends = s.quitArmed && (kind === 'daily' || (survival && s.log.length > 0));
+    const leaves = s.quitArmed && !ends;
+    quit();
+    return !leaves;
+  });
   function quit() {
     if (s.quitArmed) {
       clearTimeout(quitTimer.current);

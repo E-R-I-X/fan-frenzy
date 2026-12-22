@@ -17,6 +17,7 @@ import { drawRound, survivalDeck } from '@/lib/deck';
 import { roundLength } from '@/lib/scoring';
 import { getSettings } from '@/lib/settings';
 import { hasDaily } from '@/lib/family';
+import { replaceUrl, useInnerScreens } from '@/lib/nav';
 import { sfx } from '@/lib/sfx';
 import { setVoicePack } from '@/lib/speech';
 import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
@@ -48,6 +49,9 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
   const [screen, setScreen] = useState<Screen>(challengeCode ? { name: 'challenge', code: challengeCode } : { name: 'menu' });
   const [invite, setInvite] = useState<DailyInvite | null>(null);
 
+  // the phone's back button: from any screen in here to the quiz's page (challenge links open on /c/CODE: the page is /spongebob)
+  const leave = useInnerScreens(screen.name !== 'menu', `/${show.id}`, () => menu());
+
   // start loading the host's recorded voice straight away
   useEffect(() => {
     setVoicePack(show.host.voice);
@@ -67,7 +71,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
     else if (ch) setScreen({ name: 'challenge', code: ch });
     else if (quick || dailyAsk || board) {
       // take these off the address first, so going back or reloading shows the quiz page, not another round
-      window.history.replaceState(null, '', window.location.pathname);
+      replaceUrl(window.location.pathname);
       if (quick) play('mcq', roundLength(Number(quick)), 'playnow');
       else if (dailyAsk === 'invite') setInvite({ by: cleanName(q.get('by')), correct: cleanCorrect(q.get('c')) });
       else if (dailyAsk) daily();
@@ -89,7 +93,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
   const play = (mode: Mode, n?: number, from?: string, rematch?: string) => {
     sfx.go();
     // a round started from a challenge link (/c/CODE) belongs on the quiz's own page
-    if (window.location.pathname !== `/${show.id}`) window.history.replaceState(null, '', `/${show.id}`);
+    if (window.location.pathname !== `/${show.id}`) replaceUrl(`/${show.id}`);
     const ids = drawRound(show.id, show.questions, mode, Math.random, n ?? getSettings().length);
     // options are shuffled from a seed, so this exact round can be sent to a friend as a challenge
     const seed = roundSeed();
@@ -104,7 +108,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
   };
 
   const openChallenge = (code: string) => {
-    window.history.replaceState(null, '', `/${show.id}?challenge=${code}`);
+    replaceUrl(`/${show.id}?challenge=${code}`);
     setScreen({ name: 'challenge', code });
   };
 
@@ -130,9 +134,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
   };
 
   const menu = () => {
-    // challenge links open on /c/CODE: the quiz's own page is /spongebob
-    const page = `/${show.id}`;
-    if (window.location.search || window.location.pathname !== page) window.history.replaceState(null, '', page);
+    leave();
     setInvite(null);
     setScreen({ name: 'menu' });
   };

@@ -10,7 +10,7 @@ export default function NotFound() {
           <div className="card panel center">
             <h1 className="title">That show isn&apos;t here (yet)</h1>
             <p>Head back to pick from the shows we have.</p>
-            <Link className="btn btn-sun" href="/">
+            <Link className="btn btn-sun up" href="/">
               All shows
             </Link>
           </div>

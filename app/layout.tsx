@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Lilita_One, Nunito } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import CloudSave from '@/components/CloudSave';
+import BackNav from '@/components/BackNav';
 import NavProgress from '@/components/NavProgress';
 import RegisterSW from '@/components/RegisterSW';
 import { moved, OLD_URL, sendOnScript } from '@/lib/carry';
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <NavProgress />
+        <BackNav />
         <script dangerouslySetInnerHTML={{ __html: keepInstallOffer }} />
         {children}
         {/* Vercel Web Analytics: counts visitors and page views, no cookies */}

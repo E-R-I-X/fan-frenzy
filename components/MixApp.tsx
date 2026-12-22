@@ -12,6 +12,7 @@ import { logEvent } from '@/lib/analytics';
 import { mixRound, survivalDeck } from '@/lib/deck';
 import { MIX_RANKS } from '@/lib/mix';
 import { familyInfo } from '@/lib/families';
+import { useInnerScreens } from '@/lib/nav';
 import { ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { SHOWS } from '@/lib/shows';
@@ -71,6 +72,7 @@ export default function MixApp() {
   const [theme, setTheme] = useState<ThemeId | 'hub'>('hub');
   const [rejoin, setRejoin] = useState<string | null>(null);
   const [best, setBest] = useState(0);
+  const leave = useInnerScreens(screen.name !== 'pick', '/mix', () => back());
 
   useEffect(() => {
     const saved = load<string[]>(PICK_KEY, []).filter((id) => SHOWS.some((s) => s.id === id));
@@ -117,7 +119,7 @@ export default function MixApp() {
 
   const back = () => {
     setTheme('hub');
-    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    leave();
     setRejoin(savedBattle('mix')?.code ?? null);
     setScreen({ name: 'pick' });
   };
