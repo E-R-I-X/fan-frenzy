@@ -16,6 +16,8 @@ export const SLOTS: { id: Slot; label: string; hour: number; time: string }[] = 
 const KEY = 'ff-remind';
 /** The quiz and streak the last reminder was set up with, so the time can be changed from the profile page. */
 const INFO_KEY = 'ff-remind-info';
+/** Set when reminders were turned on at the site's old address: they still come from there (lib/carry.ts). */
+const OLD_KEY = 'ff-remind-old';
 
 export interface ReminderInfo {
   /** The quiz page the reminder opens (a family's daily opens from one of its films). */
@@ -101,6 +103,7 @@ export async function setReminder(slot: Slot, info: ReminderInfo): Promise<'on' 
     });
     if (error || data !== true) return 'failed';
     save(KEY, slot);
+    save(OLD_KEY, false);
     save(INFO_KEY, info);
     return 'on';
   } catch {
@@ -110,6 +113,7 @@ export async function setReminder(slot: Slot, info: ReminderInfo): Promise<'on' 
 
 export async function stopReminders(): Promise<void> {
   save(KEY, '');
+  save(OLD_KEY, false);
   window.dispatchEvent(new Event('ff-remind'));
   try {
     await supabase()?.rpc('push_off', { p_device: getProfile().id, p_key: getProfile().key });
@@ -126,7 +130,10 @@ export function reminderPlayed(info: ReminderInfo): void {
   void supabase()
     ?.rpc('push_played', { p_device: getProfile().id, p_key: getProfile().key, p_quiz: info.quiz, p_name: info.name, p_streak: info.streak, p_day: info.day })
     .then(
-      () => undefined,
+      ({ data }) => {
+        // turned off from a notification sent through the old address: this one can only find out by asking
+        if (data === false && load(OLD_KEY, false)) void stopReminders();
+      },
       () => undefined,
     );
 }
@@ -146,6 +153,7 @@ export async function checkReminder(): Promise<boolean> {
   if (reminderSupport() !== 'yes') return true;
   try {
     const sub = await subscription(false);
+    if (!sub && load(OLD_KEY, false)) return true;
     if (sub) {
       // made with an older sender key (the first days of reminders): the sender can't reach it, so sign up again
       const key = await senderKey();

@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import CloudSave from '@/components/CloudSave';
 import NavProgress from '@/components/NavProgress';
 import RegisterSW from '@/components/RegisterSW';
+import { moved, OLD_URL, sendOnScript } from '@/lib/carry';
 import { FIRST_PAINT_SCRIPT } from '@/lib/firstpaint';
 import { HOME_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import './globals.css';
@@ -39,6 +40,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
+        {/* once there's a new address: visitors to the old one are sent on, with their progress (lib/carry.ts) */}
+        {moved ? <script dangerouslySetInnerHTML={{ __html: sendOnScript(OLD_URL, SITE_URL) }} /> : null}
         {/* runs before the page is drawn: the welcome screen and "Get ready" never flash (lib/firstpaint.ts) */}
         <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
       </head>

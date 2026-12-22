@@ -193,6 +193,11 @@ The **Where players come from** section shows four steps: **Visit → Start** (v
 
 Events your guide asked for, and the names they have in the log: challenge created = `challenge_make`, challenge shared and score shared = `share` (with `what`: challenge, score or daily, and `via`: native, whatsapp or copy), challenge opened = `challenge_open`, challenge finished = `challenge_play`, app installed = `install`. New in v15: `streak_banner_shown`, `streak_banner_clicked` and `install_prompt_shown` (they need v14.sql). They're all in the CSV download.
 
+**Moving to your own domain:** players' streaks, badges and profiles are kept per address, so the site brings them along (`lib/carry.ts`).
+1. In Vercel, add the new domain to the project. Leave `fan-frenzy-2.vercel.app` as it is: don't make it redirect in Vercel, or the progress can't be read.
+2. Set `NEXT_PUBLIC_SITE_URL` to the new address exactly as Vercel shows it as the main one (with or without `www`), and redeploy.
+3. From then on, anyone opening an old link lands on the same page at the new address with their progress. Keep the old address for good.
+
 **Google Search Console:** choose **URL prefix** and **HTML tag**, copy just the code inside `content="..."`, and add it in Vercel (**Project → Settings → Environment Variables**) as `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`. Redeploy, then press **Verify** and submit `sitemap.xml`. If you move to your own domain later, add `NEXT_PUBLIC_SITE_URL` (for example `https://www.your-domain.com`) the same way.
 
 **Download CSV** gives the raw log for the chosen period (up to 50,000 rows): one row per event, with the time (UTC), device, event, quiz, kind of round, mode, number of questions, score, right answers, average answer time, win/loss, and extra details as JSON.

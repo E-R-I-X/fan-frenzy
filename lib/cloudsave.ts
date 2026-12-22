@@ -16,6 +16,8 @@ const SKIP = new Set([
   'ff-install-tip-until',
   'ff-save',
   'ff-linked',
+  'ff-moved',
+  'ff-remind-old',
 ]);
 
 /** Daily results older than this many are left out, so the copy stays small. */
