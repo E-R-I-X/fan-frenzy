@@ -2,6 +2,7 @@
 import type { FamilyInfo } from './families';
 import { HOME_FAQ } from './homefaq';
 import { HOME_DESCRIPTION, quizDescription, quizTitle, SITE_URL } from './seo';
+import { SOCIALS } from './socials';
 import type { ShowConfig } from './types';
 
 type Data = Record<string, unknown>;
@@ -21,7 +22,7 @@ export function homeData(): Data {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebSite', ...SITE, name: 'Fan Frenzy', url: `${SITE_URL}/`, description: HOME_DESCRIPTION, inLanguage: 'en', publisher: MAKER },
-      { '@type': 'Organization', ...MAKER, name: 'Fan Frenzy', url: `${SITE_URL}/`, logo: `${SITE_URL}/icons/icon-512.png` },
+      { '@type': 'Organization', ...MAKER, name: 'Fan Frenzy', url: `${SITE_URL}/`, logo: `${SITE_URL}/icons/icon-512.png`, sameAs: SOCIALS.map((s) => s.url) },
       { '@type': 'FAQPage', mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ],
   };

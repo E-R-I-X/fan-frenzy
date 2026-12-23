@@ -4,11 +4,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Backdrop from './Backdrop';
-import Battle, { BackIcon, forgetBattle, savedBattle } from './Battle';
+import { BackIcon } from './Icons';
+import { Battle } from './Later';
 import Game from './Game';
 import Results from './Results';
 import SiteHeader from './SiteHeader';
 import { logEvent } from '@/lib/analytics';
+import { forgetBattle, savedBattle } from '@/lib/battlesave';
 import { mixRound, survivalDeck } from '@/lib/deck';
 import { MIX_RANKS } from '@/lib/mix';
 import { familyInfo } from '@/lib/families';

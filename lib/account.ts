@@ -5,9 +5,19 @@ import { backupNow, getSaveState, hasProgress, onSaveState, validRestore } from 
 import { playerStats } from './badges';
 import { getProfile } from './profile';
 import { load, save } from './storage';
-import { googleSignIn, supabase } from './supabase';
+import { googleSignIn } from './supabase';
 
 export { googleSignIn };
+
+/** Signing in needs the whole Supabase kit, loaded the first time it's used. Null while Google sign-in is off. */
+async function fullClient() {
+  if (!googleSignIn) return null;
+  try {
+    return (await import('./supabase-full')).battleClient();
+  } catch {
+    return null;
+  }
+}
 
 export interface Account {
   email: string;
@@ -15,7 +25,7 @@ export interface Account {
 
 /** The signed-in Google account on this device, or null. */
 export async function getAccount(): Promise<Account | null> {
-  const sb = supabase();
+  const sb = await fullClient();
   if (!sb || !googleSignIn) return null;
   try {
     const { data } = await sb.auth.getSession();
@@ -28,7 +38,7 @@ export async function getAccount(): Promise<Account | null> {
 
 /** Sends the player to Google; they come back to their profile page, where linkAfterSignIn runs. */
 export async function signInWithGoogle(): Promise<boolean> {
-  const sb = supabase();
+  const sb = await fullClient();
   if (!sb || !googleSignIn) return false;
   try {
     const { error } = await sb.auth.signInWithOAuth({
@@ -42,7 +52,7 @@ export async function signInWithGoogle(): Promise<boolean> {
 }
 
 export async function signOut(): Promise<void> {
-  const sb = supabase();
+  const sb = await fullClient();
   if (!sb) return;
   try {
     await sb.auth.signOut({ scope: 'local' });
@@ -68,7 +78,7 @@ function roundsIn(data: Record<string, unknown>): number {
  * keep; otherwise link this device's save (copying it online first if needed).
  */
 export async function linkAfterSignIn(): Promise<LinkResult> {
-  const sb = supabase();
+  const sb = await fullClient();
   if (!sb) return { kind: 'error' };
   try {
     const here = playerStats().rounds;
@@ -88,7 +98,7 @@ export async function linkAfterSignIn(): Promise<LinkResult> {
 
 /** Links this device's save to the signed-in account (force: move the link from another save). */
 export async function linkHere(force: boolean): Promise<boolean> {
-  const sb = supabase();
+  const sb = await fullClient();
   if (!sb) return false;
   // nothing played yet: nothing to link; backupNow links it later, once there's a first round
   if (!getSaveState()) {

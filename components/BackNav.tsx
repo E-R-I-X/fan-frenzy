@@ -18,6 +18,11 @@ export default function BackNav() {
         if (seedHome()) router.prefetch('/');
       }
     };
+    // the home page doesn't fetch every quiz ahead (they'd hold up the code a tap needs): only the one being pressed
+    const onPress = (e: PointerEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a');
+      if (a && a.origin === window.location.origin && a.target !== '_blank' && a.pathname !== window.location.pathname) router.prefetch(a.pathname + a.search);
+    };
     const onPop = (e?: Event) => {
       if (!flags().ffHome) return;
       e?.stopImmediatePropagation();
@@ -26,9 +31,11 @@ export default function BackNav() {
     onPop(); // reloaded on the stand-in
     // capture: before the link itself, which leaves the tap alone once it's been dealt with
     document.addEventListener('click', onClick, true);
+    document.addEventListener('pointerdown', onPress, { passive: true });
     window.addEventListener('popstate', onPop, true);
     return () => {
       document.removeEventListener('click', onClick, true);
+      document.removeEventListener('pointerdown', onPress);
       window.removeEventListener('popstate', onPop, true);
     };
   }, [router]);

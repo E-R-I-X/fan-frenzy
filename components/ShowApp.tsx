@@ -2,11 +2,10 @@
 // Everything that happens inside one show: menu, solo, daily and survival rounds, battles, results, leaderboard.
 import { useEffect, useState } from 'react';
 import Backdrop from './Backdrop';
-import Battle from './Battle';
-import { ChallengeIntro, type ChallengePlay, type ChallengePreview } from './Challenge';
+import type { ChallengePlay, ChallengePreview } from './Challenge';
 import Game from './Game';
 import HostBubble from './HostBubble';
-import Leaderboard from './Leaderboard';
+import { Battle, ChallengeIntro, Leaderboard } from './Later';
 import Results from './Results';
 import ShowMenu from './ShowMenu';
 import SiteHeader from './SiteHeader';

@@ -90,7 +90,7 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
                 {g}
               </button>
             ))}
-          <Link className="mixchip" href="/mix">
+          <Link className="mixchip" prefetch={false} href="/mix">
             Mixed round ↗
           </Link>
         </div>
@@ -100,7 +100,7 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
       {shown.length ? (
         <div className="tickets mini">
           {listed.map((s) => (
-            <Link key={s.id} className={`ticket${isFolder(s.id) ? ' folder' : ''}`} href={`/${s.id}`}>
+            <Link key={s.id} prefetch={false} className={`ticket${isFolder(s.id) ? ' folder' : ''}`} href={`/${s.id}`}>
               <span className="art">
                 <ShowScene theme={s.theme} uid={`ticket-${s.id}`} />
               </span>

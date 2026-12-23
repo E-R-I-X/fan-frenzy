@@ -25,7 +25,7 @@ export default function FamilyPage({ id }: { id: string }) {
     if (!s) return null;
     const c = info.cards?.[sid];
     return (
-      <Link key={sid} className="ticket" href={`/${sid}`}>
+      <Link key={sid} prefetch={false} className="ticket" href={`/${sid}`}>
         <span className="art">
           <ShowScene theme={s.theme} uid={`fam-${sid}`} bare={!!c} />
           {c ? (

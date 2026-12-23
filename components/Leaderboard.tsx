@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Avatar from './Avatar';
-import { BackIcon } from './Battle';
+import { BackIcon } from './Icons';
 import ProfileCard from './ProfileCard';
 import { dayKey } from '@/lib/daily';
 import { classicScores, topScores, type ScoreRow } from '@/lib/online';

@@ -51,7 +51,7 @@ export default function HubDailies({ quizzes }: { quizzes: DailyQuiz[] }) {
           <p>
             Your <b>{dailyLabel(title(waiting.name))}</b> daily is waiting. Keep your {waiting.streak}-day streak going!
           </p>
-          <Link className="btn btn-sun" href={`/${waiting.id}?daily=1`} onClick={() => logEvent('streak_banner_clicked', { show: waiting.home, n: waiting.streak })}>
+          <Link className="btn btn-sun" prefetch={false} href={`/${waiting.id}?daily=1`} onClick={() => logEvent('streak_banner_clicked', { show: waiting.home, n: waiting.streak })}>
             Play
           </Link>
           <button
@@ -76,6 +76,7 @@ export default function HubDailies({ quizzes }: { quizzes: DailyQuiz[] }) {
           {list.map((d) => (
             <Link
               key={d.home}
+              prefetch={false}
               className={`d2${d.today ? ' done' : ''}`}
               href={d.today ? `/${d.id}?board=daily` : `/${d.id}?daily=1`}
               aria-label={`${title(d.name)} daily: ${d.today ? `done, ${d.today.correct} out of 10` : 'not played yet'}${d.streak ? `, ${d.streak}-day streak` : ''}`}

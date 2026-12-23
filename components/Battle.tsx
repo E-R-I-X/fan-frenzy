@@ -27,7 +27,10 @@ import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
 import { hush, preloadVoicePacks, say, setVoicePack } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
-import { onlineReady, supabase } from '@/lib/supabase';
+import { BackIcon } from './Icons';
+import { onlineReady } from '@/lib/supabase';
+import { battleClient } from '@/lib/supabase-full';
+import { forgetBattle, savedBattle, SESSION_KEY } from '@/lib/battlesave';
 import { useCountdown } from '@/lib/useCountdown';
 import type { Difficulty, Question, ShowConfig, ThemeId } from '@/lib/types';
 
@@ -136,9 +139,6 @@ function teamScores(spec: Spec | null, totals: Record<string, number>): Record<T
 
 /** Players who drop out (switching apps, a weak signal) keep their place this long. */
 const GRACE = 120000;
-const SESSION_KEY = 'ff-battle';
-/** A saved battle can be rejoined for this long after the last activity. */
-const SESSION_LIFE = 3 * 3600000;
 
 interface HostState {
   spec: Spec | null;
@@ -152,7 +152,7 @@ interface HostState {
 }
 
 /** What's kept on the device so a player (or the host) can come back after the page is closed or reloaded. */
-interface Saved {
+export interface Saved {
   room: string;
   code: string;
   pid: string;
@@ -177,17 +177,6 @@ interface Snapshot {
   reveal: Reveal | null;
   /** Milliseconds left on an open question. */
   left: number;
-}
-
-/** The battle this device was last in for a quiz (or 'mix'), if it can still be rejoined. */
-export function savedBattle(room: string): Saved | null {
-  const saved = load<Saved | null>(SESSION_KEY, null);
-  if (!saved || saved.room !== room || Date.now() - saved.savedAt > SESSION_LIFE) return null;
-  return saved;
-}
-
-export function forgetBattle() {
-  save(SESSION_KEY, null);
 }
 
 /** Puts ?battle=CODE in the address, so reopening the page (or the browser reloading it) goes straight back in. */
@@ -409,7 +398,7 @@ export default function Battle({
     chRef.current = null;
     if (ch) {
       void ch.unsubscribe();
-      supabase()?.removeChannel(ch);
+      battleClient()?.removeChannel(ch);
     }
   }
 
@@ -557,7 +546,7 @@ export default function Battle({
 
   // ---------- connecting ----------
   function connect(code: string, asHost: boolean, resume = false) {
-    const sb = supabase();
+    const sb = battleClient();
     if (!sb) return;
     const name = s.name.trim().slice(0, 20);
     if (!name) {
@@ -1600,14 +1589,6 @@ export default function Battle({
         )}
       </div>
     </section>
-  );
-}
-
-export function BackIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 4l-6 6 6 6" />
-    </svg>
   );
 }
 

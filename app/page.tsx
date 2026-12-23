@@ -6,6 +6,7 @@ import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
 import HubStats from '@/components/HubStats';
 import InstallApp from '@/components/InstallApp';
 import JsonLd from '@/components/JsonLd';
+import Socials from '@/components/Socials';
 import PlayNow from '@/components/PlayNow';
 import SiteHeader from '@/components/SiteHeader';
 import VotePanel from '@/components/VotePanel';
@@ -100,6 +101,7 @@ export default function Hub() {
             </section>
           </details>
           <AboutOpener />
+          <Socials />
           <p className="foot">Fan Frenzy is an unofficial fan trivia game. It is not affiliated with the shows, studios or leagues mentioned.</p>
         </div>
       </main>

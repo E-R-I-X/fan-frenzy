@@ -1719,3 +1719,14 @@ html[data-welcome] body { overflow: hidden; }
 .qtext:focus, .rank:focus, .lb-title:focus { outline: none; }
 /* No time limit: the dial keeps its picture and a full ring, without a number */
 .stage[data-free] .badge { display: none; }
+
+/* The bottom of the home page: Discord, and Fan Frenzy's other pages */
+.socials { margin-top: 26px; display: grid; justify-items: center; gap: 14px; }
+.socials ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 14px; }
+.socials .btn { gap: 10px; }
+.socials .btn svg { width: 26px; height: 26px; }
+.socials li a { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.socials li a:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.socials li svg { width: 22px; height: 22px; }
+
+.later { text-align: center; font-weight: 800; }

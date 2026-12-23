@@ -33,7 +33,7 @@ export default function HubStats() {
           </b>
           <small>badges</small>
         </div>
-        <Link className="btn seebadges" href="/me#badges">
+        <Link className="btn seebadges" prefetch={false} href="/me#badges">
           See badges
         </Link>
       </div>

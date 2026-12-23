@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Avatar from './Avatar';
 import BadgeToast from './BadgeToast';
-import { BackIcon } from './Battle';
+import { BackIcon } from './Icons';
 import ProfileCard from './ProfileCard';
 import ShareBar from './ShareBar';
 import { PlayIcon } from './PlayNow';
