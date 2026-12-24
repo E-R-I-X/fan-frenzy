@@ -28,7 +28,7 @@ test('each Marvel film has 40+ questions, 12+ at each level, names its film and 
 
 test('the /marvel list: every planned film once, with a picture, a year, and a section', () => {
   const cards = Object.entries(info.cards!);
-  assert.equal(cards.length, 63);
+  assert.equal(cards.length, 64);
   const inSections = info.sections!.flatMap((x) => x.ids);
   assert.equal(new Set(inSections).size, inSections.length, 'a film is in two sections');
   assert.deepEqual([...inSections].sort(), cards.map(([id]) => id).sort());

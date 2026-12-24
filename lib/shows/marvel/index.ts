@@ -38,6 +38,7 @@ import { BRAVE_NEW_WORLD } from './films/bravenewworld';
 import { THUNDERBOLTS } from './films/thunderbolts';
 import { FANTASTIC_FOUR } from './films/fantasticfour';
 import { BRAND_NEW_DAY } from './films/brandnewday';
+import { DOOMSDAY } from './films/doomsday';
 import { X_MEN } from './films/xmen';
 import { X2 } from './films/x2';
 import { LAST_STAND } from './films/laststand';
@@ -69,7 +70,7 @@ import { INFINITY_WAR } from './films/infinitywar';
 import { ENDGAME } from './films/endgame';
 
 /** In release order. `place` finishes "Questions from ___", so it should say what the film is about. */
-const FILMS: { id: string; name: string; year: number; place: string; questions: Question[] }[] = [
+const FILMS: { id: string; name: string; year: number; place: string; questions: Question[]; spoilers?: boolean }[] = [
   { id: 'iron-man', name: 'Iron Man', year: 2008, place: 'the cave in Afghanistan and the very first suit', questions: IRON_MAN },
   { id: 'incredible-hulk', name: 'The Incredible Hulk', year: 2008, place: 'Bruce Banner on the run from the army', questions: INCREDIBLE_HULK },
   { id: 'iron-man-2', name: 'Iron Man 2', year: 2010, place: 'Monaco, the Stark Expo and a new arc reactor', questions: IRON_MAN_2 },
@@ -108,6 +109,7 @@ const FILMS: { id: string; name: string; year: number; place: string; questions:
   { id: 'thunderbolts', name: 'Thunderbolts*', year: 2025, place: 'Yelena, Bob and the Void', questions: THUNDERBOLTS },
   { id: 'fantastic-four-first-steps', name: 'The Fantastic Four: First Steps', year: 2025, place: 'the Silver Surfer, Galactus and baby Franklin', questions: FANTASTIC_FOUR },
   { id: 'spider-man-brand-new-day', name: 'Spider-Man: Brand New Day', year: 2026, place: 'a lonely Peter Parker and the mystery of Jean Grey', questions: BRAND_NEW_DAY },
+  { id: 'avengers-doomsday', name: 'Avengers: Doomsday', year: 2026, place: 'the fight against Doctor Doom for three Earths', questions: DOOMSDAY, spoilers: true },
   { id: 'x-men', name: "X-Men", year: 2000, place: "Xavier's school, Magneto and the Statue of Liberty", questions: X_MEN },
   { id: 'x2', name: "X2", year: 2003, place: "Stryker, Nightcrawler and Alkali Lake", questions: X2 },
   { id: 'x-men-the-last-stand', name: "X-Men: The Last Stand", year: 2006, place: "the mutant cure and the Phoenix", questions: LAST_STAND },
@@ -202,6 +204,8 @@ const PRONOUNCE: Record<string, string> = {
   Mahd: 'Mahd',
   Ayesha: 'Eye-ee-shah',
   Kasady: 'Kass-ah-dee',
+  Malachi: 'Mal-ah-kye',
+  Odinforce: 'Oh-din-force',
 };
 
 export const MARVEL_FILMS: ShowConfig[] = FILMS.map((f) => ({
@@ -216,4 +220,5 @@ export const MARVEL_FILMS: ShowConfig[] = FILMS.map((f) => ({
   ranks: RANKS,
   medals: ['trophy', 'star', 'shield'],
   pronounce: PRONOUNCE,
+  spoilers: f.spoilers,
 }));

@@ -67,6 +67,9 @@ function ownerFinder(deck: Deck) {
   };
 }
 
+/** What "Pick everything" picks: every quiz but films still in cinemas, which players add themselves. */
+const EVERYTHING = SHOWS.filter((s) => !s.spoilers).map((s) => s.id);
+
 export default function MixApp() {
   const settings = useSettings();
   const [picked, setPicked] = useState<string[]>([]);
@@ -96,6 +99,7 @@ export default function MixApp() {
   const battleShow = useMemo(() => (screen.name === 'battle' ? mixConfig(SHOWS.filter((x) => screen.ids.includes(x.id))) : null), [screen]);
   const owner = useMemo(() => (screen.name === 'play' || screen.name === 'results' ? ownerFinder(screen.deck) : null), [screen]);
 
+  const allPicked = EVERYTHING.every((id) => picked.includes(id));
   const toggle = (id: string) => {
     const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
     setPicked(next);
@@ -193,12 +197,12 @@ export default function MixApp() {
                     type="button"
                     className="btn"
                     onClick={() => {
-                      const all = picked.length === SHOWS.length ? [] : SHOWS.map((s) => s.id);
+                      const all = allPicked ? [] : EVERYTHING;
                       setPicked(all);
                       save(PICK_KEY, all);
                     }}
                   >
-                    {picked.length === SHOWS.length ? 'Clear all' : 'Pick everything'}
+                    {allPicked ? 'Clear all' : 'Pick everything'}
                   </button>
                 </div>
                 <div className="lengths" role="group" aria-label="Questions per round">

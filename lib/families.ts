@@ -156,6 +156,7 @@ const MARVEL_CARDS: Record<string, { short: string; note: string; icon: string }
   'thunderbolts': { short: "Thunderbolts*", note: '2025', icon: 'cloud' },
   'fantastic-four-first-steps': { short: "First Steps", note: '2025', icon: 'globe' },
   'spider-man-brand-new-day': { short: "Brand New Day", note: '2026', icon: 'spider' },
+  'avengers-doomsday': { short: "Doomsday", note: '2026', icon: 'crown' },
   'x-men': { short: "X-Men", note: '2000', icon: 'key' },
   'x2': { short: "X2", note: '2003', icon: 'snowflake' },
   'x-men-the-last-stand': { short: "The Last Stand", note: '2006', icon: 'flame' },
@@ -195,7 +196,7 @@ const MARVEL: FamilyInfo = {
   dailyFrom: 'from every film',
   sections: [
       { title: "The Infinity Saga", ids: ['iron-man', 'incredible-hulk', 'iron-man-2', 'thor', 'captain-america-the-first-avenger', 'the-avengers', 'iron-man-3', 'thor-the-dark-world', 'captain-america-the-winter-soldier', 'guardians-of-the-galaxy', 'avengers-age-of-ultron', 'ant-man', 'captain-america-civil-war', 'doctor-strange', 'guardians-of-the-galaxy-vol-2', 'spider-man-homecoming', 'thor-ragnarok', 'black-panther', 'avengers-infinity-war', 'ant-man-and-the-wasp', 'captain-marvel', 'avengers-endgame', 'spider-man-far-from-home'] },
-      { title: "The Multiverse Saga", ids: ['black-widow', 'shang-chi', 'eternals', 'spider-man-no-way-home', 'doctor-strange-multiverse-of-madness', 'thor-love-and-thunder', 'black-panther-wakanda-forever', 'ant-man-quantumania', 'guardians-of-the-galaxy-vol-3', 'the-marvels', 'deadpool-and-wolverine', 'captain-america-brave-new-world', 'thunderbolts', 'fantastic-four-first-steps', 'spider-man-brand-new-day'] },
+      { title: "The Multiverse Saga", ids: ['black-widow', 'shang-chi', 'eternals', 'spider-man-no-way-home', 'doctor-strange-multiverse-of-madness', 'thor-love-and-thunder', 'black-panther-wakanda-forever', 'ant-man-quantumania', 'guardians-of-the-galaxy-vol-3', 'the-marvels', 'deadpool-and-wolverine', 'captain-america-brave-new-world', 'thunderbolts', 'fantastic-four-first-steps', 'spider-man-brand-new-day', 'avengers-doomsday'] },
       { title: "X-Men and Deadpool", ids: ['x-men', 'x2', 'x-men-the-last-stand', 'x-men-origins-wolverine', 'x-men-first-class', 'the-wolverine', 'x-men-days-of-future-past', 'deadpool', 'x-men-apocalypse', 'logan', 'deadpool-2', 'dark-phoenix'] },
       { title: "Spider-Man and Venom", ids: ['spider-man-2002', 'spider-man-2', 'spider-man-3', 'the-amazing-spider-man', 'the-amazing-spider-man-2', 'venom', 'spider-man-into-the-spider-verse', 'venom-let-there-be-carnage', 'spider-man-across-the-spider-verse', 'venom-the-last-dance'] },
       { title: "Fantastic Four", ids: ['fantastic-four-2005', 'fantastic-four-rise-of-the-silver-surfer', 'fantastic-four-2015'] },

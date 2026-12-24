@@ -66,6 +66,11 @@ export interface ShowConfig {
    * challenge and one daily leaderboard, drawn from all of their daily questions.
    */
   family?: { id: string; name: string };
+  /**
+   * Still in cinemas: the quiz page warns about spoilers, and its questions stay out of the family's daily and
+   * out of "pick all" in mixed rounds. Take this off once people have had a couple of months to see it.
+   */
+  spoilers?: boolean;
 }
 
 export interface LogEntry {

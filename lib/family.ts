@@ -31,7 +31,8 @@ const pools = new Map<string, Question[]>();
 export function familyPool(familyId: string, members: ShowConfig[]): Question[] {
   let pool = pools.get(familyId);
   if (!pool) {
-    pool = members.flatMap((m) => {
+    // nobody should have a new film's ending spoiled by opening the daily
+    pool = members.filter((m) => !m.spoilers).flatMap((m) => {
       const set = dailySet(m.questions);
       return m.questions.filter((_, i) => set.has(i));
     });

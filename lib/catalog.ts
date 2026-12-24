@@ -86,6 +86,7 @@ export const QUIZ_LIST: QuizName[] = [
   { id: "thunderbolts", name: "Thunderbolts*", family: "marvel" },
   { id: "fantastic-four-first-steps", name: "The Fantastic Four: First Steps", family: "marvel" },
   { id: "spider-man-brand-new-day", name: "Spider-Man: Brand New Day", family: "marvel" },
+  { id: "avengers-doomsday", name: "Avengers: Doomsday", family: "marvel" },
   { id: "x-men", name: "X-Men", family: "marvel" },
   { id: "x2", name: "X2", family: "marvel" },
   { id: "x-men-the-last-stand", name: "X-Men: The Last Stand", family: "marvel" },

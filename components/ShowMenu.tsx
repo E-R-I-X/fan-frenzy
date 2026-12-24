@@ -181,6 +181,11 @@ export default function ShowMenu({
                 : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
               Each round starts easy and ends at expert.
             </p>
+            {show.spoilers ? (
+              <p className="spoiler">
+                <b>Spoilers!</b> See the film first. This quiz gives away the ending.
+              </p>
+            ) : null}
             <div className="playbox">
               <div className="playrow">
                 <button type="button" className="btn btn-sun playmain" aria-describedby="playmeta" onClick={() => onPlay(settings.mode)}>
