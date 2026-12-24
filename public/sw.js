@@ -1,12 +1,29 @@
 // Fan Frenzy's offline helper. Pages always come from the network when there is one (so a new
-// version shows straight away) and fall back to the last copy when offline. The site's own
+// version shows straight away) and fall back to the last copy of that page when they can't be loaded.
+// A page with no saved copy shows cant-reach.html: some mobile networks block the site's servers, and
+// showing the saved home page instead made every tap look broken. The site's own
 // scripts and styles have unique names, so they're kept once fetched. Nothing else is touched.
 const PAGES = 'ff-pages-v1';
 const ASSETS = 'ff-assets-v1';
-const KEEP = [PAGES, ASSETS];
+const HELP = 'ff-help-v1';
+const KEEP = [PAGES, ASSETS, HELP];
+const HELP_PAGE = '/cant-reach.html';
+/** A blocked network leaves a page hanging for a minute or more, so stop waiting after this long. */
+const WAIT = 8000;
+/** With a saved copy of the page to show, there's less reason to wait. */
+const WAIT_SAVED = 5000;
+/** Once a tap has already waited in vain, or a saved copy has just been shown, the network is known to be bad. */
+const WAIT_KNOWN = 3000;
+let badUntil = 0; // a saved copy was shown not long ago
+let tapFailed = 0; // when a tap on a link last got no answer
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(PAGES).then((c) => c.add('/')).catch(() => {}));
+  event.waitUntil(
+    Promise.all([
+      caches.open(PAGES).then((c) => c.add('/')).catch(() => {}),
+      caches.open(HELP).then((c) => c.add(new Request(HELP_PAGE, { cache: 'reload' }))).catch(() => {}),
+    ]),
+  );
   self.skipWaiting();
 });
 
@@ -25,25 +42,68 @@ async function trim(name, max) {
   for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
 }
 
+/** The saved copy of a page. `?play=10` and the like are read in the browser, so the plain page will do. */
+async function savedCopy(req) {
+  const c = await caches.open(PAGES);
+  return (await c.match(req)) || (await c.matchAll(req, { ignoreSearch: true })).pop();
+}
+
+/** Gives up on a request after `ms`, instead of leaving the player looking at nothing. */
+function within(promise, ms) {
+  let timer;
+  const late = new Promise((_, no) => {
+    timer = setTimeout(() => no(new Error('late')), ms);
+  });
+  promise.catch(() => {}); // it may still fail after we've stopped waiting
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+/** A tap on a link asks for the next page's contents in the background. If that fails, Next opens the page itself (see page()). */
+async function contents(req) {
+  try {
+    return await within(fetch(req), Date.now() < badUntil ? WAIT_KNOWN : WAIT);
+  } catch {
+    tapFailed = Date.now();
+    return Response.error();
+  }
+}
+
+async function page(event) {
+  const req = event.request;
+  const saved = await savedCopy(req);
+  const net = fetch(req).then((res) => {
+    if (res.ok && !res.redirected) {
+      const copy = res.clone();
+      event.waitUntil(caches.open(PAGES).then((c) => c.put(req, copy)).then(() => trim(PAGES, 30)));
+    }
+    return res;
+  });
+  const known = Date.now() - tapFailed < 2000;
+  tapFailed = 0;
+  try {
+    const res = await within(net, known ? WAIT_KNOWN : saved ? WAIT_SAVED : WAIT);
+    badUntil = 0;
+    return res;
+  } catch {
+    if (saved) badUntil = Date.now() + 120000;
+    return saved || (await caches.match(HELP_PAGE)) || Response.error();
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // pages: network first, saved copy when offline
+  // pages: network first, then the saved copy, then "can't reach"
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            event.waitUntil(caches.open(PAGES).then((c) => c.put(req, copy)).then(() => trim(PAGES, 30)));
-          }
-          return res;
-        })
-        .catch(async () => (await caches.match(req)) || (await caches.match('/')) || Response.error()),
-    );
+    event.respondWith(page(event));
+    return;
+  }
+
+  if (req.headers.get('RSC')) {
+    event.respondWith(contents(req));
     return;
   }
 
