@@ -923,6 +923,8 @@ section:has(.sheet) { padding-bottom: 220px; }
 .install { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: #e6f9ff; }
 .install b { display: block; font: 400 21px/1.15 var(--display); }
 .install small { display: block; font-weight: 700; color: var(--mute); }
+.install.top { grid-template-columns: auto minmax(0, 1fr) auto auto; margin: 4px 0 18px; padding: 14px 14px 16px; }
+.install.top .sb-close { width: 44px; height: 44px; }
 .install small b { display: inline; font: inherit; font-weight: 900; color: var(--ink); }
 
 .tickets { grid-auto-flow: row dense; }
@@ -985,6 +987,8 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
   .teams { grid-template-columns: 1fr; }
   .install { grid-template-columns: auto minmax(0, 1fr); }
   .install .btn { grid-column: 1 / -1; }
+  .install.top { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .install.top .btn { grid-row: 2; }
   .hubstats-top .btn { margin-left: 0; }
 }
 

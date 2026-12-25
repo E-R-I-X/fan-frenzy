@@ -59,10 +59,11 @@ export default function Hub() {
               <HubDailies quizzes={dailyQuizzes()} />
             </div>
           </div>
+          <InstallApp place="top" />
           <HubQuizzes quizzes={quizzes} groups={GROUPS} />
           <div className="hubtop">
             <HubStats />
-            <InstallApp />
+            <InstallApp place="bottom" />
           </div>
           <VotePanel />
           <details className="features-more" id="about">
