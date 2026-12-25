@@ -388,3 +388,23 @@ export function Sprinkles({ talking = false }: { talking?: boolean }) {
     </svg>
   );
 }
+
+/** Sister Bea: a warm, sharp-eyed nun with a gold cross (hosts The Body quiz). */
+export function Bea({ talking = false }: { talking?: boolean }) {
+  return (
+    <svg className={`lumi bea${talking ? ' talking' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#0f211b" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M28 116c-2-22 4-36 14-42h36c10 6 16 20 14 42z" fill="#2b3a55"/>
+      <path d="M60 6C34 6 22 26 24 52c1 14-2 24-8 32 12 6 24 4 30-2h28c6 6 18 8 30 2-6-8-9-18-8-32C98 26 86 6 60 6z" fill="#2b3a55"/>
+      <path d="M60 17c-19 0-28 13-28 32 0 20 11 33 28 33s28-13 28-33c0-19-9-32-28-32z" fill="#fffaf0"/>
+      <path d="M60 30c-13 0-20 8-20 22 0 15 8 24 20 24s20-9 20-24c0-14-7-22-20-22z" fill="#c98a5e"/>
+      <path d="M38 82q22 16 44 0l4 12q-26 14-52 0z" fill="#fffaf0"/>
+      <path d="M49 43q4-3 7 0M64 43q4-3 7 0" fill="none" strokeWidth="2.6"/>
+      <g stroke="none"><circle cx="52" cy="53" r="4.4" fill="#0f211b"/><circle cx="68" cy="53" r="4.4" fill="#0f211b"/><circle cx="53.8" cy="51" r="1.7" fill="#fff"/><circle cx="69.8" cy="51" r="1.7" fill="#fff"/></g>
+      <path className="mouth" d="M53 63q7 7 14 0z" fill="#8f2f45" strokeWidth="2.2"/>
+      <g stroke="none" fill="#e4577c" opacity=".45"><circle cx="46" cy="61" r="3.6"/><circle cx="74" cy="61" r="3.6"/></g>
+      <path d="M60 98v16M54 103.5h12" stroke="#0f211b" strokeWidth="8"/><path d="M60 98v16M54 103.5h12" stroke="#ffd23f" strokeWidth="4"/>
+      </g>
+    </svg>
+  );
+}

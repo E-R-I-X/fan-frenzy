@@ -6,9 +6,10 @@ import { SETTLE_ROUNDS, categoryOf, playNowChoice } from '../lib/intro';
 const FAM: Record<string, string | undefined> = Object.fromEntries(QUIZ_LIST.map((q) => [q.id, q.family]));
 
 test('every quiz belongs to a welcome category', () => {
-  // the Harry Potter films have no welcome tile yet, so playing them doesn't steer Play now
+  // the Harry Potter films have no welcome tile yet, so playing them doesn't steer Play now;
+  // The Body is a show for adults, so it doesn't either
   const noTile = new Set(['harry-potter']);
-  for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '')) assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
+  for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '') && q.id !== 'the-body') assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
   assert.equal(categoryOf('harry-potter-goblet-of-fire', 'harry-potter'), null);
   assert.equal(categoryOf('iron-man-2', 'marvel'), 'marvel');
   assert.equal(categoryOf('henry-danger'), 'tv');

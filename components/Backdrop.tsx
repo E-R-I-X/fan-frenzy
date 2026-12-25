@@ -18,6 +18,7 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'paris') return <ParisSky />;
   if (theme === 'castle') return <CastleSky />;
   if (theme === 'upside') return <UpsideSky />;
+  if (theme === 'candle') return <CandleHall />;
   if (theme === 'sitter') return <SitterRoom />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
@@ -416,6 +417,35 @@ function SitterRoom() {
   return (
     <div className="sitter-bg" aria-hidden="true">
       <div className="sprinkles">{floaters(14, 6, 4, 16)}</div>
+    </div>
+  );
+}
+
+/** Candle theme: a dark green hall with coloured light from a tall window, and dust drifting in it. */
+function CandleHall() {
+  const c = ['#e4577c', '#ffb938', '#7cc7e8', '#8fd08a', '#b58be0'];
+  return (
+    <div className="candle-bg" aria-hidden="true">
+      <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="cdfade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity=".34" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <mask id="cdmask">
+            <rect width="400" height="560" fill="url(#cdfade)" />
+          </mask>
+        </defs>
+        {/* the window's coloured panes, thrown across the wall */}
+        <g mask="url(#cdmask)" transform="translate(-40 0) skewX(-8)">
+          {Array.from({ length: 11 }, (_, r) =>
+            Array.from({ length: 8 }, (_, k) => (
+              <path key={`${r}-${k}`} d={`M${k * 72 + (r % 2 ? 36 : 0)} ${r * 58 - 58}l33 55-33 55-33-55z`} fill={c[(r * 2 + k * 3) % 5]} />
+            )),
+          )}
+        </g>
+      </svg>
+      <div className="motes">{floaters(16, 3, 4, 20)}</div>
     </div>
   );
 }

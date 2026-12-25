@@ -785,3 +785,86 @@ export function SitterScene({ uid }: { uid: string }) {
     </svg>
   );
 }
+
+const PANES = ['#e4577c', '#ffb938', '#7cc7e8', '#8fd08a', '#b58be0'];
+
+/** One small moth, wings open. */
+export function MothMark({ x, y, k = 1, turn = 0 }: { x: number; y: number; k?: number; turn?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${k})`} stroke="#0f211b" strokeWidth="2.4" strokeLinejoin="round">
+      <path d="M0 0C-6-14-24-16-26-6c-1 7 8 11 14 9-7 4-9 12-3 13 7 1 13-7 15-16z" fill="#f3dfc0" />
+      <path d="M0 0c6-14 24-16 26-6 1 7-8 11-14 9 7 4 9 12 3 13-7 1-13-7-15-16z" fill="#f3dfc0" />
+      <circle cx="-16" cy="-5" r="2.6" fill="#e4577c" stroke="none" />
+      <circle cx="16" cy="-5" r="2.6" fill="#e4577c" stroke="none" />
+      <path d="M0-5v16" strokeWidth="5" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Candle (The Body): an old school hall on Halloween night, a coloured-glass window, candles, a pumpkin and moths. */
+export function CandleScene({ uid }: { uid: string }) {
+  const wall = `cdwall-${uid}`;
+  const glow = `cdglow-${uid}`;
+  const win = `cdwin-${uid}`;
+  const arch = 'M176 236V112a64 64 0 0 1 128 0v124z';
+  const candles = [
+    [40, 46],
+    [66, 70],
+    [92, 36],
+    [146, 30],
+    [334, 34],
+    [360, 58],
+  ];
+  return (
+    <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={wall} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0f2f27" />
+          <stop offset="1" stopColor="#24614b" />
+        </linearGradient>
+        <radialGradient id={glow}>
+          <stop offset="0" stopColor="#ffd98a" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={win}>
+          <path d={arch} />
+        </clipPath>
+      </defs>
+      <rect width="480" height="320" fill={`url(#${wall})`} />
+      <g fill="none" stroke="#0f2f27" strokeWidth="4" opacity=".55">
+        <path d="M24 0v262M108 0v262M372 0v262M456 0v262" />
+      </g>
+      <circle cx="240" cy="130" r="170" fill={`url(#${glow})`} opacity=".55" />
+      <path d="M160 246V112a80 80 0 0 1 160 0v134z" fill="#d8c296" stroke="#0f211b" strokeWidth="5" />
+      <g clipPath={`url(#${win})`}>
+        <rect x="170" y="40" width="140" height="200" fill="#20304e" />
+        {Array.from({ length: 7 }, (_, r) =>
+          Array.from({ length: 5 }, (_, c) => (
+            <path key={`${r}-${c}`} d={`M${176 + c * 32 + (r % 2 ? -16 : 0)} ${72 + r * 27}l16-27 16 27-16 27z`} fill={PANES[(r * 2 + c * 3) % 5]} opacity={(r + c) % 3 ? 0.95 : 0.75} stroke="#0f211b" strokeWidth="3" />
+          )),
+        )}
+        <circle cx="240" cy="112" r="31" fill="#fff3cf" stroke="#0f211b" strokeWidth="4" />
+        <path d="M252 92a22 22 0 1 0 0 40 26 26 0 0 1 0-40z" fill="#ffd98a" />
+      </g>
+      <path d={arch} fill="none" stroke="#0f211b" strokeWidth="5" />
+      <rect x="-6" y="262" width="492" height="64" fill="#5a3622" stroke="#0f211b" strokeWidth="5" />
+      <path d="M0 280h480" stroke="#7a4d31" strokeWidth="5" />
+      {candles.map(([x, h], i) => (
+        <g key={i}>
+          <circle cx={x} cy={252 - h} r="34" fill={`url(#${glow})`} />
+          <rect x={x - 9} y={262 - h} width="18" height={h} rx="3" fill={i % 2 ? '#fff3dc' : '#f3dfc0'} stroke="#0f211b" strokeWidth="3" />
+          <path d={`M${x} ${240 - h}c7 8 6 17 0 18-6-1-7-10 0-18z`} fill="#ffb938" stroke="#0f211b" strokeWidth="2.6" />
+        </g>
+      ))}
+      <g stroke="#0f211b" strokeWidth="4" strokeLinejoin="round">
+        <path d="M418 208c-2-12 4-18 12-20" fill="none" strokeWidth="7" strokeLinecap="round" />
+        <ellipse cx="420" cy="236" rx="40" ry="29" fill="#f58a2c" />
+        <path d="M404 212c-12 14-12 36 0 50M436 212c12 14 12 36 0 50" fill="none" strokeWidth="3" />
+        <path d="M400 230l10-9 6 11zM440 230l-10-9-6 11zM398 243q22 17 44 0l-7 1-4 5-5-5h-10l-4 5-5-5z" fill="#ffe08a" strokeWidth="2.6" />
+      </g>
+      <MothMark x={128} y={86} k={0.9} turn={-18} />
+      <MothMark x={352} y={74} k={1.1} turn={22} />
+      <MothMark x={398} y={140} k={0.7} turn={-10} />
+    </svg>
+  );
+}

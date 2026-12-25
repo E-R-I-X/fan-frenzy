@@ -189,6 +189,20 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --k3: #3bd16f;
   --k4: #3b9bff;
 }
+.app[data-theme='candle'] {
+  --ink: #0f211b;
+  --soft: #fbf1dc;
+  --mute: #46594f;
+  --card: #fffaf0;
+  --hi: #b8325a;
+  --medal: #ffe9b8;
+  --scene: #17453a;
+  --sprink: #0f211b;
+  --k1: #ff8aa6;
+  --k2: #ffc65c;
+  --k3: #9bd6f0;
+  --k4: #a5dca0;
+}
 .app[data-theme='sitter'] {
   --ink: #3a1530;
   --soft: #fff0f7;
@@ -238,6 +252,7 @@ body:has(.app[data-theme='stage']) { background: #3a0a1c; }
 body:has(.app[data-theme='lair']) { background: #0b2430; }
 body:has(.app[data-theme='castle']) { background: #1c1838; }
 body:has(.app[data-theme='upside']) { background: #1b0a14; }
+body:has(.app[data-theme='candle']) { background: #12352b; }
 body:has(.app[data-theme='sitter']) { background: #ff9cc8; }
 body:has(.app[data-theme='paris']) { background: #f6b3c0; }
 .app[data-theme='floodlit'] {
@@ -414,7 +429,7 @@ button, input { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 /* white on the dark quizzes' backdrops, where a dark ring can't be seen; back to dark on their white cards */
-.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'] { --focus: #fff; }
+.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'] { --focus: #fff; }
 .card > *, .setpanel > *, .sheet > * { --focus: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 h1, h2, h3 { margin: 0; letter-spacing: -0.01em; font-weight: 400; }
@@ -478,6 +493,9 @@ p { margin: 0 0 12px; }
 .castle-bg .towers { position: absolute; left: 0; bottom: 0; width: 100%; height: 30vh; }
 .candles span { position: absolute; bottom: -40px; border-radius: 2px; background: #fff4dc; box-shadow: 0 -10px 14px 2px rgba(255, 215, 122, 0.45); height: auto !important; aspect-ratio: 1 / 2.6; animation: rise linear infinite; opacity: 0.45; }
 .candles span::before { content: ''; position: absolute; left: 50%; top: -9px; width: 6px; height: 9px; margin-left: -3px; border-radius: 50% 50% 40% 40%; background: #ffb02e; }
+.candle-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 50% 8%, rgba(255, 217, 138, 0.35) 0, transparent 46%), linear-gradient(180deg, #0f2f27 0%, #1c5041 60%, #2a6b54 100%); }
+.candle-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.candle-bg .motes span { position: absolute; bottom: -20px; border-radius: 50%; background: #ffd98a; opacity: 0.6; animation: rise linear infinite; }
 .upside-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #0e0a1a 0%, #3a0c1e 55%, #8c1428 100%); }
 .spores span { position: absolute; bottom: -20px; border-radius: 50%; background: rgba(255, 240, 240, 0.55); animation: rise linear infinite; }
 .upside-bg .bulbs { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-bottom: 2px solid #1a1020; border-radius: 0 0 50% 50% / 0 0 30px 30px; }

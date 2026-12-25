@@ -21,6 +21,7 @@ const COLOURS: Record<ThemeId | 'hub', { bg: string; ink: string }> = {
   cosmic: { bg: '#2a1463', ink: '#1b1033' },
   stage: { bg: '#5c0f2a', ink: '#2a0f1a' },
   castle: { bg: '#2a2160', ink: '#120f26' },
+  candle: { bg: '#17453a', ink: '#0f211b' },
   upside: { bg: '#3a0c1e', ink: '#0d0812' },
   sitter: { bg: '#ff8fc0', ink: '#3a1530' },
   lair: { bg: '#0f3a4a', ink: '#0d1b24' },

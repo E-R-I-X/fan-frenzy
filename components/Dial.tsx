@@ -430,3 +430,17 @@ export function Cupcake(props: DialProps) {
     />
   );
 }
+
+/** Candle theme: a round window of coloured glass. */
+export function RoseWindow(props: DialProps) {
+  const ink = '#0f211b';
+  const c = ['#e4577c', '#ffb938', '#7cc7e8', '#8fd08a', '#b58be0'];
+  const panes = Array.from({ length: 15 }, (_, i) => {
+    const a = at(i * 24 - 12, 82);
+    const b = at(i * 24 + 12, 82);
+    const d = at(i * 24 + 12, 62);
+    const e = at(i * 24 - 12, 62);
+    return <path key={i} d={`M${a.x} ${a.y}A82 82 0 0 1 ${b.x} ${b.y}L${d.x} ${d.y}A62 62 0 0 0 ${e.x} ${e.y}z`} fill={c[i % 5]} stroke={ink} strokeWidth="3" strokeLinejoin="round" />;
+  });
+  return <Dial {...props} look={{ id: 'rose', ink, rim: '#d8c296', face: ['#fff6df', '#f3dfc0'], trim: <>{panes}</> }} />;
+}
