@@ -19,7 +19,7 @@ test('a film still in cinemas is only played by people who choose it', () => {
     assert.ok(!PLAY_NOW.some((q) => q.id === s.id), `${s.name} is offered by Play now`);
     assert.ok(!Object.values(INTRO_QUIZZES).some((ids) => ids.includes(s.id)), `${s.name} is offered on the welcome screen`);
   }
-  assert.match(read('components/MixApp.tsx'), /EVERYTHING = SHOWS\.filter\(\(s\) => !s\.spoilers\)/);
+  assert.match(read('components/MixApp.tsx'), /everything = useMemo\(\(\) => quizzes\.filter\(\(s\) => !s\.spoilers\)/);
 });
 
 test('its page says so before Play, and nothing on the page gives the ending away', () => {

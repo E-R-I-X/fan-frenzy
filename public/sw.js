@@ -1,5 +1,6 @@
-// Fan Frenzy's offline helper. Pages always come from the network when there is one (so a new
-// version shows straight away) and fall back to the last copy of that page when they can't be loaded.
+// Fan Frenzy's offline helper. Pages come from the network when it answers quickly (so a new version shows
+// straight away). When it's slow, a page opened in the last few days opens from its saved copy after a moment, and
+// the newest version is fetched behind it for next time. The same copy is used when a page can't be loaded at all.
 // A page with no saved copy shows cant-reach.html: some mobile networks block the site's servers, and
 // showing the saved home page instead made every tap look broken. The site's own
 // scripts and styles have unique names, so they're kept once fetched. Nothing else is touched.
@@ -12,6 +13,9 @@ const HELP_PAGE = '/cant-reach.html';
 const WAIT = 8000;
 /** With a saved copy of the page to show, there's less reason to wait. */
 const WAIT_SAVED = 5000;
+/** With a saved copy that's recent and complete, a slow network gets only this long before the copy is shown. */
+const HEAD_START = 700;
+const RECENT = 3 * 86400000;
 /** Once a tap has already waited in vain, or a saved copy has just been shown, the network is known to be bad. */
 const WAIT_KNOWN = 3000;
 let badUntil = 0; // a saved copy was shown not long ago
@@ -20,7 +24,7 @@ let tapFailed = 0; // when a tap on a link last got no answer
 self.addEventListener('install', (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(PAGES).then((c) => c.add('/')).catch(() => {}),
+      fetch('/').then((res) => (res.ok ? keep('/', res) : null)).catch(() => {}),
       caches.open(HELP).then((c) => c.add(new Request(HELP_PAGE, { cache: 'reload' }))).catch(() => {}),
     ]),
   );
@@ -40,6 +44,40 @@ async function trim(name, max) {
   const c = await caches.open(name);
   const keys = await c.keys();
   for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
+}
+
+/** The scripts, styles and fonts a page needs, read from the page itself. */
+function partsOf(html) {
+  // very old browsers' extra script is left out: phones that can run this file never fetch it
+  const page = html.replace(/<script[^>]*nomodule[^>]*>/gi, '');
+  return [...new Set(page.match(/\/_next\/static\/[\w./~-]+\.(?:js|css|woff2)/g) || [])];
+}
+
+/** Saves a page and everything it needs, so the copy still works after the site has been updated. */
+async function keep(req, res) {
+  const html = await res.clone().text();
+  await (await caches.open(PAGES)).put(req, res);
+  await trim(PAGES, 30);
+  const assets = await caches.open(ASSETS);
+  await Promise.all(
+    partsOf(html).map(async (url) => {
+      if (await assets.match(url)) return;
+      // the page has just loaded these, so they nearly always come from the browser's own store, not the network
+      const part = await fetch(url).catch(() => null);
+      if (part && part.ok) await assets.put(url, part);
+    }),
+  );
+  await trim(ASSETS, 300);
+}
+
+/** Whether a saved copy is good enough to show without waiting long for the network. */
+async function ready(saved) {
+  const at = Date.parse(saved.headers.get('date') || '');
+  if (!at || Date.now() - at > RECENT) return false;
+  const parts = partsOf(await saved.clone().text());
+  if (!parts.length) return false;
+  const assets = await caches.open(ASSETS);
+  return (await Promise.all(parts.map((url) => assets.match(url)))).every(Boolean);
 }
 
 /** The saved copy of a page. `?play=10` and the like are read in the browser, so the plain page will do. */
@@ -70,22 +108,24 @@ async function contents(req) {
 
 async function page(event) {
   const req = event.request;
-  const saved = await savedCopy(req);
   const net = fetch(req).then((res) => {
-    if (res.ok && !res.redirected) {
-      const copy = res.clone();
-      event.waitUntil(caches.open(PAGES).then((c) => c.put(req, copy)).then(() => trim(PAGES, 30)));
-    }
+    if (res.ok && !res.redirected) event.waitUntil(keep(req, res.clone()).catch(() => {}));
     return res;
   });
+  net.catch(() => {}); // handled below
+  const saved = await savedCopy(req);
   const known = Date.now() - tapFailed < 2000;
   tapFailed = 0;
+  const quick = saved && !known && (await ready(saved));
   try {
-    const res = await within(net, known ? WAIT_KNOWN : saved ? WAIT_SAVED : WAIT);
+    const res = await within(net, known ? WAIT_KNOWN : quick ? HEAD_START : saved ? WAIT_SAVED : WAIT);
     badUntil = 0;
     return res;
   } catch {
-    if (saved) badUntil = Date.now() + 120000;
+    if (quick) {
+      // slow, or really not there? Find out behind the page, so later taps know how long to wait
+      event.waitUntil(within(net, WAIT_SAVED).then(() => (badUntil = 0), () => (badUntil = Date.now() + 120000)));
+    } else if (saved) badUntil = Date.now() + 120000;
     return saved || (await caches.match(HELP_PAGE)) || Response.error();
   }
 }
@@ -116,7 +156,7 @@ self.addEventListener('fetch', (event) => {
           fetch(req).then((res) => {
             if (res.ok) {
               const copy = res.clone();
-              event.waitUntil(caches.open(ASSETS).then((c) => c.put(req, copy)).then(() => trim(ASSETS, 200)));
+              event.waitUntil(caches.open(ASSETS).then((c) => c.put(req, copy)).then(() => trim(ASSETS, 300)));
             }
             return res;
           }),

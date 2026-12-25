@@ -4,7 +4,7 @@ Trivia for cartoon, movie, TV and football fans.
 
 - **Nine shows:** **SpongeBob SquarePants**, **Avatar: The Last Airbender**, **Attack on Titan**, **The Vampire Diaries**, **Game Shakers**, **The Thundermans**, **Victorious**, **Henry Danger** and **Miraculous**. Each has between about 240 and 530 questions, written episode by episode, all from the shows themselves (no spin-offs).
 - **Marvel movies:** one quiz per film, all in one **Marvel Movies** folder (**/marvel**) with a shared **Marvel daily**, hosted by Spark (an original little star in a mask and cape) in a new cosmic theme. All 64 films are live: the 23 of **The Infinity Saga**, the 16 of **The Multiverse Saga** (up to **Avengers: Doomsday**, 2026), the 12 **X-Men and Deadpool** films, the 10 **Spider-Man and Venom** films (Raimi, Amazing, Venom and the Spider-Verse), and the 3 Fox **Fantastic Four** films. Each has 40+ questions, all from the films themselves. Films made before the MCU carry their year in the title (Spider-Man (2002), Fantastic Four (2005) and (2015)) so they're never confused with newer ones.
-- **The Body:** Season 1 of the Netflix series (84 questions), hosted by Sister Bea in a candlelit green theme. The show is for adults, so the quiz keeps to its people, places, dance team and story: `tests/v49.test.ts` checks for unsuitable words and for jokes about faith. It's only played by people who choose it (not in Play now or the welcome screen), and it has no daily until it has 240 questions.
+- **The Body:** Season 1 of the Netflix series (127 questions), hosted by Sister Bea in a candlelit green theme. Questions are about the story only, never who made it, who acts in it or where it streams (`tests/v50.test.ts`). The show is for adults, so the quiz keeps to its clean side: `tests/v49.test.ts` checks for unsuitable words and for jokes about faith. It's only played by people who choose it (not in Play now or the welcome screen), and it has no daily until it has 240 questions.
 - **Barbie movies:** 34 quizzes, one for each classic Barbie film from **The Nutcracker** (2001) to **Video Game Hero** (2017), about 1,400 questions in all (40 or more per film), all from the films themselves. The Netflix specials (Dolphin Magic onward), the Barbie Diaries and the 2023 live-action film aren't included. The 34 share one **Barbie daily challenge**, drawn from every film. Because one film has about 40 questions, a film's longest round is 20; if a longer round is picked in the settings, the film plays its longest instead.
 - **Football:** ten quizzes, about 1,300 hand-written questions in all, for fans rather than beginners: headline matches (who scored the winner, who was sent off, who missed the penalty), transfers, academies, grounds, coaches and records, checked against the record books up to the end of the 2025–26 season and the 2026 World Cup:
   - **Premier League** (with the FA Cup), **La Liga**, **Serie A**, **Bundesliga**, **Ligue 1** and the **NPFL** (Nigeria Premier Football League)
@@ -23,7 +23,7 @@ Trivia for cartoon, movie, TV and football fans.
   - A quiz on its own gets a daily challenge once it has at least 240 questions, so small quizzes don't repeat their daily too soon.
 - **Leaderboards fill themselves:** when you finish a round, your score goes on the leaderboard without a form. A daily always goes up; a solo or survival round goes up only when it beats your best on that board, and each player shows once per board (with their best). Players who haven't picked a name get a fun one made for them ("Coral Captain 42"), with **change name** right there. Changing your name changes it on your past scores too. A **Show me on leaderboards** switch on the profile page (on by default) turns this off and brings back the **Post score** form. Made-up names aren't sent to the voice recorder; a name a player types themselves still is.
 - **Survival:** keep answering until you get three wrong. The questions get harder as you go. It has its own leaderboard. **Mixed survival** on the `/mix` page does the same with any quizzes you pick.
-- **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question.
+- **Mixed rounds** (`/mix`): pick any quizzes, and each question is asked and read by its own show's host. The scenery changes with every question. The page only lists the quizzes: a round fetches the ones it needs (up to 12, a different handful each time) as small files from `/quizzes/<id>.json`.
 - **Live battles:**
   - Create a room, share the link, and everyone answers the same question at once. The fastest right answer earns a bonus.
   - The battle's host picks how many questions (5 to 30), and the quiz host calls out players by name.
@@ -247,6 +247,7 @@ app/
   [show]/page.tsx       one page per quiz, e.g. /spongebob, /premier-league, /barbie-swan-lake
   football/, barbie/    the family pages (/football, /barbie)
   mix/page.tsx          mixed rounds
+  quizzes/[file]/       one quiz as a small file, for mixed rounds
   manifest.ts           lets phones install the site like an app (icons in public/icons)
   globals.css           all styles, including each show's theme
 components/
@@ -280,7 +281,7 @@ lib/
   online.ts, supabase.ts  leaderboards, crowd stats and saved player names
 scripts/voice/          lists and records the host lines and players' names (run by GitHub Actions)
 scripts/football/       the hand-written football questions (comps/ and new/) and the script that checks and builds them (build.ts)
-public/sw.js            small offline helper: pages load from the network and fall back to the last copy offline
+public/sw.js            small offline helper: a page opens from its saved copy when the network takes over 0.7 s, and updates behind it
 public/voice/           the recordings (added by GitHub Actions)
 voice-data/             players' names to record (kept up to date by GitHub Actions) and the blocked-names list
 supabase/schema.sql     database tables, security rules and functions (everything, for a new project)

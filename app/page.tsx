@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import AboutOpener from '@/components/AboutOpener';
 import Backdrop from '@/components/Backdrop';
+import EmailLink from '@/components/EmailLink';
 import HubDailies from '@/components/HubDailies';
 import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
 import HubStats from '@/components/HubStats';
@@ -32,7 +33,7 @@ function withEmailLink(text: string): ReactNode {
   return (
     <>
       {before}
-      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      <EmailLink user={CONTACT_EMAIL.split('@')[0]} host={CONTACT_EMAIL.split('@')[1]} />
       {after}
     </>
   );

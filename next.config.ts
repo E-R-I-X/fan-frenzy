@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       },
       { source: '/voice/:voice/:file*.mp3', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       { source: '/voice/:voice/index.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=300' }] },
+      // a quiz's questions for mixed rounds: kept for an hour, and usable for a week while a new copy is fetched
+      { source: '/quizzes/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=604800' }, { key: 'X-Robots-Tag', value: 'noindex' }] },
       // the offline helper must always be checked for updates
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
     ];

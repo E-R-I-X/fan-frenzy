@@ -15,7 +15,7 @@ test('the whole Supabase kit only loads with battles and Google sign-in', () => 
 });
 
 test('battles, leaderboards and challenge pages load when opened; results are always there', () => {
-  const files = readdirSync(new URL('../components', import.meta.url)).filter((f) => f.endsWith('.tsx') && f !== 'Later.tsx');
+  const files = readdirSync(new URL('../components', import.meta.url)).filter((f) => f.endsWith('.tsx') && !['Later.tsx', 'MixBattle.tsx'].includes(f)); // MixBattle is itself loaded when opened
   for (const f of files) assert.doesNotMatch(read(`components/${f}`), /^import (?!type)[^;]*from '\.\/(Battle|Leaderboard)';/m, f);
   assert.match(read('components/ShowApp.tsx'), /import Results from '\.\/Results'/);
 });
