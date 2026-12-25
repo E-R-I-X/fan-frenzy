@@ -2,6 +2,7 @@
 // daily they share. It's drawn on the server, so the page doesn't download any questions.
 import Link from 'next/link';
 import Backdrop from './Backdrop';
+import FamilyBrowse from './FamilyBrowse';
 import FamilyDaily from './FamilyDaily';
 import { BackIcon } from './Icons';
 import JsonLd from './JsonLd';
@@ -59,7 +60,20 @@ export default function FamilyPage({ id }: { id: string }) {
             <p>{info.intro}</p>
           </div>
           <FamilyDaily family={info.id} word={info.word} from={info.dailyFrom} first={members[0]?.id ?? ''} />
-          {sections.map((sec) => (
+          {info.sections ? (
+            <FamilyBrowse
+              family={id}
+              placeholder={`Search ${members.length} films`}
+              groups={sections.map((sec) => ({
+                title: sec.title,
+                chip: sec.chip ?? sec.title,
+                items: sec.ids.map((sid) => {
+                  const c = info.cards?.[sid];
+                  return { id: sid, words: `${byId.get(sid)!.name} ${c?.short ?? ''} ${c?.note ?? ''}`, card: card(sid) };
+                }),
+              }))}
+            />
+          ) : sections.map((sec) => (
             <section key={sec.title || 'all'} className="fam-section" aria-label={sec.title || info.name}>
               {sec.title ? <h2 className="fam-title">{sec.title}</h2> : null}
               <div className="tickets mini">{sec.ids.map(card)}</div>

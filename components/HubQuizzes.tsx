@@ -4,18 +4,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import ShowScene from './ShowScene';
+import { fold } from '@/lib/fold';
 import { foldFamilies, isFolder, type QuizCard } from '@/lib/hublist';
 import type { Group } from '@/lib/shows';
 
 export type { QuizCard };
-
-const fold = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
 
 export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; groups: Group[] }) {
   const [query, setQuery] = useState('');

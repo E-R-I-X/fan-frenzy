@@ -1732,3 +1732,15 @@ html[data-welcome] body { overflow: hidden; }
 .socials li svg { width: 22px; height: 22px; }
 
 .later { text-align: center; font-weight: 800; }
+
+/* ===================== v48: finding a film on a big family page ===================== */
+.fam-browse .finder { margin-bottom: 6px; }
+.fam-browse .finder.stuck { background: #1b1140; }
+.app[data-theme='dream'] .fam-browse .finder.stuck { background: #ffc4dd; }
+.app[data-theme='cosmic'] .fam-browse .groupchips button[aria-pressed='true'] { background: var(--sun); color: var(--ink); }
+.fam-browse .groupchips { margin-right: -16px; padding-right: 28px; }
+.fam-browse .fam-section { margin-top: 10px; }
+/* a hidden ticket stays in the page for search engines */
+.fam-browse .cell { display: grid; }
+.fam-browse .cell[hidden] { display: none; }
+.fam-more { display: block; width: 100%; max-width: 420px; margin: 20px auto 4px; }

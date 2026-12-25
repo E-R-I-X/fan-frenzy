@@ -6,6 +6,8 @@ import type { ThemeId } from './types';
 
 export interface FamilySection {
   title: string;
+  /** On its chip, when the title is long. */
+  chip?: string;
   ids: string[];
 }
 
@@ -99,10 +101,10 @@ export const FAMILIES: FamilyInfo[] = [
     intro: "A quiz for every film. Pick a favourite, or take today's Barbie daily: 10 questions from all of them.",
     dailyFrom: 'from every film',
     sections: [
-      { title: 'Fairy tales and ballets', ids: ['barbie-nutcracker', 'barbie-rapunzel', 'barbie-swan-lake', 'barbie-princess-and-the-pauper', 'barbie-magic-of-pegasus', 'barbie-12-dancing-princesses', 'barbie-island-princess', 'barbie-diamond-castle', 'barbie-christmas-carol', 'barbie-three-musketeers'] },
-      { title: 'Fairies and mermaids', ids: ['barbie-fairytopia', 'barbie-mermaidia', 'barbie-magic-of-the-rainbow', 'barbie-mariposa', 'barbie-thumbelina', 'barbie-mermaid-tale', 'barbie-fairy-secret', 'barbie-mermaid-tale-2', 'barbie-mariposa-fairy-princess', 'barbie-pearl-princess'] },
-      { title: 'Modern princesses', ids: ['barbie-fashion-fairytale', 'barbie-princess-charm-school', 'barbie-princess-and-the-popstar', 'barbie-pink-shoes', 'barbie-secret-door', 'barbie-princess-power', 'barbie-rock-n-royals'] },
-      { title: 'Barbie and her sisters', ids: ['barbie-perfect-christmas', 'barbie-pony-tale', 'barbie-great-puppy-adventure', 'barbie-spy-squad', 'barbie-star-light-adventure', 'barbie-puppy-chase', 'barbie-video-game-hero'] },
+      { title: 'Fairy tales and ballets', chip: 'Fairy tales', ids: ['barbie-nutcracker', 'barbie-rapunzel', 'barbie-swan-lake', 'barbie-princess-and-the-pauper', 'barbie-magic-of-pegasus', 'barbie-12-dancing-princesses', 'barbie-island-princess', 'barbie-diamond-castle', 'barbie-christmas-carol', 'barbie-three-musketeers'] },
+      { title: 'Fairies and mermaids', chip: 'Fairies', ids: ['barbie-fairytopia', 'barbie-mermaidia', 'barbie-magic-of-the-rainbow', 'barbie-mariposa', 'barbie-thumbelina', 'barbie-mermaid-tale', 'barbie-fairy-secret', 'barbie-mermaid-tale-2', 'barbie-mariposa-fairy-princess', 'barbie-pearl-princess'] },
+      { title: 'Modern princesses', chip: 'Princesses', ids: ['barbie-fashion-fairytale', 'barbie-princess-charm-school', 'barbie-princess-and-the-popstar', 'barbie-pink-shoes', 'barbie-secret-door', 'barbie-princess-power', 'barbie-rock-n-royals'] },
+      { title: 'Barbie and her sisters', chip: 'Sisters', ids: ['barbie-perfect-christmas', 'barbie-pony-tale', 'barbie-great-puppy-adventure', 'barbie-spy-squad', 'barbie-star-light-adventure', 'barbie-puppy-chase', 'barbie-video-game-hero'] },
     ],
     cards: BARBIE_CARDS,
     foot: 'Fan Frenzy is an unofficial fan trivia game. It is not affiliated with Mattel or the Barbie brand.',
@@ -195,10 +197,10 @@ const MARVEL: FamilyInfo = {
   intro: 'A quiz for every Marvel movie, easy to expert and all from the films themselves. One Marvel daily challenge, drawn from every film.',
   dailyFrom: 'from every film',
   sections: [
-      { title: "The Infinity Saga", ids: ['iron-man', 'incredible-hulk', 'iron-man-2', 'thor', 'captain-america-the-first-avenger', 'the-avengers', 'iron-man-3', 'thor-the-dark-world', 'captain-america-the-winter-soldier', 'guardians-of-the-galaxy', 'avengers-age-of-ultron', 'ant-man', 'captain-america-civil-war', 'doctor-strange', 'guardians-of-the-galaxy-vol-2', 'spider-man-homecoming', 'thor-ragnarok', 'black-panther', 'avengers-infinity-war', 'ant-man-and-the-wasp', 'captain-marvel', 'avengers-endgame', 'spider-man-far-from-home'] },
-      { title: "The Multiverse Saga", ids: ['black-widow', 'shang-chi', 'eternals', 'spider-man-no-way-home', 'doctor-strange-multiverse-of-madness', 'thor-love-and-thunder', 'black-panther-wakanda-forever', 'ant-man-quantumania', 'guardians-of-the-galaxy-vol-3', 'the-marvels', 'deadpool-and-wolverine', 'captain-america-brave-new-world', 'thunderbolts', 'fantastic-four-first-steps', 'spider-man-brand-new-day', 'avengers-doomsday'] },
-      { title: "X-Men and Deadpool", ids: ['x-men', 'x2', 'x-men-the-last-stand', 'x-men-origins-wolverine', 'x-men-first-class', 'the-wolverine', 'x-men-days-of-future-past', 'deadpool', 'x-men-apocalypse', 'logan', 'deadpool-2', 'dark-phoenix'] },
-      { title: "Spider-Man and Venom", ids: ['spider-man-2002', 'spider-man-2', 'spider-man-3', 'the-amazing-spider-man', 'the-amazing-spider-man-2', 'venom', 'spider-man-into-the-spider-verse', 'venom-let-there-be-carnage', 'spider-man-across-the-spider-verse', 'venom-the-last-dance'] },
+      { title: "The Infinity Saga", chip: "Infinity Saga", ids: ['iron-man', 'incredible-hulk', 'iron-man-2', 'thor', 'captain-america-the-first-avenger', 'the-avengers', 'iron-man-3', 'thor-the-dark-world', 'captain-america-the-winter-soldier', 'guardians-of-the-galaxy', 'avengers-age-of-ultron', 'ant-man', 'captain-america-civil-war', 'doctor-strange', 'guardians-of-the-galaxy-vol-2', 'spider-man-homecoming', 'thor-ragnarok', 'black-panther', 'avengers-infinity-war', 'ant-man-and-the-wasp', 'captain-marvel', 'avengers-endgame', 'spider-man-far-from-home'] },
+      { title: "The Multiverse Saga", chip: "Multiverse Saga", ids: ['black-widow', 'shang-chi', 'eternals', 'spider-man-no-way-home', 'doctor-strange-multiverse-of-madness', 'thor-love-and-thunder', 'black-panther-wakanda-forever', 'ant-man-quantumania', 'guardians-of-the-galaxy-vol-3', 'the-marvels', 'deadpool-and-wolverine', 'captain-america-brave-new-world', 'thunderbolts', 'fantastic-four-first-steps', 'spider-man-brand-new-day', 'avengers-doomsday'] },
+      { title: "X-Men and Deadpool", chip: "X-Men", ids: ['x-men', 'x2', 'x-men-the-last-stand', 'x-men-origins-wolverine', 'x-men-first-class', 'the-wolverine', 'x-men-days-of-future-past', 'deadpool', 'x-men-apocalypse', 'logan', 'deadpool-2', 'dark-phoenix'] },
+      { title: "Spider-Man and Venom", chip: "Spider-Man", ids: ['spider-man-2002', 'spider-man-2', 'spider-man-3', 'the-amazing-spider-man', 'the-amazing-spider-man-2', 'venom', 'spider-man-into-the-spider-verse', 'venom-let-there-be-carnage', 'spider-man-across-the-spider-verse', 'venom-the-last-dance'] },
       { title: "Fantastic Four", ids: ['fantastic-four-2005', 'fantastic-four-rise-of-the-silver-surfer', 'fantastic-four-2015'] },
   ],
   cards: MARVEL_CARDS,
