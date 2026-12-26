@@ -6,10 +6,11 @@ import { getShow } from '../lib/shows';
 import { cleanSrc, captureSource, source } from '../lib/source';
 import { roundLength } from '../lib/scoring';
 
-test('Play now takes turns between four popular quizzes, one a day', () => {
-  const seen = ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14'].map((d) => playNowFor(d).id);
-  assert.equal(new Set(seen).size, 4);
-  assert.equal(playNowFor('2026-12-15').id, seen[0]);
+test('Play now takes turns between popular quizzes, one a day', () => {
+  const days = Array.from({ length: PLAY_NOW.length + 1 }, (_, i) => new Date(Date.UTC(2026, 11, 11 + i)).toISOString().slice(0, 10));
+  const seen = days.map((d) => playNowFor(d).id);
+  assert.equal(new Set(seen).size, PLAY_NOW.length);
+  assert.equal(seen.at(-1), seen[0]);
   for (const q of PLAY_NOW) assert.ok(getShow(q.id), `${q.id} is a real quiz`);
 });
 

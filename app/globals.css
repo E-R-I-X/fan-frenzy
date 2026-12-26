@@ -1766,3 +1766,29 @@ html[data-welcome] body { overflow: hidden; }
 .fam-browse .cell { display: grid; }
 .fam-browse .cell[hidden] { display: none; }
 .fam-more { display: block; width: 100%; max-width: 420px; margin: 20px auto 4px; }
+
+/* ---------- "Big right now" (components/HotRow.tsx) ---------- */
+.hot { margin: 4px 0 22px; text-align: left; }
+.hot .sub { margin: 0 0 8px; font-size: 24px; }
+.hotgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 12px; }
+.hotone { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); color: var(--ink); text-decoration: none; }
+.hotone b { display: block; font: 400 17px/1.08 var(--display); }
+.hotone small { display: block; margin-top: 2px; font-weight: 800; font-size: 12.5px; color: var(--mute); }
+.hotart { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
+.hotart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 379px) {
+  .hotone { gap: 8px; padding: 8px; }
+  .hotone b { font-size: 15.5px; }
+  .hotone small { font-size: 12px; }
+  .hotart { width: 36px; height: 36px; }
+}
+.foot a { color: inherit; }
+
+/* ---------- the privacy page ---------- */
+.privacy { margin-top: 14px; text-align: left; }
+.privacy h2 { margin: 24px 0 6px; font: 400 21px/1.15 var(--display); }
+.privacy p, .privacy li { font-weight: 700; line-height: 1.5; }
+.privacy ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.privacy a { color: inherit; font-weight: 900; overflow-wrap: anywhere; }
+.privacy .nickname-tip { margin: 12px 0 0; padding: 12px 14px; background: #fff7d1; border: 2.5px solid var(--ink); border-radius: 14px; }
+.privacy .small { margin-top: 24px; font-size: 14px; color: var(--mute); }

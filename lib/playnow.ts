@@ -8,6 +8,8 @@ export const PLAY_NOW: { id: string; name: string }[] = [
   { id: 'game-shakers', name: 'Game Shakers' },
   { id: 'avatar', name: 'Avatar' },
   { id: 'attack-on-titan', name: 'Attack on Titan' },
+  { id: 'premier-league', name: 'Premier League' },
+  { id: 'harry-potter-philosophers-stone', name: "Philosopher's Stone" },
 ];
 
 /** The day's quiz for the Play now button (days are UTC, like the daily challenge). */

@@ -24,18 +24,6 @@ export async function crowdStats(show: string, qid: string): Promise<Record<stri
   return out;
 }
 
-/** Saves a player's name so GitHub can record the hosts saying it (see scripts/voice/names.ts). */
-export async function rememberName(name: string): Promise<void> {
-  const sb = supabase();
-  const n = name.replace(/\s+/g, ' ').trim().slice(0, 20);
-  if (!sb || !n) return;
-  try {
-    await sb.rpc('remember_name', { p_name: n });
-  } catch {
-    /* names are a nice extra; never break the game over them */
-  }
-}
-
 export async function postScore(entry: {
   show: string;
   mode: Mode;
@@ -51,7 +39,6 @@ export async function postScore(entry: {
 }): Promise<boolean> {
   const sb = supabase();
   if (!sb || entry.kind === 'challenge') return false;
-  if (!entry.autoName) void rememberName(entry.name);
   // checked in the database (supabase/v21.sql): it's really this player, and the score is one the game can give
   const me = getProfile();
   const { data, error } = await sb.rpc('post_score', {

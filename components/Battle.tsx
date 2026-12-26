@@ -20,7 +20,7 @@ import { avatarColor, getProfile, queueSync } from '@/lib/profile';
 import { eligible, fillLevels, fitLength, mixRound, qid, roundCap } from '@/lib/deck';
 import { burst } from '@/lib/fx';
 import { fitting, line, leadLine } from '@/lib/host';
-import { recordAnswer, rememberName } from '@/lib/online';
+import { recordAnswer } from '@/lib/online';
 import { randomId, shuffle } from '@/lib/random';
 import { battlePoints, ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
@@ -556,7 +556,6 @@ export default function Battle({
     }
     if (!resume) {
       updateSettings({ name });
-      void rememberName(name);
       s.hostSeen = asHost;
       s.phase = 'connecting';
       logEvent(asHost ? 'battle_host' : 'battle_join', { show: room });

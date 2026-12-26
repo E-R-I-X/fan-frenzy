@@ -394,7 +394,7 @@ export default function ShowMenu({
             </li>
           </ul>
           <p className="disclaimer">
-            Fan Frenzy is an unofficial fan game, not linked to the shows, studios or leagues it covers. <Link href="/#about">About Fan Frenzy</Link>
+            Fan Frenzy is an unofficial fan game, not linked to the shows, studios or leagues it covers. <Link href="/#about">About Fan Frenzy</Link> · <Link prefetch={false} href="/privacy">Privacy</Link>
           </p>
         </div>
       </div>

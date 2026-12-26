@@ -10,10 +10,8 @@ create table if not exists public.player_names (
 alter table public.player_names enable row level security;
 
 drop policy if exists "Anyone can read player names" on public.player_names;
-create policy "Anyone can read player names" on public.player_names
-  for select using (true);
-
-grant select on public.player_names to anon, authenticated;
+-- private since v23: visitors can't read it
+revoke all on public.player_names from anon, authenticated;
 
 -- Players can't write to player_names directly; this function adds one tidy name at a time.
 create or replace function public.remember_name(p_name text)

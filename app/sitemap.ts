@@ -13,5 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/harry-potter`, changeFrequency: 'daily', priority: 0.9 },
     ...SHOWS.map((s) => ({ url: `${SITE_URL}/${s.id}`, changeFrequency: 'daily' as const, priority: 0.8 })),
     { url: `${SITE_URL}/mix`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
   ];
 }

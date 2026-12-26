@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import AboutOpener from '@/components/AboutOpener';
 import Backdrop from '@/components/Backdrop';
 import EmailLink from '@/components/EmailLink';
+import HotRow from '@/components/HotRow';
 import HubDailies from '@/components/HubDailies';
 import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
 import HubStats from '@/components/HubStats';
@@ -13,6 +14,7 @@ import SiteHeader from '@/components/SiteHeader';
 import VotePanel from '@/components/VotePanel';
 import Welcome from '@/components/Welcome';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { dailyQuizzes } from '@/lib/dailylist';
 import { CONTACT_EMAIL, HOME_FAQ } from '@/lib/homefaq';
 import { homeData } from '@/lib/jsonld';
@@ -60,6 +62,7 @@ export default function Hub() {
             </div>
           </div>
           <InstallApp place="top" />
+          <HotRow />
           <HubQuizzes quizzes={quizzes} groups={GROUPS} />
           <div className="hubtop">
             <HubStats />
@@ -104,7 +107,7 @@ export default function Hub() {
           </details>
           <AboutOpener />
           <Socials />
-          <p className="foot">Fan Frenzy is an unofficial fan trivia game. It is not affiliated with the shows, studios or leagues mentioned.</p>
+          <p className="foot">Fan Frenzy is an unofficial fan trivia game. It is not affiliated with the shows, studios or leagues mentioned. <Link prefetch={false} href="/privacy">Privacy</Link></p>
         </div>
       </main>
     </div>
