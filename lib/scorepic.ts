@@ -74,13 +74,28 @@ function svgImage(svg: string): Promise<HTMLImageElement> {
   });
 }
 
+/** The first font in a list like "'Lilita One', 'Lilita One Fallback'". */
+export const firstFont = (list: string): string => list.split(',')[0].trim();
+
+/**
+ * Waits for one of the site's fonts. Only the first in its list: the backup next/font adds is Arial from the device, which
+ * most Android phones don't have, and asking for a missing one is an error. A slow font never stops the picture either.
+ */
+async function fontReady(weight: number, list: string): Promise<void> {
+  try {
+    await Promise.race([document.fonts.load(`${weight} 60px ${firstFont(list)}`), new Promise((ok) => setTimeout(ok, 4000))]);
+  } catch {
+    /* drawn in whatever font is there */
+  }
+}
+
 export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: string; host: string }): Promise<Blob> {
   const { ink, hi, bg, display, text } = look;
   const [scene, host] = await Promise.all([
     svgImage(art.scene),
     svgImage(art.host),
-    document.fonts.load(`400 92px ${display}`),
-    document.fonts.load(`900 46px ${text}`),
+    fontReady(400, display),
+    fontReady(900, text),
   ]);
   const cv = document.createElement('canvas');
   cv.width = PIC.w;

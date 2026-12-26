@@ -14,8 +14,6 @@ test('every "Big right now" quiz opens a real page and drops off after its last 
     assert.ok(hotNow(h.until).includes(h));
   }
   assert.equal(hotNow('2999-01-01').length, 0);
-  const pl = HOT.find((h) => h.href === '/premier-league')!;
-  assert.equal(pl.why, `${getShow('premier-league')!.questions.length} questions`);
 });
 
 test('the privacy page is linked from the home page and every quiz page', () => {

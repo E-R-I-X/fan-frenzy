@@ -135,7 +135,7 @@ export default function ScorePicture({
     });
 
   return (
-    <div className="showoff">
+    <div className={`showoff${failed ? ' plain' : ''}`}>
       <div ref={art} hidden>
         <div>
           <ShowScene theme={show.theme} uid="pic" />
@@ -152,7 +152,7 @@ export default function ScorePicture({
       )}
       <div>
         <h2>Show your score</h2>
-        <p>Made for WhatsApp Status and Stories.</p>
+        {failed ? null : <p>Made for WhatsApp Status and Stories.</p>}
         <button type="button" className={`btn${main ? ' btn-sun' : ''}`} disabled={busy || (!ready && !failed)} onClick={failed ? shareText : canShare ? sharePicture : savePicture}>
           {busy ? 'One moment…' : failed ? 'Share score' : canShare || !ready ? 'Share picture' : 'Save picture'}
         </button>

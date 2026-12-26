@@ -22,10 +22,7 @@ export default function HotRow() {
             <span className="hotart">
               <ShowScene theme={h.theme} uid={`hot${h.href.slice(1)}`} />
             </span>
-            <span>
-              <b>{h.name}</b>
-              <small>{h.why}</small>
-            </span>
+            <b>{h.name}</b>
           </Link>
         ))}
       </div>

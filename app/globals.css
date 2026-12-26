@@ -1125,7 +1125,7 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .arows + .q { margin-top: 12px; }
 .alogin { max-width: 460px; display: grid; gap: 10px; }
 .alogin label { font: 400 20px/1.2 var(--display); }
-.alogin input { width: 100%; }
+.alogin input { width: 100%; min-height: 52px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 800 18px var(--text); }
 
 /* the ••• menu */
 .amenu { position: relative; z-index: 12; }
@@ -1443,6 +1443,8 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 /* results: one-tap sharing */
 /* "Show your score": the picture of the result, and one button to share it */
 .showoff { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 18px; padding: 16px 14px 10px; border: 3px solid var(--ink); border-radius: 20px; background: var(--soft); }
+.showoff.plain { grid-template-columns: minmax(0, 1fr); }
+.showoff.plain h2 { margin-bottom: 10px; }
 .showoff img, .so-wait { width: 104px; height: 185px; border: 3px solid var(--ink); border-radius: 14px; display: block; transform: rotate(-3deg); box-shadow: 0 4px 0 var(--ink); }
 .so-wait { background: var(--scene); }
 .showoff h2 { font: 400 21px/1.1 var(--display); margin: 0 0 5px; }
@@ -1451,7 +1453,7 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .so-links { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 6px; }
 .so-links button { background: none; border: 0; padding: 0 2px; min-height: 44px; font: 900 15px/1 var(--text); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .so-said:not(:empty) { display: block; font-weight: 800; font-size: 14px; padding-bottom: 6px; }
-@media (max-width: 350px) { .showoff { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; } .showoff img, .so-wait { width: 84px; height: 149px; } .showoff p { display: none; } .showoff h2 { margin-bottom: 10px; } .showoff .btn { font-size: 16px; } .so-links { gap: 0 12px; } .so-links button { font-size: 14px; } .challenge-make .btn.big { font-size: 21px; } }
+@media (max-width: 350px) { .showoff:not(.plain) { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; } .showoff img, .so-wait { width: 84px; height: 149px; } .showoff p { display: none; } .showoff h2 { margin-bottom: 10px; } .showoff .btn { font-size: 16px; } .so-links { gap: 0 12px; } .so-links button { font-size: 14px; } .challenge-make .btn.big { font-size: 21px; } }
 .share-ready { margin-top: 12px; }
 .share-ready .note { margin: 0 0 8px; }
 .asname { margin: 10px 0 0; font-weight: 800; color: var(--mute); }
@@ -1826,13 +1828,11 @@ html[data-welcome] body { overflow: hidden; }
 .hotgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 12px; }
 .hotone { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); color: var(--ink); text-decoration: none; }
 .hotone b { display: block; font: 400 17px/1.08 var(--display); }
-.hotone small { display: block; margin-top: 2px; font-weight: 800; font-size: 12.5px; color: var(--mute); }
 .hotart { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
 .hotart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 379px) {
   .hotone { gap: 8px; padding: 8px; }
   .hotone b { font-size: 15.5px; }
-  .hotone small { font-size: 12px; }
   .hotart { width: 36px; height: 36px; }
 }
 .foot a { color: inherit; }

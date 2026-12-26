@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { lighter, picCaption, picWords, twoLines } from '../lib/scorepic';
+import { firstFont, lighter, picCaption, picWords, twoLines } from '../lib/scorepic';
 import { SHOWS } from '../lib/shows';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -43,4 +43,11 @@ test('the lighter rays', () => {
 test('long film names split near the middle', () => {
   assert.deepEqual(twoLines("Harry Potter and the Philosopher's Stone"), ['Harry Potter and the', "Philosopher's Stone"]);
   assert.deepEqual(twoLines('Miraculous'), ['Miraculous', '']);
+});
+
+test('the picture only waits for the site\'s own fonts, not the backup from the device', () => {
+  assert.equal(firstFont("'Lilita One', 'Lilita One Fallback'"), "'Lilita One'");
+  assert.equal(firstFont('Nunito'), 'Nunito');
+  // most Android phones have no Arial, and loading a missing backup font is an error
+  assert.doesNotMatch(read('lib/scorepic.ts'), /fonts\.load\(`[^`]*\$\{(display|text)\}/);
 });
