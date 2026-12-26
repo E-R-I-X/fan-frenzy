@@ -7,7 +7,7 @@ import Reminder from './Reminder';
 import { Flame } from './Icons';
 import HostBubble from './HostBubble';
 import ReportQuestion from './ReportQuestion';
-import ShareBar from './ShareBar';
+import ScorePicture from './ScorePicture';
 import Sprite from './Sprite';
 import { logEvent } from '@/lib/analytics';
 import { recordRound, type Badge } from '@/lib/badges';
@@ -20,7 +20,8 @@ import { boardName } from '@/lib/boardname';
 import { getProfile, queueSync } from '@/lib/profile';
 import { bestKey, rankIndex, ROUND_SIZE } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
-import { shareText } from '@/lib/share';
+import { picCaption } from '@/lib/scorepic';
+import { shareUrl } from '@/lib/share';
 import { QUIZ_LIST } from '@/lib/catalog';
 import { sfx } from '@/lib/sfx';
 import { say } from '@/lib/speech';
@@ -160,18 +161,8 @@ export default function Results({
         : `/${page}?src=share`;
   // dailies, survival runs and normal rounds of 5 to 30 questions (Classic, ranked by points per question)
   const postable = !mix && !isChallenge && (survival || result.kind === 'daily' || (result.total >= 5 && result.total <= 30));
-  const shareBase = shareText({
-    title: `${show.name}${result.kind === 'daily' ? ` · Daily ${result.day ?? ''}` : survival ? ' · Survival' : ''}`.trim(),
-    score: result.score,
-    correct: result.correct,
-    total: result.total,
-    log: result.log,
-    survival,
-  });
-  const share =
-    result.kind === 'daily'
-      ? `I scored ${result.correct}/10 on today's ${dailyLabel(dailyName)} daily in Fan Frenzy 🔥\n${shareBase.split('\n').slice(1).join('\n')}\nSame 10 questions for everyone today, one try. Can you beat me?`
-      : shareBase;
+  const daily = result.kind === 'daily';
+  const picTitle = daily ? `${show.family?.name ?? show.name} daily` : show.name;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -205,6 +196,22 @@ export default function Results({
               </div>
             </div>
           </div>
+
+          {canChallenge ? (
+            <ChallengeShare show={show} result={result} rank={r.title} onOpen={onChallenge!} rematch={rematch} />
+          ) : isChallenge ? null : (
+            <ScorePicture
+              show={show}
+              main
+              pic={{ title: picTitle, correct: result.correct, total: result.total, survival, points: result.score, marks: result.log.map((l) => l.ok), rank: r.title, name: settings.name }}
+              what={daily ? 'daily' : 'score'}
+              page={shareLink.split('?')[0]}
+              link={async () => ({
+                text: picCaption({ title: daily ? `today's ${dailyLabel(dailyName)} daily` : mix ? 'a mixed round' : shortName(show.name), correct: result.correct, total: result.total, survival, same: daily ? 'daily' : null }),
+                url: shareUrl(shareLink),
+              })}
+            />
+          )}
 
           <div className="stats">
             <div>
@@ -248,8 +255,6 @@ export default function Results({
               {streak > 0 ? <Reminder info={{ quiz: page, name: dailyName, streak, day: dayKey() }} /> : null}
             </div>
           ) : null}
-
-          {canChallenge ? <ChallengeShare show={show} result={result} onOpen={onChallenge!} rematch={rematch} /> : null}
 
           {isChallenge ? (
             <ChallengeVersus show={show} result={result} play={challenge!} onChallengeBack={onChallengeBack} />
@@ -348,15 +353,6 @@ export default function Results({
               </>
             )}
           </div>
-
-          {isChallenge || canChallenge ? null : (
-            <ShareBar
-              text={share}
-              path={shareLink}
-              label={result.kind === 'daily' ? "Challenge a friend with today's daily" : 'Share your score'}
-              what={result.kind === 'daily' ? 'daily' : 'score'}
-            />
-          )}
 
           {counted ? <SignInPrompt /> : null}
 

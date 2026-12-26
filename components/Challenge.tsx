@@ -5,6 +5,7 @@ import Avatar from './Avatar';
 import BadgeToast from './BadgeToast';
 import { BackIcon } from './Icons';
 import ProfileCard from './ProfileCard';
+import ScorePicture from './ScorePicture';
 import ShareBar from './ShareBar';
 import { PlayIcon } from './PlayNow';
 import { logEvent } from '@/lib/analytics';
@@ -25,8 +26,9 @@ import {
 import { createChallenge, loadChallenge, postChallengeResult } from '@/lib/challenge-online';
 import { fetchProfiles, getProfile, queueSync, type PublicProfile } from '@/lib/profile';
 import { MODES } from '@/lib/scoring';
+import { picCaption } from '@/lib/scorepic';
 import { updateSettings, useSettings } from '@/lib/settings';
-import { copyText, nativeShare, shareText, shareUrl, whatsappLink } from '@/lib/share';
+import { copyText, nativeShare, shareUrl, whatsappLink } from '@/lib/share';
 import { shortName } from '@/lib/streaks';
 import { onlineReady } from '@/lib/supabase';
 import type { RoundResult, ShowConfig } from '@/lib/types';
@@ -45,9 +47,9 @@ const pts = (n: number) => n.toLocaleString('en-US');
 /**
  * One tap makes the link (with your profile name, or "A Fan Frenzy fan") and opens the phone's share
  * sheet. Phones and computers without a share sheet get WhatsApp and Copy buttons instead.
- * "Share your score" sends the same challenge, with your score grid in the message.
+ * Under it, a picture of the score to post, with the same challenge's link in the message.
  */
-export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowConfig; result: RoundResult; onOpen: (code: string) => void; rematch?: string }) {
+export function ChallengeShare({ show, result, rank, onOpen, rematch }: { show: ShowConfig; result: RoundResult; rank: string; onOpen: (code: string) => void; rematch?: string }) {
   const settings = useSettings();
   const [asName, setAsName] = useState(() => settings.name.trim() || FAN_NAME);
   const [editing, setEditing] = useState(false);
@@ -64,16 +66,13 @@ export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowCo
   if (!onlineReady || result.kind !== 'solo' || result.seed == null || result.log.length < 5) return null;
 
   const name = shortName(show.name);
-  const message = (c: string, what: 'challenge' | 'score') => {
-    const ask = `Same ${result.total} questions, can you beat me?`;
-    const text =
-      what === 'score'
-        ? `${shareText({ title: show.name, score: result.score, correct: result.correct, total: result.total, log: result.log })}\n${ask}`
-        : `${rematch ? `Your turn, ${rematch}! ` : ''}I scored ${result.correct}/${result.total} on ${name} in Fan Frenzy 🎯 ${ask}`;
-    return { text, url: shareUrl(challengeLink(c, what === 'score' ? 'share' : 'challenge')), title: `Fan Frenzy · ${name} challenge` };
-  };
+  const message = (c: string) => ({
+    text: `${rematch ? `Your turn, ${rematch}! ` : ''}I scored ${result.correct}/${result.total} on ${name} in Fan Frenzy 🎯 Same ${result.total} questions, can you beat me?`,
+    url: shareUrl(challengeLink(c, 'challenge')),
+    title: `Fan Frenzy · ${name} challenge`,
+  });
 
-  // the link is made once, the first time either button is tapped
+  // the link is made once, the first time any of the buttons is tapped
   const ensure = (): Promise<string | null> => {
     if (code) return Promise.resolve(code);
     if (!making.current) {
@@ -101,31 +100,28 @@ export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowCo
 
   const logged = (via: string, what: string, c: string) => logEvent('share', { show: show.id, info: { via, what, page: `/c/${c}` } });
 
-  async function send(what: 'challenge' | 'score') {
+  async function send() {
     const c = await ensure();
     if (!c) return;
-    const m = message(c, what);
+    const m = message(c);
     const r = await nativeShare(m.text, m.url, m.title);
-    if (r === 'shared') logged('native', what, c);
+    if (r === 'shared') logged('native', 'challenge', c);
     // no share sheet (or the phone blocked it): the WhatsApp and Copy buttons below do the job
   }
 
   return (
-    <div className="card challenge-make">
-      <h2 className="sub">{rematch ? `Send it back to ${rematch}` : 'Challenge a friend'}</h2>
-      <p className="note">
-        {rematch
-          ? `Send ${rematch} these exact ${result.total} questions and see who comes out on top.`
-          : `Send a friend these exact ${result.total} questions. They see your score and try to beat it. No sign-up.`}
-      </p>
-      <div className="row share-actions">
-        <button type="button" className="btn btn-sun big" disabled={state === 'making'} onClick={() => void send('challenge')}>
-          <TargetIcon /> {state === 'making' ? 'Making your link…' : rematch ? `Challenge ${rematch} back` : 'Challenge a friend'}
-        </button>
-        <button type="button" className="btn" disabled={state === 'making'} onClick={() => void send('score')}>
-          Share your score
-        </button>
-      </div>
+    <div className="challenge-make">
+      {rematch ? (
+        <>
+          <h2 className="sub">Send it back to {rematch}</h2>
+          <p className="note">
+            Send {rematch} these exact {result.total} questions and see who comes out on top.
+          </p>
+        </>
+      ) : null}
+      <button type="button" className="btn btn-sun big" disabled={state === 'making'} onClick={() => void send()}>
+        <TargetIcon /> {state === 'making' ? 'Making your link…' : rematch ? `Challenge ${rematch} back` : 'Challenge a friend'}
+      </button>
       {state === 'error' ? <p className="error">Couldn&apos;t make a link right now. Try again in a moment.</p> : null}
       {code ? (
         <div className="share-ready">
@@ -135,7 +131,7 @@ export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowCo
           <div className="row">
             <a
               className="btn wa"
-              href={whatsappLink(message(code, 'challenge').text, message(code, 'challenge').url)}
+              href={whatsappLink(message(code).text, message(code).url)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => logged('whatsapp', 'challenge', code)}
@@ -146,7 +142,7 @@ export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowCo
               type="button"
               className="btn"
               onClick={async () => {
-                const m = message(code, 'challenge');
+                const m = message(code);
                 if (await copyText(`${m.text}\n${m.url}`)) {
                   logged('copy', 'challenge', code);
                   setCopied(true);
@@ -179,6 +175,16 @@ export function ChallengeShare({ show, result, onOpen, rematch }: { show: ShowCo
           )}
         </p>
       )}
+      <ScorePicture
+        show={show}
+        pic={{ title: show.name, correct: result.correct, total: result.total, points: result.score, marks: result.log.map((l) => l.ok), rank, name: asName === FAN_NAME ? '' : asName }}
+        what="score"
+        page={`/${show.id}`}
+        link={async () => {
+          const c = await ensure();
+          return c ? { text: picCaption({ title: name, correct: result.correct, total: result.total, same: 'challenge' }), url: shareUrl(challengeLink(c, 'share')) } : null;
+        }}
+      />
     </div>
   );
 }

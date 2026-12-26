@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BADGES, dailyStreak, earnedBadges, recordBattleWin, recordRound } from '../lib/badges';
 import { eligible, mixRound, qid, survivalDeck } from '../lib/deck';
-import { grid, shareText } from '../lib/share';
 import { SHOWS } from '../lib/shows';
 import { SPRITES } from '../lib/sprites';
 import { ROUND_LENGTHS, perRound } from '../lib/scoring';
@@ -88,16 +87,4 @@ test('daily streaks count days in a row', () => {
   assert.equal(dailyStreak(['2026-11-26', '2026-11-28', '2026-11-29'], '2026-11-29'), 2);
   assert.equal(dailyStreak(['2026-11-20'], '2026-11-29'), 0);
   assert.equal(dailyStreak(['2026-02-28', '2026-03-01'], '2026-03-01'), 2, 'across months');
-});
-
-test('share text shows the score and a row of squares, no answers', () => {
-  const l = log([true, false, true, true, false]);
-  assert.equal(grid(l), '🟩🟥🟩🟩🟥');
-  const t = shareText({ title: 'SpongeBob', score: 1234, correct: 3, total: 5, log: l });
-  assert.match(t, /SpongeBob/);
-  assert.match(t, /3\/5 correct · 1,234 points/);
-  assert.equal(grid(log(Array(25).fill(true))).split('\n').length, 3);
-  const show = SHOWS[0];
-  for (const q of show.questions.slice(0, 20)) assert.ok(!t.includes(q.a) || q.a.length < 3);
-  assert.ok(qid(show.questions[0]));
 });

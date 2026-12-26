@@ -1067,7 +1067,7 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .madestat { font-weight: 900; }
 
 /* challenges */
-.challenge-make { padding: 16px 18px; margin: 18px 0 6px; background: #fff; border-style: dashed; box-shadow: none; }
+.challenge-make { margin: 20px 0 6px; }
 .challenge-make .sub { margin-top: 0; }
 .challenge-make form .row { margin-top: 10px; }
 .challenge-make input { font: 800 18px var(--text); padding: 10px 14px; border: 3px solid var(--ink); border-radius: 14px; flex: 1 1 12em; }
@@ -1382,8 +1382,17 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .dc-done { background: #c8f5e6; }
 .dc-streak { position: absolute; top: 6px; right: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; background: #fff; border: 2px solid var(--ink); border-radius: 99px; font-weight: 900; font-size: 13px; }
 /* results: one-tap sharing */
-.share-actions .btn.big { width: auto; flex: 1 1 14em; margin-top: 0; }
-.share-actions .btn { flex: 0 1 auto; }
+/* "Show your score": the picture of the result, and one button to share it */
+.showoff { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 18px; padding: 16px 14px 10px; border: 3px solid var(--ink); border-radius: 20px; background: var(--soft); }
+.showoff img, .so-wait { width: 104px; height: 185px; border: 3px solid var(--ink); border-radius: 14px; display: block; transform: rotate(-3deg); box-shadow: 0 4px 0 var(--ink); }
+.so-wait { background: var(--scene); }
+.showoff h2 { font: 400 21px/1.1 var(--display); margin: 0 0 5px; }
+.showoff p { margin: 0 0 12px; font-weight: 800; font-size: 15px; line-height: 1.35; color: var(--mute); }
+.showoff .btn { width: 100%; max-width: 280px; font-size: 18px; padding: 8px 6px; }
+.so-links { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 6px; }
+.so-links button { background: none; border: 0; padding: 0 2px; min-height: 44px; font: 900 15px/1 var(--text); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.so-said:not(:empty) { display: block; font-weight: 800; font-size: 14px; padding-bottom: 6px; }
+@media (max-width: 350px) { .showoff { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; } .showoff img, .so-wait { width: 84px; height: 149px; } .showoff p { display: none; } .showoff h2 { margin-bottom: 10px; } .showoff .btn { font-size: 16px; } .so-links { gap: 0 12px; } .so-links button { font-size: 14px; } .challenge-make .btn.big { font-size: 21px; } }
 .share-ready { margin-top: 12px; }
 .share-ready .note { margin: 0 0 8px; }
 .asname { margin: 10px 0 0; font-weight: 800; color: var(--mute); }

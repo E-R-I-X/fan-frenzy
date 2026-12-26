@@ -77,8 +77,8 @@ const RANGES = [
   { days: 90, label: '90 days' },
 ];
 const KIND_NAMES: Record<string, string> = { solo: 'Solo rounds', daily: 'Daily challenge', survival: 'Survival', mix: 'Mixed rounds', challenge: 'Challenges', other: 'Other' };
-const VIA_NAMES: Record<string, string> = { whatsapp: 'WhatsApp', copy: 'Copied link', native: "Phone's share sheet", other: 'Other' };
-const WHAT_NAMES: Record<string, string> = { score: 'scores', challenge: 'challenges', daily: 'daily scores', battle: 'battle invites' };
+const VIA_NAMES: Record<string, string> = { whatsapp: 'WhatsApp', copy: 'Copied link', native: "Phone's share sheet", picture: 'Shared a picture', save: 'Saved the picture', other: 'Other' };
+const WHAT_NAMES: Record<string, string> = { score: 'scores', picture: 'result pictures', challenge: 'challenges', daily: 'daily scores', battle: 'battle invites' };
 // the ?src= tags suggested for each place you post a link
 const SOURCE_NAMES: Record<string, string> = {
   direct: 'Direct or untagged',

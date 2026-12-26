@@ -1,24 +1,4 @@
-// "Share your score": a short message with a row of ✅/❌ (no spoilers) and a link back to the quiz.
-import type { LogEntry } from './types';
-
-
-/** One square per question, ten to a row. */
-export function grid(log: LogEntry[]): string {
-  const marks = log.map((l) => (l.ok ? '🟩' : '🟥'));
-  const rows: string[] = [];
-  for (let i = 0; i < marks.length; i += 10) rows.push(marks.slice(i, i + 10).join(''));
-  return rows.join('\n');
-}
-
-export function shareText(o: { title: string; score: number; correct: number; total: number; log: LogEntry[]; survival?: boolean }): string {
-  const points = `${o.score.toLocaleString('en-US')} points`;
-  const lines = [
-    `🎉 Fan Frenzy · ${o.title}`,
-    o.survival ? `${o.correct} right before I ran out of lives · ${points}` : `${o.correct}/${o.total} correct · ${points}`,
-  ];
-  if (o.log.length && o.log.length <= 40) lines.push(grid(o.log));
-  return lines.join('\n');
-}
+// Sharing: the phone's share sheet, WhatsApp and copy. The result picture is in lib/scorepic.ts.
 
 /** A link to a page on this site, using whatever address the player is on. */
 export function shareUrl(path: string): string {

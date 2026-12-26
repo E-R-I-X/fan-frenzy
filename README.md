@@ -33,7 +33,7 @@ Trivia for cartoon, movie, TV and football fans.
   - **Rematch:** the battle's host starts a rematch with new questions in one tap. Other players can ask for one.
   - **Mixed battles:** start a battle from the Mixed page with any quizzes you like. Each question is read by its own show's host, in that show's scenery.
   - **Leave and come back:** if you switch apps, lock your phone or lose signal, you stay in the battle. Coming back puts you straight back in, on the same question. The game also offers a **Rejoin** button on the quiz's page. If the host steps away, everyone waits up to two minutes for them to return.
-- **Challenge a friend (one tap):** after a solo round, **Challenge a friend** makes the link straight away (with your profile name, or "A Fan Frenzy fan"; you can change it first) and opens your phone's share sheet. Computers get WhatsApp and Copy buttons. **Share your score** sends the same challenge with your ✅/❌ grid. Links look like `/c/K7Q2MX`: WhatsApp, X and Telegram show a picture with your name and score. The friend lands on "Tolu scored 7/10 on SpongeBob. Can you beat it?" with a big **Start the challenge** button, no sign-up. At the end they see who won and **Challenge them back**: they play a new round and send it straight back.
+- **Challenge a friend (one tap):** after a solo round, **Challenge a friend** makes the link straight away (with your profile name, or "A Fan Frenzy fan"; you can change it first) and opens your phone's share sheet. Computers get WhatsApp and Copy buttons. **Show your score** makes a picture of the result (1080 × 1920, for WhatsApp Status and Stories) and shares it with the same challenge's link; phones that can't share pictures save it instead. It's drawn on the phone by `lib/scorepic.ts`, so nothing is uploaded. Links look like `/c/K7Q2MX`: WhatsApp, X and Telegram show a picture with your name and score. The friend lands on "Tolu scored 7/10 on SpongeBob. Can you beat it?" with a big **Start the challenge** button, no sign-up. At the end they see who won and **Challenge them back**: they play a new round and send it straight back.
 - **Share today's daily:** after a daily, **Challenge a friend with today's daily** sends a link that opens on "Tolu scored 7/10 on today's SpongeBob daily. Can you beat it?". Everyone gets the same 10 questions that day, so it's fair for group chats.
 - **Add to home screen:** after your second round, a small tip offers to put Fan Frenzy on your home screen (closing it hides it for 14 days).
 - **Link previews and search:** every page has a title, description and preview picture (`app/**/opengraph-image.tsx`, drawn with the Lilita One font in `assets/`), plus `/sitemap.xml`, `/robots.txt`, canonical links and a favicon. The home page's **About Fan Frenzy** section (folded under the quizzes) has what you can play and a short FAQ; each quiz page ends with a one-line note linking to it (`/#about` opens it).
@@ -275,7 +275,8 @@ lib/
   answer.ts             typo-tolerant answer checking and spoken-answer matching
   deck.ts               no-repeat question dealing, survival and mixed decks
   badges.ts             badges and the daily streak (kept on the device)
-  share.ts              the "share your score" text
+  share.ts              the share sheet, WhatsApp and copy
+  scorepic.ts           the picture of your result
   daily.ts              the daily challenge (same seed for everyone each day)
   speech.ts             read aloud (recorded host voice) and listening
   voice-keys.ts         how lines are matched to their recordings
