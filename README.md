@@ -164,14 +164,14 @@ Without Supabase the game still works: solo, daily, survival, mixed rounds, voic
 
 ### Admin dashboard
 
-The dashboard lives at `/admin` on your site (for example `https://your-site.vercel.app/admin`). It isn't linked from anywhere.
+The dashboard lives at `/admin` on your site (https://fanfrenzy.tech/admin). It isn't linked from anywhere. Since v54 it has four tabs: **Overview** (how many people came, how far they got, what they played), **Players**, **Quizzes** and **To do** (question reports and the vote for the next show). **•••** holds Refresh, the raw data download, whether your own visits count, and Lock.
 
 1. After running `supabase/v12.sql`, open a **new query** in the SQL Editor and run this line with your own passphrase (at least 10 characters, and not one you use anywhere else):
    ```sql
    select public.set_admin_passphrase('your-own-passphrase-here');
    ```
    Run it again with a new passphrase whenever you want to change it.
-2. Open `/admin`, type the passphrase and you're in. It's remembered until you close the tab (or press **Lock**).
+2. Open `/admin`, type the passphrase and you're in. It's remembered until you close the tab (or press **•••**, then **Lock**).
 
 How it stays private:
 - The passphrase is stored only as a scrambled hash, in a table the site can't read. The site never has a secret key: the dashboard asks the database, which checks the passphrase itself.
@@ -179,7 +179,7 @@ How it stays private:
 
 What it counts: the site keeps a private log of what happens (a round started or finished, a battle, a challenge, a share, an install, a report, a vote). Each entry has the random id the site gave that phone or computer, never a name, email or IP address, so a "player" on the dashboard means one device. The log only starts once this version is live and `v12.sql` has been run. Days and hours are shown in your phone's time zone.
 
-Since v13 (run `v13.sql`), the numbers leave out the admin page and your own devices: any phone or computer that opens the dashboard is marked as yours, and the **Count them** / **Stop counting them** link at the top of the dashboard switches that for the device you're on. Each device keeps one id: it's also kept in a cookie, so a phone that blocks or loses the site's saved data still counts as the same player. The same person on two browsers (say WhatsApp's or X's built-in browser and then Chrome) still counts as two devices, because there are no accounts.
+Since v13 (run `v13.sql`), the numbers leave out the admin page and your own devices: any phone or computer that opens the dashboard is marked as yours, and **•••**, then **Count my visits** / **Stop counting my visits**, on the dashboard switches that for the device you're on. Each device keeps one id: it's also kept in a cookie, so a phone that blocks or loses the site's saved data still counts as the same player. The same person on two browsers (say WhatsApp's or X's built-in browser and then Chrome) still counts as two devices, because there are no accounts.
 
 **Tag your links** (since v14). Add `?src=` and a short tag to every link you post, so the dashboard can tell which place brings players who actually play. A device keeps the first tag it arrives with, and every event it sends carries it. Players without a tag show as **Direct or untagged**. Suggested tags:
 
@@ -208,7 +208,7 @@ Events your guide asked for, and the names they have in the log: challenge creat
 ### Reading reports and suggestions
 
 In Supabase, open **Table Editor**:
-- `question_reports`: each report has the quiz, the question, the reason (wrong, unclear, typo or other) and any note. Fix the question in `lib/shows/<id>/questions.ts`, then delete the row (or use **Mark as dealt with** on the dashboard).
+- `question_reports`: each report has the quiz, the question, the reason (wrong, unclear, typo or other) and any note. Fix the question in `lib/shows/<id>/questions.ts`, then delete the row (or use **Dealt with** on the dashboard).
 - `show_suggestions`: shows people typed into "Not on the list?".
 - `show_votes`: the vote counts. To add a choice, add a row (`id` in lower case with dashes, e.g. `the-owl-house`, and a `name`). To remove one, delete its row.
 

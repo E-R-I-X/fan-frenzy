@@ -1,6 +1,6 @@
 'use client';
 // Small, dependency-free charts for the admin dashboard: stat tiles, a line chart with a crosshair,
-// a column chart, horizontal bars, a weekday × hour heatmap and a funnel.
+// horizontal bars, a split bar, meters and a weekday × hour heatmap.
 // Colours come from CSS variables on .viz (see globals.css); every chart has hover/focus readouts
 // and a table view, so no number depends on colour or hovering alone.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -42,27 +42,14 @@ const shortDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateStrin
 
 // ---------------- stat tile ----------------
 
-export function Stat({ label, value, delta, deltaLabel, note, suffix }: { label: string; value: string; delta?: number | null; deltaLabel?: string; note?: string; suffix?: string }) {
+export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="stat">
       <span className="stat-label">{label}</span>
-      <b className="stat-value">
-        {value}
-        {suffix ? <small>{suffix}</small> : null}
-      </b>
-      {delta != null && Number.isFinite(delta) ? (
-        <span className={`stat-delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'}`}>
-          <span aria-hidden="true">{delta > 0 ? '▲' : delta < 0 ? '▼' : '■'}</span> {delta > 0 ? '+' : ''}
-          {fmt(delta, Math.abs(delta) < 10 ? 1 : 0)}% {deltaLabel ?? 'vs previous period'}
-        </span>
-      ) : null}
+      <b className="stat-value">{value}</b>
       {note ? <span className="stat-note">{note}</span> : null}
     </div>
   );
-}
-
-export function change(now: number, before: number): number | null {
-  return before ? ((now - before) / before) * 100 : null;
 }
 
 // ---------------- table view (every chart has one) ----------------
@@ -209,88 +196,6 @@ export function LineChart({ data, series, height = 220, label }: { data: { day: 
   );
 }
 
-// ---------------- column chart (one series per day) ----------------
-
-export function ColumnChart({ data, valueKey, name, height = 180, label }: { data: { day: string; [k: string]: number | string }[]; valueKey: string; name: string; height?: number; label: string }) {
-  const [ref, w] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 40, r: 10, t: 18, b: 26 };
-  const iw = w - pad.l - pad.r;
-  const ih = height - pad.t - pad.b;
-  const vals = data.map((d) => Number(d[valueKey]) || 0);
-  const max = Math.max(0, ...vals);
-  const { top, step } = niceMax(max);
-  const band = data.length ? iw / data.length : iw;
-  const bw = Math.max(2, Math.min(24, band - 2));
-  const y = (v: number) => pad.t + ih - (v / top) * ih;
-  const ticks: number[] = [];
-  for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
-  const peak = vals.indexOf(max);
-  const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(iw / 64))));
-  return (
-    <div className="chart" ref={ref}>
-      <div className="chart-box">
-        <svg width={w} height={height} role="img" aria-label={label}>
-          {ticks.map((t) => (
-            <g key={t}>
-              <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} className={t === 0 ? 'axis' : 'grid'} />
-              <text x={pad.l - 6} y={y(t)} className="tick" textAnchor="end" dominantBaseline="middle">
-                {fmt(t)}
-              </text>
-            </g>
-          ))}
-          {data.map((d, i) => {
-            const v = vals[i];
-            const cx = pad.l + band * i + band / 2;
-            const hgt = Math.max(0, y(0) - y(v));
-            const r = Math.min(4, bw / 2, hgt);
-            const x0 = cx - bw / 2;
-            const y0 = y(v);
-            // rounded at the data end, square on the baseline
-            const path = hgt > 0 ? `M${x0},${y(0)} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x0 + bw - r} Q${x0 + bw},${y0} ${x0 + bw},${y0 + r} V${y(0)} Z` : '';
-            return (
-              <g key={d.day}>
-                {path ? <path d={path} className={`bar${hover === i ? ' hot' : ''}`} /> : null}
-                <rect
-                  x={pad.l + band * i}
-                  y={pad.t}
-                  width={band}
-                  height={ih}
-                  className="hit"
-                  tabIndex={0}
-                  aria-label={`${shortDay(d.day)}: ${fmt(v)} ${name}`}
-                  onPointerEnter={() => setHover(i)}
-                  onPointerLeave={() => setHover(null)}
-                  onFocus={() => setHover(i)}
-                  onBlur={() => setHover(null)}
-                />
-                {i === peak && v > 0 ? (
-                  <text x={cx} y={y0 - 5} className="vlabel" textAnchor="middle">
-                    {fmt(v)}
-                  </text>
-                ) : null}
-                {(i % every === 0 && data.length - 1 - i >= every * 0.8) || i === data.length - 1 ? (
-                  <text x={cx} y={height - 8} className="tick" textAnchor="middle">
-                    {shortDay(d.day)}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
-        </svg>
-        {hover != null ? (
-          <div className="tip" style={{ left: Math.min(w - 140, Math.max(0, pad.l + band * hover + band / 2 - 60)) }} role="status">
-            <span className="tip-head">{shortDay(data[hover].day)}</span>
-            <span className="tip-row">
-              <b>{fmt(vals[hover])}</b> {name}
-            </span>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 // ---------------- horizontal bars (categories) ----------------
 
 export interface BarItem {
@@ -302,7 +207,7 @@ export interface BarItem {
 
 export function Bars({ items, unit = '', color = 'var(--series-1)' }: { items: BarItem[]; unit?: string; color?: string }) {
   const top = Math.max(1, ...items.map((i) => i.value));
-  if (!items.length) return <p className="note">Nothing yet for this period.</p>;
+  if (!items.length) return <p className="q">Nothing yet for this period.</p>;
   return (
     <ul className="hbars">
       {items.map((it) => (
@@ -328,7 +233,7 @@ export function Bars({ items, unit = '', color = 'var(--series-1)' }: { items: B
 
 export function Split({ parts }: { parts: { label: string; value: number; color: string }[] }) {
   const total = parts.reduce((n, p) => n + p.value, 0);
-  if (!total) return <p className="note">Nothing yet for this period.</p>;
+  if (!total) return <p className="q">Nothing yet for this period.</p>;
   return (
     <div className="split">
       <div className="split-bar" role="img" aria-label={parts.map((p) => `${p.label} ${fmt(pct(p.value, total), 0)}%`).join(', ')}>
@@ -368,8 +273,8 @@ export function Meter({ label, part, whole }: { label: string; part: number; who
 // ---------------- heatmap: day of week × hour ----------------
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-// sequential blue, light → dark
-const RAMP = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+// one run of colour, light to dark
+const RAMP = ['#ffeeb0', '#ffdc6b', '#ffc02e', '#ff9440', '#ee6240', '#b53350', '#5f1a4a'];
 
 export function Heatmap({ cells, label }: { cells: [number, number, number][]; label: string }) {
   const [ref, w] = useWidth<HTMLDivElement>();
@@ -392,9 +297,9 @@ export function Heatmap({ cells, label }: { cells: [number, number, number][]; l
   })();
   return (
     <div className="chart" ref={ref}>
-      {busiest ? <p className="note">Busiest hour: {busiest}</p> : null}
+      {busiest ? <p className="q">Busiest hour: {busiest}</p> : null}
       <div className="chart-box">
-        <svg width={left + cw * 24 + 4} height={ch * 7 + 22} role="img" aria-label={label}>
+        <svg width={left + cw * 24 + 4} height={ch * 7 + 22} role="group" aria-label={label}>
           {grid.map((row, d) => (
             <g key={d}>
               <text x={left - 6} y={d * ch + ch / 2} className="tick" textAnchor="end" dominantBaseline="middle">
@@ -403,6 +308,7 @@ export function Heatmap({ cells, label }: { cells: [number, number, number][]; l
               {row.map((v, h) => (
                 <rect
                   key={h}
+                  role="img"
                   x={left + h * cw}
                   y={d * ch}
                   width={cw - 2}
@@ -448,33 +354,13 @@ export function Heatmap({ cells, label }: { cells: [number, number, number][]; l
   );
 }
 
-// ---------------- funnel ----------------
-
-export function Funnel({ steps }: { steps: { label: string; value: number }[] }) {
-  const top = Math.max(1, steps[0]?.value ?? 1);
-  return (
-    <ol className="funnel">
-      {steps.map((s, i) => (
-        <li key={s.label}>
-          <span className="fn-label">{s.label}</span>
-          <span className="fn-track">
-            <i style={{ width: `${Math.max(s.value ? 2 : 0, (s.value / top) * 100)}%` }} />
-          </span>
-          <span className="fn-value">
-            <b>{fmt(s.value)}</b>
-            {i > 0 && steps[i - 1].value ? <small>{fmt(pct(s.value, steps[i - 1].value), 0)}% of the step before</small> : null}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+// ---------------- a card with a heading ----------------
 
 export function Section({ title, sub, children, id }: { title: string; sub?: string; children: ReactNode; id?: string }) {
   return (
-    <section className="card panel dash-sec" id={id}>
-      <h2 className="sub">{title}</h2>
-      {sub ? <p className="note">{sub}</p> : null}
+    <section className="acard" id={id}>
+      <h2>{title}</h2>
+      {sub ? <p className="q">{sub}</p> : null}
       {children}
     </section>
   );

@@ -1,12 +1,14 @@
 'use client';
 // The admin dashboard (/admin). Everything private comes through passphrase-checked database functions
 // (see supabase/v12.sql), so the site never holds a secret key.
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import Backdrop from './Backdrop';
-import SiteHeader from './SiteHeader';
-import { Bars, change, ColumnChart, fmt, Funnel, Heatmap, LineChart, Meter, pct, Section, Split, Stat, TableView } from './admin/charts';
+import ShowScene from './ShowScene';
+import { Bars, fmt, Heatmap, LineChart, Meter, pct, Section, Split, Stat, TableView } from './admin/charts';
+import { biggestDrop, DAY_NAMES, PARTS, partsOfDay } from '@/lib/dashboard';
 import { qid } from '@/lib/deck';
+import { familyInfo } from '@/lib/families';
 import { DIFFICULTY_NAMES } from '@/lib/scoring';
 import { isStaffDevice, setStaffDevice } from '@/lib/analytics';
 import { getProfile } from '@/lib/profile';
@@ -101,7 +103,7 @@ const SOURCE_NAMES: Record<string, string> = {
 const sourceName = (src: string) => SOURCE_NAMES[src] ?? src;
 const REASONS: Record<string, string> = { wrong: 'Wrong answer', typo: 'Typo', unclear: 'Unclear', other: 'Other' };
 const PASS_KEY = 'ff-admin';
-const showName = (id: string) => (id === 'mix' ? 'Mixed rounds' : (getShow(id)?.name ?? id));
+const showName = (id: string) => (id === 'mix' ? 'Mixed rounds' : (getShow(id)?.name ?? familyInfo(id)?.name ?? id));
 const tz = () => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -113,7 +115,7 @@ const tz = () => {
 export default function AdminApp() {
   const [pass, setPass] = useState('');
   const [input, setInput] = useState('');
-  const [days, setDays] = useState(30);
+  const [days, setDays] = useState(7);
   const [data, setData] = useState<Analytics | null>(null);
   const [mine, setMine] = useState(false);
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -224,305 +226,594 @@ export default function AdminApp() {
   return (
     <div className="app" data-theme="hub">
       <Backdrop theme="hub" />
-      <SiteHeader />
-      <main className="band">
-        <div className="wrap dash">
-          <Link className="pill back" href="/">
-            Home
-          </Link>
-          <h1 className="title dash-title">Dashboard</h1>
-          {!onlineReady ? (
-            <div className="card panel">
-              <p>The dashboard needs Supabase. Add your Supabase URL and key (see the README) and redeploy.</p>
-            </div>
-          ) : !pass || state === 'wrong' ? (
-            <form className="card panel dash-login" onSubmit={login}>
-              <label className="field-label" htmlFor="admin-pass">
-                Admin passphrase
-              </label>
-              <div className="row">
-                <input id="admin-pass" type="password" autoComplete="current-password" value={input} onChange={(e) => setInput(e.target.value)} />
-                <button type="submit" className="btn btn-sun" disabled={!input.trim() || state === 'checking'}>
-                  {state === 'checking' ? 'Checking…' : 'Open dashboard'}
-                </button>
+      <main className="adm">
+        <header className="ahead">
+          <h1>Dashboard</h1>
+          {pass ? <Menu busy={state === 'loading'} csv={csv} mine={mine} onRefresh={() => void load(pass, days)} onCsv={() => void downloadCsv()} onMine={() => countMine(!mine)} onLock={lock} /> : null}
+        </header>
+        {!onlineReady ? (
+          <section className="acard">
+            <p className="q">The dashboard needs Supabase. Add your Supabase URL and key (see the README) and redeploy.</p>
+          </section>
+        ) : !pass || state === 'wrong' ? (
+          <form className="acard alogin" onSubmit={login}>
+            <label htmlFor="admin-pass">Admin passphrase</label>
+            <input id="admin-pass" type="password" autoComplete="current-password" value={input} onChange={(e) => setInput(e.target.value)} />
+            <button type="submit" className="btn btn-sun big" disabled={!input.trim() || state === 'checking'}>
+              {state === 'checking' ? 'Checking…' : 'Open dashboard'}
+            </button>
+            {state === 'wrong' ? <p className="error">That passphrase didn&apos;t work. After 10 wrong tries the dashboard locks for 15 minutes.</p> : null}
+            {state === 'error' ? <p className="error">Couldn&apos;t reach the database. Try again in a moment.</p> : null}
+            <p className="q">Forgot it? You can set a new one in Supabase (see “Admin dashboard” in the README).</p>
+          </form>
+        ) : (
+          <>
+            {csv === 'error' ? <p className="acard error">Couldn&apos;t download the events right now.</p> : null}
+            {state === 'error' ? <p className="acard error">Couldn&apos;t refresh right now. Showing the last numbers.</p> : null}
+            {data && overview ? (
+              <div className={`viz${state === 'loading' ? ' busy' : ''}`} aria-busy={state === 'loading'}>
+                <Dashboard
+                  data={data}
+                  overview={overview}
+                  pass={pass}
+                  days={days}
+                  onDays={pickRange}
+                  onResolved={(ids) => setOverview({ ...overview, reports: overview.reports.filter((r) => !ids.includes(r.id)) })}
+                />
               </div>
-              {state === 'wrong' ? (
-                <p className="error">That passphrase didn&apos;t work. After 10 wrong tries the dashboard locks for 15 minutes.</p>
-              ) : null}
-              {state === 'error' ? <p className="error">Couldn&apos;t reach the database. Has supabase/v12.sql been run?</p> : null}
-              <p className="note">Set or change the passphrase in Supabase (see the README, “Admin dashboard”).</p>
-            </form>
-          ) : (
-            <>
-              <div className="dash-filters" role="group" aria-label="Date range">
-                {RANGES.map((r) => (
-                  <button key={r.days} type="button" className={`pill${days === r.days ? ' on' : ''}`} aria-pressed={days === r.days} onClick={() => pickRange(r.days)}>
-                    {days === r.days ? '✓ ' : ''}
-                    {r.label}
-                  </button>
-                ))}
-                <button type="button" className="pill" onClick={() => void load(pass, days)}>
-                  Refresh
-                </button>
-                <button type="button" className="pill" disabled={csv === 'working'} onClick={() => void downloadCsv()}>
-                  {csv === 'working' ? 'Preparing…' : 'Download CSV'}
-                </button>
-                <button type="button" className="pill" onClick={lock}>
-                  Lock
-                </button>
-              </div>
-              <p className="note dash-mine">
-                {mine ? 'Your visits and games on this device are counted.' : 'Your visits and games on this device aren’t counted, and neither is this page.'}{' '}
-                <button type="button" className="linkish" onClick={() => countMine(!mine)}>
-                  {mine ? 'Stop counting them' : 'Count them'}
-                </button>
-              </p>
-              {csv === 'error' ? <p className="error">Couldn&apos;t download the events right now.</p> : null}
-              {state === 'error' ? <p className="error">Couldn&apos;t refresh right now. Showing the last numbers.</p> : null}
-              {data && overview ? (
-                <div className={`viz${state === 'loading' ? ' busy' : ''}`}>
-                  <Dashboard data={data} overview={overview} pass={pass} onResolved={(ids) => setOverview({ ...overview, reports: overview.reports.filter((r) => !ids.includes(r.id)) })} />
-                </div>
-              ) : null}
-            </>
-          )}
-        </div>
+            ) : null}
+          </>
+        )}
       </main>
     </div>
   );
 }
 
-function Dashboard({ data, overview, pass, onResolved }: { data: Analytics; overview: Overview; pass: string; onResolved: (ids: number[]) => void }) {
-  const k = data.kpi;
-  const n = (x: number | null | undefined) => x ?? 0;
-  const period = data.days === 1 ? 'today' : `the last ${data.days} days`;
-  const vs = data.days === 1 ? 'vs yesterday' : `vs the ${data.days} days before`;
-  const finishRate = pct(n(k.rounds), n(k.starts));
-  const empty = !n(k.sessions) && !n(k.rounds) && !n(k.players);
-  const kindItems = Object.entries(data.kinds)
-    .map(([kind, v]) => ({ label: KIND_NAMES[kind] ?? kind, value: v, detail: `${fmt(pct(v, n(k.rounds)), 0)}% of rounds` }))
-    .sort((a, b) => b.value - a.value);
-  const lengthItems = Object.entries(data.lengths)
-    .map(([len, v]) => ({ label: `${len} questions`, value: v, detail: `${fmt(pct(v, Object.values(data.lengths).reduce((a, b) => a + b, 0)), 0)}%` }))
-    .sort((a, b) => Number(a.label.split(' ')[0]) - Number(b.label.split(' ')[0]));
-  const viaTotals = Object.entries(
-    data.shares.reduce<Record<string, number>>((m, s) => {
-      m[s.via] = (m[s.via] || 0) + s.n;
-      return m;
-    }, {}),
-  )
-    .map(([via, v]) => ({ label: VIA_NAMES[via] ?? via, value: v }))
-    .sort((a, b) => b.value - a.value);
-  const whatTotals = Object.entries(
-    data.shares.reduce<Record<string, number>>((m, s) => {
-      m[s.what] = (m[s.what] || 0) + s.n;
-      return m;
-    }, {}),
-  )
-    .map(([what, v]) => ({ label: `Shared ${WHAT_NAMES[what] ?? what}`, value: v }))
-    .sort((a, b) => b.value - a.value);
+// ---------------- the ••• button: what you need now and then ----------------
 
+function Menu({ busy, csv, mine, onRefresh, onCsv, onMine, onLock }: { busy: boolean; csv: string; mine: boolean; onRefresh: () => void; onCsv: () => void; onMine: () => void; onLock: () => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      btn.current?.focus();
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  const pick = (f: () => void) => () => {
+    setOpen(false);
+    f();
+  };
+  return (
+    <div className="amenu" ref={box}>
+      <button ref={btn} type="button" className="icon-btn" aria-label="More" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="2.4" />
+          <circle cx="12" cy="12" r="2.4" />
+          <circle cx="19" cy="12" r="2.4" />
+        </svg>
+      </button>
+      {open ? (
+        <div className="amenu-list">
+          <button type="button" disabled={busy} onClick={pick(onRefresh)}>
+            Refresh
+          </button>
+          <button type="button" disabled={csv === 'working'} onClick={pick(onCsv)}>
+            {csv === 'working' ? 'Preparing the file…' : 'Download the raw data'}
+            <small>A CSV file, for Excel or Sheets</small>
+          </button>
+          <button type="button" onClick={pick(onMine)}>
+            {mine ? 'Stop counting my visits' : 'Count my visits'}
+            <small>{mine ? 'Visits and games on this device are counted' : 'Visits and games on this device are left out'}</small>
+          </button>
+          <Link href="/">Go to Fan Frenzy</Link>
+          <button type="button" onClick={pick(onLock)}>
+            Lock
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ---------------- the four tabs ----------------
+
+type Tab = 'overview' | 'players' | 'quizzes' | 'todo';
+const TABS: { id: Tab; name: string; icon: ReactNode }[] = [
+  { id: 'overview', name: 'Overview', icon: <path d="M4 20v-9M12 20V4M20 20v-7" /> },
+  {
+    id: 'players',
+    name: 'Players',
+    icon: (
+      <>
+        <circle cx="12" cy="8" r="4.5" />
+        <path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7" />
+      </>
+    ),
+  },
+  {
+    id: 'quizzes',
+    name: 'Quizzes',
+    icon: (
+      <>
+        <path d="M4 5h16v14H4z" />
+        <path d="M9 5v14M13 10h4M13 14h4" />
+      </>
+    ),
+  },
+  { id: 'todo', name: 'To do', icon: <path d="M4 6.5l2 2 3.5-4M4 16.5l2 2 3.5-4M13 7h7M13 17h7" /> },
+];
+
+function Dashboard({ data, overview, pass, days, onDays, onResolved }: { data: Analytics; overview: Overview; pass: string; days: number; onDays: (d: number) => void; onResolved: (ids: number[]) => void }) {
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'overview');
+  const votes = useVotes(pass);
+  const waiting = overview.reports.length + votes.suggestions.length;
+  function go(t: Tab) {
+    setTab(t);
+    window.history.replaceState(window.history.state, '', `#${t}`);
+    window.scrollTo({ top: 0 });
+  }
   return (
     <>
-      <p className="note dash-scope">
-        Showing {period} (since {data.from}), in {data.tz.replace('_', ' ')} time. A “player” is one phone or computer.
-      </p>
-      {empty ? (
-        <div className="card panel">
-          <p>No activity recorded yet for this period. Numbers appear as people play (the log starts once v12 is live and supabase/v12.sql has been run).</p>
+      <div className="abar">
+        <nav className="atabs" aria-label="Dashboard">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" className={t.id === tab ? 'on' : ''} aria-current={t.id === tab ? 'page' : undefined} onClick={() => go(t.id)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {t.icon}
+              </svg>
+              <span>{t.name}</span>
+              {t.id === 'todo' && waiting ? (
+                <i>
+                  {waiting}
+                  <span className="sr-only"> waiting</span>
+                </i>
+              ) : null}
+            </button>
+          ))}
+        </nav>
+        {tab === 'todo' ? null : (
+          <div className="arange" role="group" aria-label="Date range">
+            {RANGES.map((r) => (
+              <button key={r.days} type="button" className={days === r.days ? 'on' : ''} aria-pressed={days === r.days} onClick={() => onDays(r.days)}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {tab === 'overview' ? <OverviewTab data={data} reports={overview.reports.length} votes={votes} go={go} /> : null}
+      {tab === 'players' ? <PlayersTab data={data} overview={overview} /> : null}
+      {tab === 'quizzes' ? <QuizzesTab data={data} /> : null}
+      {tab === 'todo' ? (
+        <div className="agrid">
+          <Reports reports={overview.reports} pass={pass} onResolved={onResolved} />
+          <VoteManager votes={votes} />
         </div>
       ) : null}
-
-      <RealPlayers data={data} />
-
-      <Section title="At a glance">
-        <div className="stat-grid">
-          <Stat label="Players" value={fmt(k.players)} delta={change(n(k.players), n(k.players_prev))} deltaLabel={vs} />
-          <Stat label="Rounds finished" value={fmt(k.rounds)} delta={change(n(k.rounds), n(k.rounds_prev))} deltaLabel={vs} />
-          <Stat label="Rounds finished, of those started" value={finishRate == null ? '–' : `${fmt(finishRate, 0)}%`} note={`${fmt(k.quits)} quit part-way`} />
-          <Stat label="Rounds per player" value={k.players ? fmt(n(k.rounds) / n(k.players), 1) : '–'} />
-          <Stat label="Answers right" value={k.accuracy == null ? '–' : `${fmt(k.accuracy, 1)}%`} note="Survival rounds left out" />
-          <Stat label="Average answer time" value={k.avg_secs == null ? '–' : `${fmt(k.avg_secs, 1)}s`} />
-          <Stat label="Active today · 7 days · 30 days" value={`${fmt(k.dau)} · ${fmt(k.wau)} · ${fmt(k.mau)}`} />
-          <Stat
-            label="Came back next day · a week later"
-            value={`${k.d1 == null ? '–' : `${fmt(k.d1, 0)}%`} · ${k.d7 == null ? '–' : `${fmt(k.d7, 0)}%`}`}
-            note={k.d1_base ? `of ${fmt(k.d1_base)} and ${fmt(k.d7_base)} new players` : 'Needs new players from before today'}
-          />
-        </div>
-      </Section>
-
-      <WelcomePicks data={data} />
-
-      <Sources data={data} />
-
-      {data.daily.length > 1 ? (
-        <Section title="Players each day" sub="Everyone who used the site that day, and how many of them were new.">
-          <LineChart
-            data={data.daily}
-            series={[
-              { key: 'players', name: 'Players', color: 'var(--series-1)' },
-              { key: 'new', name: 'New players', color: 'var(--series-2)' },
-            ]}
-            label="Players and new players each day"
-          />
-          <TableView head={['Day', 'Players', 'New players', 'Visits', 'Rounds', 'Battles']} rows={data.daily.map((d) => [d.day, d.players, d.new, d.sessions, d.rounds, d.battles])} />
-        </Section>
-      ) : null}
-
-      {data.daily.length > 1 ? (
-        <Section title="Rounds finished each day">
-          <ColumnChart data={data.daily} valueKey="rounds" name="rounds finished" label="Rounds finished each day" />
-          <TableView head={['Day', 'Rounds finished']} rows={data.daily.map((d) => [d.day, d.rounds])} />
-        </Section>
-      ) : null}
-
-      <Section title="Quizzes" sub="Rounds finished per quiz. Mixed rounds are counted once, under Mixed rounds.">
-        <Bars
-          items={data.shows
-            .filter((s) => s.rounds)
-            .map((s) => ({ label: showName(s.show), value: s.rounds, detail: `${fmt(s.players)} players` }))}
-        />
-        {data.shows.length ? (
-          <div className="tv-scroll">
-            <table className="dash-table">
-              <thead>
-                <tr>
-                  <th scope="col">Quiz</th>
-                  <th scope="col">Rounds</th>
-                  <th scope="col">Players</th>
-                  <th scope="col">Finished</th>
-                  <th scope="col">Right answers</th>
-                  <th scope="col">Typed</th>
-                  <th scope="col">Avg points</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.shows.map((s) => (
-                  <tr key={s.show}>
-                    <th scope="row">{showName(s.show)}</th>
-                    <td>{fmt(s.rounds)}</td>
-                    <td>{fmt(s.players)}</td>
-                    <td>{s.starts ? `${fmt(pct(s.rounds, s.starts), 0)}%` : '–'}</td>
-                    <td>{s.accuracy == null ? '–' : `${fmt(s.accuracy, 0)}%`}</td>
-                    <td>{s.rounds ? `${fmt(pct(s.typed, s.rounds), 0)}%` : '–'}</td>
-                    <td>{fmt(s.avg_score)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-      </Section>
-
-      <Section title="How people play">
-        <h3 className="mini">Kind of round</h3>
-        <Bars items={kindItems} />
-        <h3 className="mini">Multiple choice or typed answers</h3>
-        <Split
-          parts={[
-            { label: 'Multiple choice', value: n(data.modes.mcq), color: 'var(--series-1)' },
-            { label: 'Straight answer', value: n(data.modes.type), color: 'var(--series-2)' },
-          ]}
-        />
-        <h3 className="mini">Round length picked (solo rounds)</h3>
-        <Bars items={lengthItems} />
-      </Section>
-
-      <Section title="When people play" sub={`Rounds and battles finished, by day and hour (${data.tz.replace('_', ' ')} time).`}>
-        <Heatmap cells={data.hours} label="Rounds finished by day of the week and hour" />
-        <TableView
-          head={['Day', 'Hour', 'Rounds']}
-          rows={[...data.hours].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([d, h, c]) => [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d - 1], `${String(h).padStart(2, '0')}:00`, c])}
-        />
-      </Section>
-
-      <Section title="Challenges" sub="From a link being made, to friends opening it, to friends playing it.">
-        <Funnel
-          steps={[
-            { label: 'Challenge links made', value: data.challenges.made },
-            { label: 'Opened by a friend', value: data.challenges.opened },
-            { label: 'Played by a friend', value: data.challenges.played },
-          ]}
-        />
-        <p className="note">
-          {data.challenges.played
-            ? `Friends beat the challenger ${fmt(pct(data.challenges.beaten, data.challenges.played), 0)}% of the time.`
-            : 'No challenges played yet in this period.'}
-        </p>
-      </Section>
-
-      <Section title="Live battles">
-        <div className="stat-grid">
-          <Stat label="Rooms opened" value={fmt(data.battles.hosted)} note={`${fmt(data.battles.joined)} joins by other players`} />
-          <Stat label="Battles started" value={fmt(data.battles.started)} note={data.battles.hosted ? `${fmt(pct(data.battles.started, data.battles.hosted), 0)}% of rooms` : undefined} />
-          <Stat label="Players per battle" value={fmt(data.battles.avg_players, 1)} />
-          <Stat label="Team battles" value={fmt(data.battles.teams)} note={data.battles.started ? `${fmt(pct(data.battles.teams, data.battles.started), 0)}% of battles` : undefined} />
-          <Stat label="Mixed battles" value={fmt(data.battles.mixed)} />
-        </div>
-      </Section>
-
-      <Section title="Sharing and growth">
-        <div className="stat-grid">
-          <Stat label="Shares" value={fmt(data.shares.reduce((a, s) => a + s.n, 0))} note={k.rounds ? `${fmt(pct(data.shares.reduce((a, s) => a + s.n, 0) + data.challenges.made, n(k.rounds)), 0)}% of finished rounds, with challenge links` : undefined} />
-          <Stat label="Challenge links opened by a friend" value={data.challenges.made ? `${fmt(pct(data.challenges.opened, data.challenges.made), 0)}%` : '–'} note={`${fmt(data.challenges.opened)} of ${fmt(data.challenges.made)}`} />
-          <Stat label="App installs" value={fmt(data.growth.installs)} />
-          <Stat label="Votes for new shows" value={fmt(data.growth.votes)} />
-          <Stat label="Questions reported" value={fmt(data.growth.reports)} />
-          <Stat label="Players who edited their profile" value={fmt(data.growth.profiles)} />
-        </div>
-        <div className="two-col">
-          <div>
-            <h3 className="mini">How people share</h3>
-            <Bars items={viaTotals} />
-          </div>
-          <div>
-            <h3 className="mini">What they share</h3>
-            <Bars items={whatTotals} />
-          </div>
-        </div>
-        <div className="two-col">
-          <div>
-            <h3 className="mini">Where visitors come from</h3>
-            <Bars items={data.refs.map((r) => ({ label: r.ref === 'direct' ? 'Direct or app' : r.ref, value: r.n }))} />
-          </div>
-          <div>
-            <h3 className="mini">First page of a visit</h3>
-            <Bars items={data.pages.map((p) => ({ label: p.page === '/' ? 'Home' : showName(p.page.replace(/^\//, '')), value: p.n }))} />
-          </div>
-        </div>
-      </Section>
-
-      <Section title="Devices and settings" sub="Share of visits.">
-        <div className="dmeters">
-          <Meter label="On a phone or tablet" part={data.tech.mobile} whole={data.tech.sessions} />
-          <Meter label="From the installed app" part={data.tech.app} whole={data.tech.sessions} />
-          <Meter label="Host reads questions aloud" part={data.tech.read} whole={data.tech.sessions} />
-          <Meter label="Answers by voice" part={data.tech.voice} whole={data.tech.sessions} />
-          <Meter label="Hands-free mode" part={data.tech.hands} whole={data.tech.sessions} />
-        </div>
-      </Section>
-
-      <QuestionStats />
-
-      <Reports reports={overview.reports} pass={pass} onResolved={onResolved} />
-
-      <VoteManager pass={pass} />
-
-      <Section title="In the database" sub="All-time totals.">
-        <div className="stat-grid">
-          <Stat label="Player profiles" value={fmt(overview.profiles)} />
-          <Stat label="Challenges made" value={fmt(overview.challenges)} />
-          <Stat label="Challenge results" value={fmt(overview.challenge_results)} />
-          <Stat label="Leaderboard scores" value={fmt(overview.scores.reduce((a, s) => a + s.n, 0))} />
-        </div>
-        <TableView head={['Quiz', 'Leaderboard', 'Scores']} rows={overview.scores.map((s) => [showName(s.show), s.kind, s.n])} />
-      </Section>
     </>
   );
 }
 
-// ---------------- where players come from: the four steps, and one row per ?src= tag ----------------
+const n0 = (x: number | null | undefined) => x ?? 0;
+const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+/** A quiz's own drawing in a small circle. */
+function Art({ id, at }: { id: string; at: string }) {
+  const theme = getShow(id)?.theme ?? familyInfo(id)?.theme;
+  return (
+    <span className="hotart">
+      {theme ? (
+        <ShowScene theme={theme} uid={`${at}-${id}`} />
+      ) : (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M0 0h48v48H0z" fill="#ffd23f" />
+          <path d="M14 12l22 12-22 12z" fill="#ff5a3c" stroke="#2b1035" strokeWidth="3" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/** The less-used numbers, folded away. */
+function More({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="amore">
+      <summary>{title}</summary>
+      <div className="amore-in">{children}</div>
+    </details>
+  );
+}
+
+function OverviewTab({ data, reports, votes, go }: { data: Analytics; reports: number; votes: Votes; go: (t: Tab) => void }) {
+  const k = data.kpi;
+  const q = data.quality;
+  const people = q?.visitors ?? n0(k.players);
+  const before = n0(k.players_prev);
+  const then = data.days === 1 ? 'yesterday' : data.days === 7 ? 'the week before' : `the ${data.days} days before`;
+  const steps = q
+    ? [
+        { label: 'Visited', value: q.visitors },
+        { label: 'Started a round', value: q.started },
+        { label: 'Finished a round', value: q.finished },
+        { label: 'Came back another day', value: n0(k.returning) },
+        { label: 'Shared or challenged', value: q.shared },
+      ]
+    : [];
+  const drop = q ? biggestDrop(q) : null;
+  const top = data.shows.filter((s) => s.rounds).slice(0, 4);
+  const leader = votes.shows?.filter((s) => !s.made_at).sort((a, b) => b.votes - a.votes)[0];
+  return (
+    <div className="agrid">
+      <div>
+        <section className="acard" aria-label="People who visited">
+          <div className="abig">
+            <b>{fmt(people)}</b>
+            <span>
+              {people === 1 ? 'person visited' : 'people visited'}
+              {data.days === 1 ? ' today' : ''}
+              <em className={people > before ? 'up' : people < before ? 'down' : ''}>
+                {people > before ? 'up from' : people < before ? 'down from' : 'the same as'} {people === before ? then : `${fmt(before)} ${then}`}
+              </em>
+            </span>
+          </div>
+          {data.daily.length > 1 && data.daily.length <= 7 ? <DayColumns data={data.daily} /> : null}
+          {data.daily.length > 7 ? (
+            <LineChart
+              data={data.daily}
+              series={[
+                { key: 'players', name: 'People', color: 'var(--series-1)' },
+                { key: 'new', name: 'New people', color: 'var(--series-2)' },
+              ]}
+              label="People and new people each day"
+            />
+          ) : null}
+        </section>
+        <section className="acard">
+          <h2>Most played</h2>
+          {top.length ? (
+            <ul className="arows">
+              {top.map((s) => (
+                <li key={s.show}>
+                  <Art id={s.show} at="top" />
+                  <span>
+                    <b>{showName(s.show)}</b>
+                    <small>
+                      {fmt(s.rounds)} of {plural(Math.max(s.starts, s.rounds), 'round')} finished
+                    </small>
+                  </span>
+                  <span className="n">{fmt(s.rounds)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="q">No rounds finished yet {data.days === 1 ? 'today' : 'in this time'}.</p>
+          )}
+        </section>
+      </div>
+      <div>
+        <section className="acard">
+          <h2>How far they got</h2>
+          {steps.length ? (
+            <ol className="asteps">
+              {steps.map((s) => (
+                <li key={s.label}>
+                  <span className="bar">
+                    <i style={{ width: `${steps[0].value ? Math.min(100, (s.value / steps[0].value) * 100) : 0}%` }} />
+                    <span>{s.label}</span>
+                  </span>
+                  <b>{fmt(s.value)}</b>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {drop ? <p className="adrop">{drop}</p> : null}
+        </section>
+        <section className="acard">
+          <h2>Waiting for you</h2>
+          <ul className="arows two">
+            <li>
+              <span>
+                <b>{reports ? plural(reports, 'question report') : 'No question reports'}</b>
+                <small>{reports ? 'Someone thinks a question is wrong' : 'Nobody has reported a question'}</small>
+              </span>
+              {reports ? (
+                <button type="button" className="btn btn-sun" onClick={() => go('todo')}>
+                  Look
+                </button>
+              ) : null}
+            </li>
+            <li>
+              <span>
+                <b>{leader ? leader.name : 'Next show vote'}</b>
+                <small>
+                  {leader ? `Top of the vote, with ${plural(leader.votes, 'vote')}` : 'See what players want next'}
+                  {votes.suggestions.length ? `. ${plural(votes.suggestions.length, 'new suggestion')}` : ''}
+                </small>
+              </span>
+              <button type="button" className="btn" onClick={() => go('todo')}>
+                Votes
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** One chunky column a day, for up to a week. */
+function DayColumns({ data }: { data: Analytics['daily'] }) {
+  const top = Math.max(1, ...data.map((d) => d.players));
+  return (
+    <ol className="acols">
+      {data.map((d, i) => {
+        const last = i === data.length - 1;
+        const when = new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+        return (
+          <li key={d.day} className={last ? 'now' : ''}>
+            <b>{fmt(d.players)}</b>
+            <i style={{ height: d.players ? `${8 + (d.players / top) * 104}px` : '4px' }} />
+            <small>{last ? 'Today' : when}</small>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function PlayersTab({ data, overview }: { data: Analytics; overview: Overview }) {
+  const k = data.kpi;
+  const vs = data.days === 1 ? 'yesterday' : `in the ${data.days} days before`;
+  const sources = data.sources ?? [];
+  const visitors = sources.reduce((a, s) => a + s.visitors, 0);
+  const tally = (key: 'via' | 'what', names: Record<string, string>) =>
+    Object.entries(data.shares.reduce<Record<string, number>>((m, s) => ((m[s[key]] = (m[s[key]] || 0) + s.n), m), {}))
+      .map(([id, v]) => ({ label: names[id] ?? id, value: v }))
+      .sort((a, b) => b.value - a.value);
+  const shares = data.shares.reduce((a, s) => a + s.n, 0);
+  return (
+    <div className="agrid">
+      <div>
+        <section className="acard">
+          <h2>Where they came from</h2>
+          {sources.length ? (
+            <ul className="arows two">
+              {sources.map((s) => (
+                <li key={s.src}>
+                  <span>
+                    <b>{sourceName(s.src)}</b>
+                    <small>
+                      {fmt(s.starters)} started a round, {fmt(s.returning)} came back
+                    </small>
+                    <span className="ameter">
+                      <i style={{ width: `${pct(s.visitors, visitors) ?? 0}%` }} />
+                    </span>
+                  </span>
+                  <span className="n">{fmt(s.visitors)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="q">Nobody yet in this time.</p>
+          )}
+          <p className="q">Add a tag to each link you post, like fanfrenzy.tech/?src=tt for TikTok, and it gets its own line here.</p>
+        </section>
+        <section className="acard">
+          <h2>Playing together</h2>
+          <ul className="arows two">
+            <li>
+              <span>
+                <b>Battles started</b>
+                <small>
+                  {plural(data.battles.hosted, 'room')} opened{data.battles.avg_players ? `, ${fmt(data.battles.avg_players, 1)} players each` : ''}
+                </small>
+              </span>
+              <span className="n">{fmt(data.battles.started)}</span>
+            </li>
+            <li>
+              <span>
+                <b>Challenge links made</b>
+                <small>
+                  {data.challenges.opened ? `${fmt(data.challenges.opened)} opened, ${fmt(data.challenges.played)} played` : 'None opened yet'}
+                  {data.challenges.played ? `, ${fmt(data.challenges.beaten)} beaten` : ''}
+                </small>
+              </span>
+              <span className="n">{fmt(data.challenges.made)}</span>
+            </li>
+            <li>
+              <span>
+                <b>Scores shared</b>
+                <small>{shares ? tally('via', VIA_NAMES).slice(0, 2).map((v) => `${v.label} ${fmt(v.value)}`).join(', ') : 'None yet'}</small>
+              </span>
+              <span className="n">{fmt(shares)}</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <div>
+        <section className="acard">
+          <h2>When they play</h2>
+          <PartsOfDay cells={data.hours} />
+        </section>
+        <More title="Coming back">
+          <div className="stat-grid">
+            <Stat label="New people" value={fmt(k.new_players)} note={`${fmt(n0(k.new_players_prev))} ${vs}`} />
+            <Stat label="Active today" value={fmt(k.dau)} />
+            <Stat label="Active in 7 days" value={fmt(k.wau)} />
+            <Stat label="Active in 30 days" value={fmt(k.mau)} />
+            <Stat label="Came back the next day" value={k.d1 == null ? '–' : `${fmt(k.d1, 0)}%`} note={k.d1_base ? `of ${plural(n0(k.d1_base), 'new person', 'new people')}` : undefined} />
+            <Stat label="Came back a week later" value={k.d7 == null ? '–' : `${fmt(k.d7, 0)}%`} note={k.d7_base ? `of ${plural(n0(k.d7_base), 'new person', 'new people')}` : undefined} />
+          </div>
+          <TableView head={['Day', 'People', 'New', 'Visits', 'Rounds', 'Battles']} rows={data.daily.map((d) => [d.day, d.players, d.new, d.sessions, d.rounds, d.battles])} />
+        </More>
+        <More title="Welcome screen picks">
+          <WelcomePicks data={data} />
+        </More>
+        <More title="Sharing">
+          <h3 className="mini">How they share</h3>
+          <Bars items={tally('via', VIA_NAMES)} />
+          <h3 className="mini">What they share</h3>
+          <Bars items={tally('what', WHAT_NAMES)} />
+          <div className="stat-grid">
+            <Stat label="App installs" value={fmt(data.growth.installs)} />
+            <Stat label="Votes for new shows" value={fmt(data.growth.votes)} />
+            <Stat label="Profiles edited" value={fmt(data.growth.profiles)} />
+            <Stat label="Team battles" value={fmt(data.battles.teams)} />
+            <Stat label="Mixed battles" value={fmt(data.battles.mixed)} />
+          </div>
+        </More>
+        <More title="Devices and first pages">
+          <div className="dmeters">
+            <Meter label="On a phone or tablet" part={data.tech.mobile} whole={data.tech.sessions} />
+            <Meter label="From the installed app" part={data.tech.app} whole={data.tech.sessions} />
+            <Meter label="Host reads questions aloud" part={data.tech.read} whole={data.tech.sessions} />
+            <Meter label="Answers by voice" part={data.tech.voice} whole={data.tech.sessions} />
+            <Meter label="Hands-free mode" part={data.tech.hands} whole={data.tech.sessions} />
+          </div>
+          <h3 className="mini">First page of a visit</h3>
+          <Bars items={data.pages.map((p) => ({ label: p.page === '/' ? 'Home' : showName(p.page.replace(/^\//, '')), value: p.n }))} />
+          <h3 className="mini">Sites that sent them</h3>
+          <Bars items={data.refs.map((r) => ({ label: r.ref === 'direct' ? 'Direct or app' : r.ref, value: r.n }))} />
+        </More>
+        <More title="About these numbers">
+          <p className="q">
+            One person is one phone or computer. A visitor counts once they touch, scroll or play, so search engines and link previews are left out
+            {data.quality ? ` (${plural(data.quality.left_out, 'visit')} this time)` : ''}. Before 21 December a visitor only counted once they played, so older days look smaller. Times are in {data.tz.replace('_', ' ')} time.
+          </p>
+          <div className="stat-grid">
+            <Stat label="Profiles, all time" value={fmt(overview.profiles)} />
+            <Stat label="Challenges, all time" value={fmt(overview.challenges)} />
+            <Stat label="Challenge results, all time" value={fmt(overview.challenge_results)} />
+            <Stat label="Leaderboard scores" value={fmt(overview.scores.reduce((a, s) => a + s.n, 0))} />
+          </div>
+          <TableView head={['Quiz', 'Leaderboard', 'Scores']} rows={overview.scores.map((s) => [showName(s.show), s.kind, s.n])} />
+        </More>
+      </div>
+    </div>
+  );
+}
+
+/** The week in 28 boxes: each day's morning, afternoon, evening and night. The exact hours are a tap away. */
+function PartsOfDay({ cells }: { cells: [number, number, number][] }) {
+  const { grid, top, best } = partsOfDay(cells);
+  if (!top) return <p className="q">No rounds finished yet in this time.</p>;
+  return (
+    <>
+      <p className="q">Busiest: {best}</p>
+      <table className="aparts">
+        <thead>
+          <tr>
+            <td />
+            {PARTS.map((p) => (
+              <th key={p.name} scope="col">
+                {p.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {grid.map((row, d) => (
+            <tr key={DAY_NAMES[d]}>
+              <th scope="row">{DAY_NAMES[d].slice(0, 3)}</th>
+              {row.map((v, i) => (
+                <td key={PARTS[i].name}>
+                  <i className={v ? `h${Math.ceil((v / top) * 3)}` : ''}>{v || <span className="sr-only">0</span>}</i>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <details className="tableview">
+        <summary>See the exact hours</summary>
+        <Heatmap cells={cells} label="Rounds finished by day of the week and hour" />
+      </details>
+    </>
+  );
+}
+
+function QuizzesTab({ data }: { data: Analytics }) {
+  const k = data.kpi;
+  const [all, setAll] = useState(false);
+  const rows = data.shows.filter((s) => s.rounds || s.starts);
+  const kinds = Object.entries(data.kinds)
+    .map(([kind, v]) => ({ label: KIND_NAMES[kind] ?? kind, value: v, detail: `${fmt(pct(v, n0(k.rounds)), 0)}%` }))
+    .sort((a, b) => b.value - a.value);
+  const lengths = Object.entries(data.lengths)
+    .map(([len, v]) => ({ label: `${len} questions`, value: v }))
+    .sort((a, b) => parseInt(a.label, 10) - parseInt(b.label, 10));
+  return (
+    <div className="agrid">
+      <section className="acard">
+        <h2>Rounds finished</h2>
+        {rows.length ? (
+          <ul className="arows">
+            {(all ? rows : rows.slice(0, 8)).map((s) => (
+              <li key={s.show}>
+                <Art id={s.show} at="all" />
+                <span>
+                  <b>{showName(s.show)}</b>
+                  <small>
+                    {s.rounds ? (s.accuracy == null ? 'Survival' : `${fmt(s.accuracy, 0)}% right`) : 'Nobody finished'}
+                    {s.players ? `, ${plural(s.players, 'player')}` : ''}
+                  </small>
+                </span>
+                <span className="n">
+                  {fmt(s.rounds)}
+                  <small>of {fmt(Math.max(s.starts, s.rounds))}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="q">Nobody has played yet in this time.</p>
+        )}
+        {rows.length > 8 ? (
+          <button type="button" className="btn awide" onClick={() => setAll(!all)}>
+            {all ? 'Show fewer' : `Show all ${rows.length}`}
+          </button>
+        ) : null}
+      </section>
+      <div>
+        <More title="How people play">
+          <div className="stat-grid">
+            <Stat label="Answers right" value={k.accuracy == null ? '–' : `${fmt(k.accuracy, 0)}%`} note="Survival left out" />
+            <Stat label="Time per answer" value={k.avg_secs == null ? '–' : `${fmt(k.avg_secs, 1)}s`} />
+            <Stat label="Rounds per person" value={k.players ? fmt(n0(k.rounds) / n0(k.players), 1) : '–'} />
+            <Stat label="Quit part-way" value={fmt(k.quits)} />
+          </div>
+          <h3 className="mini">Kind of round</h3>
+          <Bars items={kinds} />
+          <h3 className="mini">How they answer</h3>
+          <Split
+            parts={[
+              { label: 'Multiple choice', value: n0(data.modes.mcq), color: '#7ee8c8' },
+              { label: 'Straight answer', value: n0(data.modes.type), color: 'var(--sun)' },
+            ]}
+          />
+          <h3 className="mini">Round length picked</h3>
+          <Bars items={lengths} />
+        </More>
+        <More title="Check the questions">
+          <QuestionStats />
+        </More>
+      </div>
+    </div>
+  );
+}
 
 const WELCOME_NAMES: Record<string, string> = {
   cartoons: 'Cartoons',
@@ -535,129 +826,24 @@ const WELCOME_NAMES: Record<string, string> = {
   restore: 'Restored progress',
 };
 
-/** The one funnel that matters: real people at each step. Bots (never touched the page) are left out. */
-function RealPlayers({ data }: { data: Analytics }) {
-  const q = data.quality;
-  const returning = data.kpi.returning ?? 0;
-  if (!q) {
-    return (
-      <Section title="Real players">
-        <p className="note">Run supabase/v17.sql in Supabase to leave bots out and see this.</p>
-      </Section>
-    );
-  }
-  return (
-    <Section
-      title="Real players"
-      sub="People, not page loads. A visitor counts once they touch, scroll or play. Search engines and link previews are left out."
-    >
-      <Funnel
-        steps={[
-          { label: 'Visited', value: q.visitors },
-          { label: 'Started a round', value: q.started },
-          { label: 'Finished a round', value: q.finished },
-          { label: 'Came back another day', value: returning },
-          { label: 'Shared or challenged', value: q.shared },
-        ]}
-      />
-      <p className="note dash-bots">
-        <b>{fmt(q.left_out)}</b> bot {q.left_out === 1 ? 'visit' : 'visits'} left out. Before 21 Dec a visitor only counted once they played, so
-        “Started a round” reads close to 100% for older days.
-      </p>
-    </Section>
-  );
-}
-
+/** What first-time visitors picked, and how many went on to play. */
 function WelcomePicks({ data }: { data: Analytics }) {
-  if (!data.welcome) return null;
-  const rows = data.welcome;
-  const rate = (part: number, whole: number) => (whole ? `${fmt(pct(part, whole), 0)}%` : '');
+  const rows = data.welcome ?? [];
+  if (!rows.length) return <p className="q">Nothing yet. Picks show here from the next first-time visitor.</p>;
   return (
-    <Section title="Welcome screen" sub="What first-time visitors picked, and how many of them went on to play a round and finish one.">
-      {rows.length ? (
-        <div className="tv-scroll">
-          <table className="dash-table dash-compact">
-            <thead>
-              <tr>
-                <th scope="col">Picked</th>
-                <th scope="col">Players</th>
-                <th scope="col">Played</th>
-                <th scope="col">Finished</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.choice}>
-                  <th scope="row">{WELCOME_NAMES[r.choice] ?? r.choice}</th>
-                  <td>{fmt(r.picked)}</td>
-                  <td>
-                    {fmt(r.started)}
-                    <small>{rate(r.started, r.picked)}</small>
-                  </td>
-                  <td>
-                    {fmt(r.finished)}
-                    <small>{rate(r.finished, r.picked)}</small>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="note">Nothing yet. Picks show here from the next first-time visitor.</p>
-      )}
-    </Section>
-  );
-}
-
-function Sources({ data }: { data: Analytics }) {
-  const rows = data.sources ?? [];
-  const rate = (part: number, whole: number) => (whole ? `${fmt(pct(part, whole), 0)}%` : '–');
-  return (
-    <Section
-      title="Where players come from"
-      sub="Add a tag to every link you post, like ?⁠src=tt for TikTok. Each player counts under the first tag they arrived with. Players without one show as Direct."
-    >
-      {data.sources ? (
-        rows.length ? (
-          <div className="tv-scroll">
-            <table className="dash-table">
-              <thead>
-                <tr>
-                  <th scope="col">Source</th>
-                  <th scope="col">Visitors</th>
-                  <th scope="col">Started a round</th>
-                  <th scope="col">Rounds finished</th>
-                  <th scope="col">Shares and challenges</th>
-                  <th scope="col">Challenges opened</th>
-                  <th scope="col">Came back another day</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.src}>
-                    <th scope="row">{sourceName(r.src)}</th>
-                    <td>{fmt(r.visitors)}</td>
-                    <td>
-                      {fmt(r.starters)}
-                      {r.visitors ? <small> ({rate(r.starters, r.visitors)})</small> : null}
-                    </td>
-                    <td>{fmt(r.rounds)}</td>
-                    <td>{fmt(r.shares + r.made)}</td>
-                    <td>{fmt(r.opened)}</td>
-                    <td>{fmt(r.returning)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="note">No visits in this period yet.</p>
-        )
-      ) : (
-        <p className="note">Run supabase/v14.sql in Supabase to see players by source.</p>
-      )}
-    </Section>
+    <ul className="arows two">
+      {rows.map((r) => (
+        <li key={r.choice}>
+          <span>
+            <b>{WELCOME_NAMES[r.choice] ?? r.choice}</b>
+            <small>
+              {fmt(r.started)} played, {fmt(r.finished)} finished
+            </small>
+          </span>
+          <span className="n">{fmt(r.picked)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -674,7 +860,7 @@ function QuestionStats() {
   const [show, setShow] = useState(SHOWS[0].id);
   const [rows, setRows] = useState<QRow[] | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
-  const [min, setMin] = useState(10);
+  const [min, setMin] = useState(5);
 
   useEffect(() => {
     const sb = supabase();
@@ -744,11 +930,12 @@ function QuestionStats() {
         ))}
       </ol>
     ) : (
-      <p className="note">{empty}</p>
+      <p className="q">{empty}</p>
     );
 
   return (
-    <Section title="Questions" sub="From every multiple-choice answer given in solo rounds, the daily challenge and battles (all time).">
+    <>
+      <p className="q">From every multiple-choice answer ever given, in solo rounds, dailies and battles.</p>
       <div className="row dash-qpick">
         <label className="field-label" htmlFor="q-show">
           Quiz
@@ -771,7 +958,7 @@ function QuestionStats() {
           ))}
         </select>
       </div>
-      {state === 'loading' && !rows ? <p className="note">Loading answers…</p> : null}
+      {state === 'loading' && !rows ? <p className="q">Loading answers…</p> : null}
       {state === 'error' ? <p className="error">Couldn&apos;t load the answers right now.</p> : null}
       {rows ? (
         <div className={state === 'loading' ? 'busy' : ''}>
@@ -783,7 +970,7 @@ function QuestionStats() {
           <h3 className="mini">Right answers by level</h3>
           <Bars items={byLevel} unit="%" />
           <h3 className="mini">Check the answer</h3>
-          <p className="note">More people picked one wrong option than the right one. The answer might be wrong, or the question misleading.</p>
+          <p className="q">More people picked one wrong option than the right one. The answer might be wrong, or the question misleading.</p>
           {list(suspicious, 'Nothing stands out.', (r) => `Most picked: ${r.topWrong!.choice} (${fmt(r.topWrong!.votes)})`)}
           <h3 className="mini">Most missed</h3>
           {list(hardest, `No questions with ${min}+ answers yet.`)}
@@ -793,7 +980,7 @@ function QuestionStats() {
           {list(tooHard, 'None: easy questions are all at 40% right or more.')}
         </div>
       ) : null}
-    </Section>
+    </>
   );
 }
 
@@ -822,7 +1009,7 @@ function Reports({ reports, pass, onResolved }: { reports: Report[]; pass: strin
   }
 
   return (
-    <Section title={`Question reports · ${fmt(reports.length)} open`} sub="Most-reported first. Fix the question in the code, then mark it as dealt with.">
+    <Section title="Question reports" sub={groups.length ? 'Most-reported first. Fix the question, then tap Dealt with.' : undefined}>
       {groups.length ? (
         <ol className="qlist reports">
           {groups.map((g) => {
@@ -856,14 +1043,14 @@ function Reports({ reports, pass, onResolved }: { reports: Report[]; pass: strin
                     )
                   }
                 >
-                  {busy === key ? 'Saving…' : 'Mark as dealt with'}
+                  {busy === key ? 'Saving…' : 'Dealt with'}
                 </button>
               </li>
             );
           })}
         </ol>
       ) : (
-        <p className="note">No open reports.</p>
+        <p className="q">None open. When someone reports a question, it shows here.</p>
       )}
     </Section>
   );
@@ -883,11 +1070,19 @@ interface Suggestion {
   last: string;
 }
 
-function VoteManager({ pass }: { pass: string }) {
+interface Votes {
+  shows: VoteShow[] | null;
+  suggestions: Suggestion[];
+  busy: string;
+  failed: boolean;
+  call: (key: string, fn: string, args: Record<string, unknown>) => Promise<void>;
+}
+
+/** The vote list, shared by the Overview and To do tabs. */
+function useVotes(pass: string): Votes {
   const [shows, setShows] = useState<VoteShow[] | null>(null);
-  const [sugg, setSugg] = useState<Suggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [busy, setBusy] = useState('');
-  const [name, setName] = useState('');
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
@@ -896,7 +1091,7 @@ function VoteManager({ pass }: { pass: string }) {
     const { data, error } = await sb.rpc('admin_votes', { p_pass: pass });
     if (error || !data) return setFailed(true);
     setShows((data as { shows: VoteShow[] }).shows ?? []);
-    setSugg((data as { suggestions: Suggestion[] }).suggestions ?? []);
+    setSuggestions((data as { suggestions: Suggestion[] }).suggestions ?? []);
   }, [pass]);
 
   useEffect(() => {
@@ -913,6 +1108,13 @@ function VoteManager({ pass }: { pass: string }) {
     setBusy('');
   }
 
+  return { shows, suggestions, busy, failed, call };
+}
+
+function VoteManager({ votes }: { votes: Votes }) {
+  const { shows, suggestions: sugg, busy, failed, call } = votes;
+  const [name, setName] = useState('');
+
   async function add(e: FormEvent) {
     e.preventDefault();
     const n = name.trim();
@@ -926,30 +1128,30 @@ function VoteManager({ pass }: { pass: string }) {
   const total = open.reduce((a, s) => a + s.votes, 0);
 
   return (
-    <Section title={`Vote for the next show · ${fmt(open.length)} on the vote`} sub="Once a show is made, take it off the vote. Players stop seeing it; its votes are kept.">
-      {failed ? <p className="note">Couldn't load or save just now. Refresh to try again.</p> : null}
+    <Section title="Next show vote" sub="Tap Made it when a quiz is live. It comes off the vote and keeps its votes.">
+      {failed ? <p className="q">Couldn&apos;t load or save just now. Refresh to try again.</p> : null}
       {shows === null ? (
-        <p className="note">Loading…</p>
+        <p className="q">Loading…</p>
       ) : (
         <>
-          <ul className="vm-list">
+          <ul className="arows two">
             {open.map((s) => (
               <li key={s.id}>
-                <span className="vm-name">
+                <span>
                   <b>{s.name}</b>
                   <small>
                     {fmt(s.votes)} {s.votes === 1 ? 'vote' : 'votes'}
                     {total ? ` · ${fmt(pct(s.votes, total), 0)}%` : ''}
                   </small>
                 </span>
-                <button type="button" className="btn vm-btn" disabled={!!busy} onClick={() => void call(s.id, 'admin_vote_made', { p_id: s.id, p_made: true })}>
-                  {busy === s.id ? 'Saving…' : 'Made it ✓'}
+                <button type="button" className="btn" disabled={!!busy} onClick={() => void call(s.id, 'admin_vote_made', { p_id: s.id, p_made: true })}>
+                  {busy === s.id ? 'Saving…' : 'Made it'}
                 </button>
               </li>
             ))}
           </ul>
 
-          <form className="vm-add" onSubmit={add}>
+          <form className="aadd" onSubmit={add}>
             <label htmlFor="vm-new">Add a show to the vote</label>
             <div>
               <input id="vm-new" value={name} maxLength={60} placeholder="e.g. Teen Titans" onChange={(e) => setName(e.target.value)} />
@@ -961,20 +1163,20 @@ function VoteManager({ pass }: { pass: string }) {
 
           <h3 className="mini">Suggested by players</h3>
           {sugg.length ? (
-            <ul className="vm-list">
+            <ul className="arows two">
               {sugg.map((g) => (
                 <li key={g.name}>
-                  <span className="vm-name">
+                  <span>
                     <b>{g.name}</b>
                     <small>
                       {g.n > 1 ? `${fmt(g.n)} players` : '1 player'} · {new Date(g.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                     </small>
                   </span>
-                  <span className="vm-two">
-                    <button type="button" className="btn vm-btn" disabled={!!busy} onClick={() => void call(`s:${g.name}`, 'admin_vote_add', { p_name: g.name })}>
+                  <span className="pair">
+                    <button type="button" className="btn" disabled={!!busy} onClick={() => void call(`s:${g.name}`, 'admin_vote_add', { p_name: g.name })}>
                       {busy === `s:${g.name}` ? 'Adding…' : 'Add to vote'}
                     </button>
-                    <button type="button" className="vm-skip" disabled={!!busy} onClick={() => void call(`d:${g.name}`, 'admin_suggestion_done', { p_name: g.name })}>
+                    <button type="button" className="skip" disabled={!!busy} onClick={() => void call(`d:${g.name}`, 'admin_suggestion_done', { p_name: g.name })}>
                       Dismiss
                     </button>
                   </span>
@@ -982,22 +1184,22 @@ function VoteManager({ pass }: { pass: string }) {
               ))}
             </ul>
           ) : (
-            <p className="note">No new suggestions.</p>
+            <p className="q">No new suggestions.</p>
           )}
 
           {made.length ? (
             <>
               <h3 className="mini">Made, off the vote</h3>
-              <ul className="vm-list vm-made">
+              <ul className="arows two">
                 {made.map((s) => (
                   <li key={s.id}>
-                    <span className="vm-name">
+                    <span>
                       <b>{s.name}</b>
                       <small>
                         {fmt(s.votes)} {s.votes === 1 ? 'vote' : 'votes'} · made {new Date(s.made_at!).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                       </small>
                     </span>
-                    <button type="button" className="vm-skip" disabled={!!busy} onClick={() => void call(s.id, 'admin_vote_made', { p_id: s.id, p_made: false })}>
+                    <button type="button" className="skip" disabled={!!busy} onClick={() => void call(s.id, 'admin_vote_made', { p_id: s.id, p_made: false })}>
                       Put back
                     </button>
                   </li>
