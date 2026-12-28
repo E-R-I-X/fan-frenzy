@@ -1845,3 +1845,25 @@ html[data-welcome] body { overflow: hidden; }
 .privacy a { color: inherit; font-weight: 900; overflow-wrap: anywhere; }
 .privacy .nickname-tip { margin: 12px 0 0; padding: 12px 14px; background: #fff7d1; border: 2.5px solid var(--ink); border-radius: 14px; }
 .privacy .small { margin-top: 24px; font-size: 14px; color: var(--mute); }
+
+/* ---------- "Battle your friends" on the home page (components/BattleNow.tsx) ---------- */
+.hero-main .playnow:has(+ .battlenow) { margin-bottom: 14px; }
+.battlenow { width: 100%; max-width: 560px; min-height: 62px; gap: 12px; margin: 0 0 clamp(18px, 3dvh, 28px); border-radius: 99px; background: var(--sun); color: var(--ink); font-size: 23px; box-shadow: 0 5px 0 var(--ink); }
+.battlenow svg { margin: 0; }
+.bpick { width: min(520px, 100vw); max-width: 100vw; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 3px solid var(--ink); border-bottom: 0; border-radius: 26px 26px 0 0; background: #fff4e0; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; text-align: left; }
+.bpick::backdrop { background: rgba(43, 16, 53, 0.6); }
+.bpick-in { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+.bpick-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -16px 4px; padding: 14px 16px 10px; background: #fff4e0; }
+.bpick-head h2 { margin: 0; font: 400 25px/1.1 var(--display); }
+.bpick-x { flex: none; width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 50%; background: #fff; font: 900 24px/1 var(--text); color: var(--ink); cursor: pointer; }
+.bpick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bpick .hotone { background: #fff; }
+@media (max-width: 430px) { .bpick .hotone { gap: 8px; padding: 8px; } .bpick .hotone b { font-size: 16px; } .bpick .hotart { width: 40px; height: 40px; } }
+.finder-wrap + .hot { margin-top: 26px; }
+.asname.center { text-align: center; margin: 8px 0 14px; }
+@media (min-width: 720px) {
+  .bpick { margin: auto; border-bottom: 3px solid var(--ink); border-radius: 26px; }
+}
+@media (min-width: 900px) { .battlenow { max-width: 470px; margin: 14px 0 0; } }
+@media (max-width: 380px) { .bpick .hotone { gap: 6px; padding: 8px 6px; } .bpick .hotone b { font-size: 15px; } .bpick .hotart { width: 36px; height: 36px; } }
+@media (max-width: 359px) { .bpick .hotone { gap: 6px; padding: 8px 5px; } .bpick .hotone b { font-size: 13.5px; } .bpick .hotart { width: 30px; height: 30px; } .bpick-head h2 { font-size: 22px; } }

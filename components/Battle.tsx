@@ -27,7 +27,11 @@ import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
 import { hush, preloadVoicePacks, say, setVoicePack } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
-import { BackIcon } from './Icons';
+import { BackIcon, WhatsAppIcon } from './Icons';
+import { onlyFamily } from '@/lib/battlepicks';
+import { familyInfo } from '@/lib/families';
+import { copyText, nativeShare, whatsappLink } from '@/lib/share';
+import { shortName } from '@/lib/streaks';
 import { onlineReady } from '@/lib/supabase';
 import { battleClient } from '@/lib/supabase-full';
 import { forgetBattle, savedBattle, SESSION_KEY } from '@/lib/battlesave';
@@ -204,6 +208,7 @@ function makeCode() {
 export default function Battle({
   show,
   initialCode,
+  start = false,
   onExit,
   mixIds = [],
   onTheme,
@@ -211,6 +216,8 @@ export default function Battle({
 }: {
   show: ShowConfig;
   initialCode?: string;
+  /** Open a new battle room straight away ("Battle your friends" on the home page). */
+  start?: boolean;
   onExit: () => void;
   mixIds?: string[];
   /** Every quiz, for mixed battles (the mixed round page passes them; a quiz page only needs its own). */
@@ -1000,7 +1007,7 @@ export default function Battle({
   useEffect(() => {
     // came back to a battle this device was in (the page was closed, reloaded or reopened)
     const saved = savedBattle(room);
-    if (saved && (!initialCode || initialCode.toUpperCase() === saved.code)) {
+    if (saved && !start && (!initialCode || initialCode.toUpperCase() === saved.code)) {
       Object.assign(s, {
         pid: saved.pid,
         color: saved.color,
@@ -1019,6 +1026,8 @@ export default function Battle({
       }
       connect(saved.code, saved.isHost, true);
     }
+    // a new room opens at once, unless friends wouldn't know who it is: then the name is asked for first
+    if (start && s.name.trim() && !getSettings().autoName) connect(makeCode(), true);
 
     const onVisible = () => {
       if (document.visibilityState === 'hidden') {
@@ -1071,7 +1080,10 @@ export default function Battle({
   }
 
   const shareUrl = typeof window !== 'undefined' && s.code ? `${window.location.origin}/${room}?battle=${s.code}` : '';
-  const title = isMix ? 'Mixed battle' : show.name;
+  const family = isMix ? familyInfo(onlyFamily(s.mix, (id) => byId(id)?.family?.id)) : undefined;
+  const title = family ? family.name : isMix ? 'Mixed battle' : show.name;
+  const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const inviteText = isMix && !family ? 'Battle me in a Fan Frenzy mixed round! ⚔️ Tap to join:' : `Battle me on ${family ? family.word : shortName(show.name)} trivia in Fan Frenzy! ⚔️ Tap to join:`;
   const hostP = s.players.find((p) => p.host);
   const banner = s.reconnecting ? (
     <p className="conn" role="status">
@@ -1112,7 +1124,7 @@ export default function Battle({
           </button>
           <HostBubble host={home().host} text={s.host} />
           <div className="card panel">
-            <h2 className="title">Battle a friend</h2>
+            <h2 className="title">Battle your friends</h2>
             <p>Everyone gets the same question at the same moment. Right answers score, the fastest right answer scores extra.</p>
             <label className="field" htmlFor="battle-name">
               <span>Your name</span>
@@ -1128,46 +1140,60 @@ export default function Battle({
                 }}
               />
             </label>
-            <div className="split">
-              <div>
-                <h3>Start a new battle</h3>
-                <button type="button" className="btn btn-sun" disabled={s.phase === 'connecting'} onClick={() => connect(makeCode(), true)}>
-                  Create battle
-                </button>
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (s.codeInput.length === 4) connect(s.codeInput, false);
-                  else {
-                    s.error = 'Battle codes have 4 letters.';
-                    rerender();
-                  }
+            {start ? (
+              <button
+                type="button"
+                className="btn btn-sun big"
+                disabled={s.phase === 'connecting' || !s.name.trim()}
+                onClick={() => {
+                  updateSettings({ autoName: false });
+                  connect(makeCode(), true);
                 }}
               >
-                <h3>Join with a code</h3>
-                <div className="row">
-                  <label className="sr" htmlFor="battle-code">
-                    Battle code
-                  </label>
-                  <input
-                    id="battle-code"
-                    className="code-input"
-                    value={s.codeInput}
-                    maxLength={4}
-                    autoCapitalize="characters"
-                    placeholder="ABCD"
-                    onChange={(e) => {
-                      s.codeInput = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-                      rerender();
-                    }}
-                  />
-                  <button type="submit" className="btn" disabled={s.phase === 'connecting'}>
-                    Join
+                Open the battle room
+              </button>
+            ) : (
+              <div className="split">
+                <div>
+                  <h3>Start a new battle</h3>
+                  <button type="button" className="btn btn-sun" disabled={s.phase === 'connecting'} onClick={() => connect(makeCode(), true)}>
+                    Create battle
                   </button>
                 </div>
-              </form>
-            </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (s.codeInput.length === 4) connect(s.codeInput, false);
+                    else {
+                      s.error = 'Battle codes have 4 letters.';
+                      rerender();
+                    }
+                  }}
+                >
+                  <h3>Join with a code</h3>
+                  <div className="row">
+                    <label className="sr" htmlFor="battle-code">
+                      Battle code
+                    </label>
+                    <input
+                      id="battle-code"
+                      className="code-input"
+                      value={s.codeInput}
+                      maxLength={4}
+                      autoCapitalize="characters"
+                      placeholder="ABCD"
+                      onChange={(e) => {
+                        s.codeInput = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+                        rerender();
+                      }}
+                    />
+                    <button type="submit" className="btn" disabled={s.phase === 'connecting'}>
+                      Join
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
             {s.phase === 'connecting' ? <p className="note">Connecting…</p> : null}
             {s.error ? <p className="error">{s.error}</p> : null}
           </div>
@@ -1220,44 +1246,38 @@ export default function Battle({
             <p className="code">{s.code}</p>
             {isMix && s.mix.length ? (
               <p className="mixlist">
-                <b>Quizzes in this battle:</b> {s.mix.map((id) => byId(id)?.name).filter(Boolean).join(', ')}
+                <b>Quizzes in this battle:</b> {family ? `every ${family.word} quiz` : s.mix.map((id) => byId(id)?.name).filter(Boolean).join(', ')}
               </p>
             ) : null}
-            <div className="row center">
+            <a className={`btn big${s.players.length < 2 ? ' btn-sun' : ''}`} href={whatsappLink(inviteText, shareUrl)} target="_blank" rel="noopener noreferrer" onClick={() => logEvent('share', { show: room, info: { via: 'whatsapp', what: 'battle' } })}>
+              <WhatsAppIcon size={26} /> Invite on WhatsApp
+            </a>
+            <p className="asname center">
               <button
                 type="button"
-                className="btn"
+                className="linkbtn"
                 onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(shareUrl);
-                    s.copied = true;
+                  const r = await nativeShare(inviteText, shareUrl, 'Fan Frenzy battle');
+                  if (r === 'cancelled') return;
+                  if (!r && !(await copyText(shareUrl))) return;
+                  logEvent('share', { show: room, info: { via: r ? 'native' : 'copy', what: 'battle' } });
+                  if (r) return;
+                  s.copied = true;
+                  rerender();
+                  setTimeout(() => {
+                    s.copied = false;
                     rerender();
-                    setTimeout(() => {
-                      s.copied = false;
-                      rerender();
-                    }, 1800);
-                  } catch {
-                    /* clipboard blocked */
-                  }
+                  }, 1800);
                 }}
               >
-                {s.copied ? 'Link copied!' : 'Copy invite link'}
+                {s.copied ? 'Link copied!' : canNative ? 'other apps' : 'copy the link'}
               </button>
-              {typeof navigator !== 'undefined' && 'share' in navigator ? (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => navigator.share({ title: 'Fan Frenzy battle', text: isMix ? `Battle me in a Fan Frenzy mixed round! Code ${s.code}` : `Battle me on ${show.name} trivia! Code ${s.code}`, url: shareUrl }).catch(() => {})}
-                >
-                  Share
-                </button>
-              ) : null}
-            </div>
+            </p>
             {s.isHost ? (
               <Switch
                 id="teams-toggle"
                 label="Play in teams"
-                note="Team Red against Team Blue. Each team scores the average of its players' points."
+                note="Team Red against Team Blue"
                 checked={s.teamsOn}
                 onChange={setTeams}
               />

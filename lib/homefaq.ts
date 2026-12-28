@@ -13,7 +13,7 @@ export const HOME_FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can I challenge a friend?',
-    a: 'Yes. After a round, tap Challenge a friend and send the link. Your friend gets the exact same questions and sees your score to beat. You can also battle friends live.',
+    a: 'Yes. After a round, tap Send it on WhatsApp. Your friend gets the exact same questions and sees your score to beat. To play live, tap Battle your friends on the home page and pick a quiz.',
   },
   { q: 'How do I get in touch?', a: `Email ${CONTACT_EMAIL}. Spotted a wrong answer? After answering, tap Report this question and it comes straight to us.` },
   {

@@ -7,7 +7,7 @@ import { mixConfig } from '@/lib/mix';
 import { SHOWS } from '@/lib/shows';
 import type { ThemeId } from '@/lib/types';
 
-export default function MixBattle({ ids, code, onTheme, onExit }: { ids: string[]; code?: string; onTheme: (theme: ThemeId | 'hub') => void; onExit: () => void }) {
+export default function MixBattle({ ids, code, start, onTheme, onExit }: { ids: string[]; code?: string; start?: boolean; onTheme: (theme: ThemeId | 'hub') => void; onExit: () => void }) {
   const show = useMemo(() => mixConfig(SHOWS.filter((s) => ids.includes(s.id)), SHOWS[0]), [ids]);
-  return <Battle show={show} mixIds={ids} allShows={SHOWS} initialCode={code} onTheme={onTheme} onExit={onExit} />;
+  return <Battle show={show} mixIds={ids} allShows={SHOWS} initialCode={code} start={start} onTheme={onTheme} onExit={onExit} />;
 }

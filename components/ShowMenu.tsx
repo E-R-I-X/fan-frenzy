@@ -357,7 +357,7 @@ export default function ShowMenu({
             </button>
           </div>
           <div className="card panel">
-            <h2 className="title">Battle a friend</h2>
+            <h2 className="title">Battle your friends</h2>
             <p>Play live against friends. Same question, same moment, fastest right answer wins a bonus.</p>
             <div className="row">
               <button type="button" className="btn btn-sun" onClick={onBattle}>

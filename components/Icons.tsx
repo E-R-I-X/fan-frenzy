@@ -35,3 +35,13 @@ export function CloseIcon() {
     </svg>
   );
 }
+
+/** WhatsApp's green bubble, on buttons that open WhatsApp. */
+export function WhatsAppIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="#25d366" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M8.6 7.6c.3-.6.6-.6.9-.6h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .5-.1.6l-.6.7c-.1.2-.2.3 0 .6.7 1.2 1.6 2.1 2.9 2.8.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.3.4.5 0 .5-.2 1.3-.9 1.7-.6.4-1.6.6-3.6-.3-2.4-1.1-3.9-3.4-4.2-3.9-.3-.5-.9-1.5-.9-2.6 0-1 .5-1.5.7-1.7z" fill="#fff" />
+    </svg>
+  );
+}

@@ -32,6 +32,7 @@ export default function ScorePicture({
   what,
   page,
   main = false,
+  simple = false,
 }: {
   show: ShowConfig;
   pic: ScorePic;
@@ -41,6 +42,8 @@ export default function ScorePicture({
   page: string;
   /** The yellow button, when there's no "Challenge a friend" above it. */
   main?: boolean;
+  /** No WhatsApp or Copy links, when there's a WhatsApp button just above it. */
+  simple?: boolean;
 }) {
   const art = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<{ file: File; url: string } | null>(null);
@@ -161,12 +164,12 @@ export default function ScorePicture({
             <button type="button" onClick={savePicture}>
               Save
             </button>
-          ) : (
+          ) : simple ? null : (
             <button type="button" onClick={() => withLink((m) => { window.open(whatsappLink(m.text, m.url), '_blank', 'noopener'); logged('whatsapp'); })}>
               WhatsApp
             </button>
           )}
-          <button
+          {simple ? null : <button
             type="button"
             onClick={() =>
               withLink(async (m) => {
@@ -178,7 +181,7 @@ export default function ScorePicture({
             }
           >
             Copy link
-          </button>
+          </button>}
         </div>
         <span className="so-said" role="status">
           {said}

@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import AboutOpener from '@/components/AboutOpener';
 import Backdrop from '@/components/Backdrop';
+import BattleNow from '@/components/BattleNow';
 import EmailLink from '@/components/EmailLink';
 import HotRow from '@/components/HotRow';
 import HubDailies from '@/components/HubDailies';
@@ -15,10 +16,13 @@ import VotePanel from '@/components/VotePanel';
 import Welcome from '@/components/Welcome';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { battleHref, type BattlePick } from '@/lib/battlepicks';
 import { dailyQuizzes } from '@/lib/dailylist';
 import { CONTACT_EMAIL, HOME_FAQ } from '@/lib/homefaq';
+import { foldFamilies, isFolder } from '@/lib/hublist';
 import { homeData } from '@/lib/jsonld';
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
+import { shortName } from '@/lib/streaks';
 import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
 
 export const metadata: Metadata = {
@@ -43,6 +47,11 @@ function withEmailLink(text: string): ReactNode {
 
 export default function Hub() {
   const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '', family: s.family?.id }));
+  // the same tickets as the quiz list, with football near the top; a family is one choice
+  const tickets = foldFamilies(quizzes, false, false);
+  const football = tickets.filter((c) => c.id === 'football');
+  const others = tickets.filter((c) => c.id !== 'football');
+  const battlePicks: BattlePick[] = [...others.slice(0, 3), ...football, ...others.slice(3)].map((c) => ({ href: battleHref(c.id, isFolder(c.id)), name: shortName(c.name).replace(/ Movies$/, ''), theme: c.theme }));
   return (
     <div className="app" data-theme="hub">
       <JsonLd data={homeData()} />
@@ -56,14 +65,15 @@ export default function Hub() {
               <h1 className="mark">Fan Frenzy</h1>
               <p className="tag2">Trivia for cartoon, anime, TV, movie and football fans</p>
               <PlayNow />
+              <BattleNow picks={battlePicks} />
             </div>
             <div className="hero-side">
               <HubDailies quizzes={dailyQuizzes()} />
             </div>
           </div>
           <InstallApp place="top" />
-          <HotRow />
           <HubQuizzes quizzes={quizzes} groups={GROUPS} />
+          <HotRow />
           <div className="hubtop">
             <HubStats />
             <InstallApp place="bottom" />

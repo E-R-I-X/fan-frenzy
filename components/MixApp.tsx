@@ -15,7 +15,7 @@ import { mixRound, survivalDeck } from '@/lib/deck';
 import { mixConfig } from '@/lib/mix';
 import { loadQuizzes, mixSample, type MixQuiz } from '@/lib/mixload';
 import { familyInfo } from '@/lib/families';
-import { useInnerScreens } from '@/lib/nav';
+import { replaceUrl, useInnerScreens } from '@/lib/nav';
 import { ROUND_LENGTHS } from '@/lib/scoring';
 import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { sfx } from '@/lib/sfx';
@@ -39,7 +39,7 @@ type Screen =
   | { name: 'pick' }
   | { name: 'play'; deck: Deck; key: number }
   | { name: 'results'; deck: Deck; result: RoundResult }
-  | { name: 'battle'; code?: string; ids: string[] };
+  | { name: 'battle'; code?: string; ids: string[]; start?: boolean };
 
 function buildDeck(picked: ShowConfig[], mode: Mode, length: number, kind: Deck['kind'] = 'solo'): Deck {
   const offsets: number[] = [];
@@ -80,8 +80,14 @@ export default function MixApp({ quizzes }: { quizzes: MixQuiz[] }) {
     const saved = load<string[]>(PICK_KEY, []).filter((id) => quizzes.some((s) => s.id === id));
     setPicked(saved);
     // invite links look like /mix?battle=ABCD
-    const code = new URLSearchParams(window.location.search).get('battle');
-    if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4), ids: [] });
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get('battle');
+    if (code === 'new') {
+      // from "Battle your friends" on the home page: a battle from every quiz in one family (/mix?battle=new&set=marvel)
+      const ids = quizzes.filter((s) => s.family === q.get('set') && !s.spoilers).map((s) => s.id);
+      replaceUrl('/mix');
+      if (ids.length > 1) setScreen({ name: 'battle', ids, start: true });
+    } else if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4), ids: [] });
     else setRejoin(savedBattle('mix')?.code ?? null);
   }, [quizzes]);
 
@@ -273,7 +279,7 @@ export default function MixApp({ quizzes }: { quizzes: MixQuiz[] }) {
           </section>
         ) : null}
         {screen.name === 'battle' ? (
-          <MixBattle ids={screen.ids} code={screen.code} onTheme={setTheme} onExit={back} />
+          <MixBattle ids={screen.ids} code={screen.code} start={screen.start} onTheme={setTheme} onExit={back} />
         ) : null}
         {screen.name === 'play' && owner ? (
           <Game

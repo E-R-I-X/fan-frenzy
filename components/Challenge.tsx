@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Avatar from './Avatar';
 import BadgeToast from './BadgeToast';
-import { BackIcon } from './Icons';
+import { BackIcon, WhatsAppIcon } from './Icons';
 import ProfileCard from './ProfileCard';
 import ScorePicture from './ScorePicture';
 import ShareBar from './ShareBar';
@@ -45,8 +45,8 @@ const pts = (n: number) => n.toLocaleString('en-US');
 // ---------------- after a solo round: challenge a friend, or share your score as a challenge ----------------
 
 /**
- * One tap makes the link (with your profile name, or "A Fan Frenzy fan") and opens the phone's share
- * sheet. Phones and computers without a share sheet get WhatsApp and Copy buttons instead.
+ * One tap makes the link (with your profile name, or "A Fan Frenzy fan") and opens WhatsApp with the
+ * message written. "other apps" opens the phone's share sheet, or copies the link where there isn't one.
  * Under it, a picture of the score to post, with the same challenge's link in the message.
  */
 export function ChallengeShare({ show, result, rank, onOpen, rematch }: { show: ShowConfig; result: RoundResult; rank: string; onOpen: (code: string) => void; rematch?: string }) {
@@ -61,6 +61,7 @@ export function ChallengeShare({ show, result, rank, onOpen, rematch }: { show: 
   const [code, setCode] = useState<string | null>(null);
   const [badges, setBadges] = useState<Badge[]>([]);
   const [copied, setCopied] = useState(false);
+  const [again, setAgain] = useState(false);
   const making = useRef<Promise<string | null> | null>(null);
   const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   if (!onlineReady || result.kind !== 'solo' || result.seed == null || result.log.length < 5) return null;
@@ -100,83 +101,77 @@ export function ChallengeShare({ show, result, rank, onOpen, rematch }: { show: 
 
   const logged = (via: string, what: string, c: string) => logEvent('share', { show: show.id, info: { via, what, page: `/c/${c}` } });
 
-  async function send() {
+  /** Makes the link if there isn't one yet, then opens WhatsApp with the message written. */
+  async function whatsapp() {
+    const had = !!code;
+    const c = await ensure();
+    if (!c) return;
+    const m = message(c);
+    // some phones only allow this straight after a tap, which a slow connection can miss: then the second tap does it
+    const opened = window.open(whatsappLink(m.text, m.url), '_blank');
+    setAgain(!opened && !had);
+    if (opened) {
+      opened.opener = null;
+      logged('whatsapp', 'challenge', c);
+    }
+  }
+
+  async function other() {
     const c = await ensure();
     if (!c) return;
     const m = message(c);
     const r = await nativeShare(m.text, m.url, m.title);
     if (r === 'shared') logged('native', 'challenge', c);
-    // no share sheet (or the phone blocked it): the WhatsApp and Copy buttons below do the job
+    else if (!r && (await copyText(`${m.text}\n${m.url}`))) {
+      logged('copy', 'challenge', c);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
   }
 
   return (
     <div className="challenge-make">
-      {rematch ? (
-        <>
-          <h2 className="sub">Send it back to {rematch}</h2>
-          <p className="note">
-            Send {rematch} these exact {result.total} questions and see who comes out on top.
-          </p>
-        </>
-      ) : null}
-      <button type="button" className="btn btn-sun big" disabled={state === 'making'} onClick={() => void send()}>
-        <TargetIcon /> {state === 'making' ? 'Making your link…' : rematch ? `Challenge ${rematch} back` : 'Challenge a friend'}
+      <h2 className="sub">
+        {rematch ? `Send it back to ${rematch}` : result.correct * 2 >= result.total ? `Can your friend beat ${result.correct}/${result.total}?` : 'Can your friend do better?'}
+      </h2>
+      <button type="button" className="btn btn-sun big" disabled={state === 'making'} onClick={() => void whatsapp()}>
+        <WhatsAppIcon size={26} /> {state === 'making' ? 'Making your link…' : 'Send it on WhatsApp'}
       </button>
       {state === 'error' ? <p className="error">Couldn&apos;t make a link right now. Try again in a moment.</p> : null}
-      {code ? (
-        <div className="share-ready">
-          <p className="note">
-            Your challenge is ready. {canNative ? 'Send it again, or pick an app:' : 'Send it with:'}
-          </p>
-          <div className="row">
-            <a
-              className="btn wa"
-              href={whatsappLink(message(code).text, message(code).url)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => logged('whatsapp', 'challenge', code)}
-            >
-              WhatsApp
-            </a>
-            <button
-              type="button"
-              className="btn"
-              onClick={async () => {
-                const m = message(code);
-                if (await copyText(`${m.text}\n${m.url}`)) {
-                  logged('copy', 'challenge', code);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1800);
-                }
-              }}
-            >
-              {copied ? 'Copied!' : 'Copy link'}
-            </button>
-            <button type="button" className="btn" onClick={() => onOpen(code)}>
-              See who&apos;s played it
-            </button>
-          </div>
-          <BadgeToast badges={badges} />
-        </div>
-      ) : (
-        <p className="asname">
-          {editing ? (
-            <>
-              <label htmlFor="as-name">Your name on the challenge</label>{' '}
-              <input id="as-name" value={asName === FAN_NAME ? '' : asName} maxLength={20} placeholder="Your name" autoComplete="nickname" onChange={(e) => setAsName(e.target.value || FAN_NAME)} />
-            </>
-          ) : (
-            <>
-              As <b>{asName}</b> ·{' '}
+      {again ? (
+        <p className="note" role="status">
+          Your link is ready. Tap the button once more to open WhatsApp.
+        </p>
+      ) : null}
+      <p className="asname">
+        {editing && !code ? (
+          <>
+            <label htmlFor="as-name">Your name on the challenge</label>{' '}
+            <input id="as-name" value={asName === FAN_NAME ? '' : asName} maxLength={20} placeholder="Your name" autoComplete="nickname" onChange={(e) => setAsName(e.target.value || FAN_NAME)} />
+          </>
+        ) : (
+          <>
+            As <b>{asName}</b> ·{' '}
+            {code ? (
+              <button type="button" className="linkbtn" onClick={() => onOpen(code)}>
+                who&apos;s played it
+              </button>
+            ) : (
               <button type="button" className="linkbtn" onClick={() => setEditing(true)}>
                 change name
               </button>
-            </>
-          )}
-        </p>
-      )}
+            )}{' '}
+            ·{' '}
+            <button type="button" className="linkbtn" disabled={state === 'making'} onClick={() => void other()}>
+              {copied ? 'Copied!' : canNative ? 'other apps' : 'copy link'}
+            </button>
+          </>
+        )}
+      </p>
+      <BadgeToast badges={badges} />
       <ScorePicture
         show={show}
+        simple
         pic={{ title: show.name, correct: result.correct, total: result.total, points: result.score, marks: result.log.map((l) => l.ok), rank, name: asName === FAN_NAME ? '' : asName }}
         what="score"
         page={`/${show.id}`}
@@ -186,16 +181,6 @@ export function ChallengeShare({ show, result, rank, onOpen, rematch }: { show: 
         }}
       />
     </div>
-  );
-}
-
-function TargetIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style={{ marginRight: 8 }}>
-      <circle cx="12" cy="12" r="9.5" fill="#fff" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="12" cy="12" r="5.5" fill="#ff6b5b" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-    </svg>
   );
 }
 

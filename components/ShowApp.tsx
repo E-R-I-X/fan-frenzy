@@ -29,7 +29,7 @@ type Screen =
   | { name: 'daily'; ids: number[]; opts: string[][]; day: string; key: number }
   | { name: 'survival'; ids: number[]; key: number }
   | { name: 'results'; result: RoundResult; challenge?: ChallengePlay; rematch?: string }
-  | { name: 'battle'; code?: string }
+  | { name: 'battle'; code?: string; start?: boolean }
   | { name: 'board'; tab?: string };
 
 /** A friend's daily score, from a shared daily link (/spongebob?daily=invite&by=Tolu&c=7). */
@@ -66,7 +66,11 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
     const dailyAsk = q.get('daily');
     const board = q.get('board');
     if (challengeCode) return;
-    if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4) });
+    if (code === 'new') {
+      // from "Battle your friends" on the home page: off the address first, so a reload doesn't open another room
+      replaceUrl(window.location.pathname);
+      setScreen({ name: 'battle', start: true });
+    } else if (code) setScreen({ name: 'battle', code: code.toUpperCase().slice(0, 4) });
     else if (ch) setScreen({ name: 'challenge', code: ch });
     else if (quick || dailyAsk || board) {
       // take these off the address first, so going back or reloading shows the quiz page, not another round
@@ -220,7 +224,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
             onBoard={() => setScreen({ name: 'board', tab: screen.result.kind === 'solo' || screen.result.kind === 'challenge' ? screen.result.mode : screen.result.kind })}
           />
         ) : null}
-        {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} onExit={menu} /> : null}
+        {screen.name === 'battle' ? <Battle show={show} initialCode={screen.code} start={screen.start} onExit={menu} /> : null}
         {screen.name === 'board' ? <Leaderboard show={show} dailyId={hasDaily(show) ? dshow.id : null} onBack={menu} start={screen.tab} /> : null}
         </div>
       </main>
