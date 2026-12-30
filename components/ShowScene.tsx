@@ -2,6 +2,7 @@ import type { ThemeId } from '@/lib/types';
 import { ArcadeScene, CastleScene, CosmicScene, DreamScene, HeroScene, LairScene, NightScene, ParisScene, CandleScene, SitterScene, StadiumScene, StageScene, UpsideScene, WallScene } from './Scenes';
 import ScrollScene from './ScrollScene';
 import SeaScene from './SeaScene';
+import { BistroScene, LanternScene, PizzaScene } from './WorldScenes';
 
 /** The picture for a show's ticket and menu, matched to its theme. */
 export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId; uid: string; bare?: boolean }) {
@@ -32,6 +33,12 @@ export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId
       return <UpsideScene uid={uid} />;
     case 'candle':
       return <CandleScene uid={uid} />;
+    case 'pizza':
+      return <PizzaScene uid={uid} />;
+    case 'bistro':
+      return <BistroScene uid={uid} />;
+    case 'lantern':
+      return <LanternScene uid={uid} />;
     case 'sitter':
       return <SitterScene uid={uid} />;
     case 'floodlit':

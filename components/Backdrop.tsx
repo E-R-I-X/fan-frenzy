@@ -20,6 +20,9 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'upside') return <UpsideSky />;
   if (theme === 'candle') return <CandleHall />;
   if (theme === 'sitter') return <SitterRoom />;
+  if (theme === 'pizza') return <PizzaCity />;
+  if (theme === 'bistro') return <BistroStreet />;
+  if (theme === 'lantern') return <LanternWoods />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
     const size = 6 + ((i * 37) % 18);
@@ -446,6 +449,89 @@ function CandleHall() {
         </g>
       </svg>
       <div className="motes">{floaters(16, 3, 4, 20)}</div>
+    </div>
+  );
+}
+
+/** Pizza theme: a comic-book sky over the bay, slices floating up, and rooftops at both sides. */
+function PizzaCity() {
+  const ink = '#2a1147';
+  const slices = Array.from({ length: 11 }, (_, i) => {
+    const w = 24 + ((i * 11) % 18);
+    return (
+      <span key={i} style={{ left: `${(i * 67 + 4) % 94}%`, width: w, height: w * 1.1, animationDuration: `${14 + ((i * 7) % 11)}s`, animationDelay: `-${(i * 23) % 22}s` }}>
+        <svg viewBox="0 0 40 44">
+          <path d="M4 10Q20 0 36 10L21 42z" fill="#ffd23f" stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M3 11Q20-3 37 11" fill="none" stroke="#dd8a32" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="17" cy="18" r="3.4" fill="#e8452c" /><circle cx="26" cy="19" r="3.4" fill="#e8452c" /><circle cx="21" cy="29" r="3" fill="#e8452c" />
+        </svg>
+      </span>
+    );
+  });
+  const tower = (x: number, y: number, w: number, c: string) => (
+    <g key={x}>
+      <rect x={x} y={y} width={w} height="460" fill={c} stroke={ink} strokeWidth="5" />
+      {Array.from({ length: 12 }, (_, k) => (
+        <rect key={k} x={x + 9 + (k % 2) * (w / 2 - 3)} y={y + 18 + Math.floor(k / 2) * 34} width="11" height="17" fill={(k + x) % 3 ? '#ffe27a' : '#3d1c78'} />
+      ))}
+    </g>
+  );
+  return (
+    <div className="pizza-bg" aria-hidden="true">
+      <div className="slices">{slices}</div>
+      <svg className="roofs rl" viewBox="0 0 130 420">{[tower(-10, 150, 62, '#7d45cf'), tower(46, 250, 58, '#5c2ca6')]}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{[tower(-10, 200, 62, '#6a35b8'), tower(46, 290, 58, '#7d45cf')]}</svg>
+    </div>
+  );
+}
+
+/** Bistro theme: a pink Paris morning, petals on the breeze, a lamp post on one side and roses on the other. */
+function BistroStreet() {
+  const ink = '#3a1626';
+  const rose = (x: number, y: number, r: number, c: string) => (
+    <g key={`${x}-${y}`}>
+      <circle cx={x} cy={y} r={r} fill={c} stroke={ink} strokeWidth="4" />
+      <path d={`M${x - r * 0.45} ${y}q${r * 0.45}-${r * 0.7} ${r * 0.9} 0-${r * 0.45} ${r * 0.6}-${r * 0.9} 0`} fill="none" stroke={ink} strokeWidth="3" />
+    </g>
+  );
+  return (
+    <div className="bistro-bg" aria-hidden="true">
+      <div className="petals">{floaters(16, 8, 9, 14)}</div>
+      <svg className="roofs rl" viewBox="0 0 130 420">
+        <g stroke={ink} strokeLinejoin="round" strokeLinecap="round">
+          <path d="M44 430V120" strokeWidth="16" /><path d="M44 430V120" stroke="#2f7a5c" strokeWidth="8" />
+          <path d="M22 118l8-56h28l8 56z" fill="#fff3b8" strokeWidth="5" /><path d="M18 62h52L44 34z" fill="#2f7a5c" strokeWidth="5" />
+          <path d="M44 172q-20-16-34 2M44 172q22-16 36 2" fill="none" strokeWidth="7" />
+        </g>
+        {[rose(10, 192, 15, '#ff7d9c'), rose(34, 204, 14, '#ffd23f'), rose(58, 204, 14, '#ff9ab8'), rose(80, 190, 15, '#e23a52')]}
+      </svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">
+        <g fill="#5fae6b" stroke={ink} strokeWidth="5"><circle cx="44" cy="262" r="46" /><circle cx="92" cy="300" r="42" /><circle cx="34" cy="324" r="44" /></g>
+        {[rose(30, 246, 15, '#ff7d9c'), rose(66, 276, 14, '#fff'), rose(100, 290, 15, '#e23a52'), rose(26, 312, 14, '#ffd23f'), rose(66, 330, 15, '#ff7d9c')]}
+        <path d="M6 362h108l-14 64H20z" fill="#d9774a" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+        <path d="M0 348h120v20H0z" fill="#e98d5e" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
+/** Lantern theme: deep green woods at night, low mist, fireflies, and bare trees leaning in. */
+function LanternWoods() {
+  return (
+    <div className="lantern-bg" aria-hidden="true">
+      <div className="fog" />
+      <div className="flies">{floaters(20, 4, 4, 18)}</div>
+      <svg className="roofs rl" viewBox="0 0 130 420">
+        <g fill="none" stroke="#071a1c" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 430C34 330 14 250 26 150S14 50 20 6" strokeWidth="26" /><path d="M26 210C56 190 66 160 72 120M70 150C88 140 96 126 100 106M24 280C48 270 62 250 66 230M22 110C40 96 46 76 48 54" strokeWidth="11" />
+        </g>
+        <path d="M28 330q-8-60 0-120" fill="none" stroke="#1d4a4d" strokeWidth="5" strokeLinecap="round" />
+      </svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">
+        <g fill="none" stroke="#071a1c" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 430C34 350 12 280 28 190S18 100 26 60" strokeWidth="24" /><path d="M26 250C56 232 64 206 70 170M66 200C84 190 92 174 94 156M22 320C46 312 58 296 64 276" strokeWidth="10" />
+        </g>
+      </svg>
     </div>
   );
 }

@@ -444,3 +444,61 @@ export function RoseWindow(props: DialProps) {
   });
   return <Dial {...props} look={{ id: 'rose', ink, rim: '#d8c296', face: ['#fff6df', '#f3dfc0'], trim: <>{panes}</> }} />;
 }
+
+/** Pizza theme: a whole pizza, crust and all. */
+export function PizzaDial(props: DialProps) {
+  const ink = '#2a1147';
+  const top = Array.from({ length: 12 }, (_, i) => {
+    const p = at(i * 30 + 15, 72);
+    return i % 3 === 2 ? (
+      <path key={i} d={`M${p.x - 6} ${p.y + 3}q6-13 12 0-6 4-12 0z`} fill="#3fbf55" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+    ) : (
+      <circle key={i} cx={p.x} cy={p.y} r="7.5" fill="#e8452c" stroke={ink} strokeWidth="2.2" />
+    );
+  });
+  return <Dial {...props} look={{ id: 'pizza', ink, rim: '#dd8a32', face: ['#fff6c9', '#ffd76b'], trim: <>{top}</> }} />;
+}
+
+/** Bistro theme: a café plate with a rosebud rim. */
+export function PlateDial(props: DialProps) {
+  const ink = '#3a1626';
+  const buds = Array.from({ length: 12 }, (_, i) => {
+    const p = at(i * 30, 73);
+    return i % 2 ? (
+      <circle key={i} cx={p.x} cy={p.y} r="3.4" fill="#5fae6b" stroke={ink} strokeWidth="1.8" />
+    ) : (
+      <g key={i}>
+        <circle cx={p.x} cy={p.y} r="7" fill="#ff7d9c" stroke={ink} strokeWidth="2.2" />
+        <path d={`M${p.x - 3} ${p.y + 1}q3-5 6 0-3 4-6 0`} fill="none" stroke={ink} strokeWidth="1.6" />
+      </g>
+    );
+  });
+  return <Dial {...props} look={{ id: 'plate', ink, rim: '#e23a52', face: ['#fffdf8', '#ffe9ea'], trim: <>{buds}</> }} />;
+}
+
+/** Lantern theme: a storm lantern's round glass, with rivets and a carrying ring. */
+export function LampDial(props: DialProps) {
+  const ink = '#071a1c';
+  const rivets = Array.from({ length: 12 }, (_, i) => {
+    const p = at(i * 30, 73);
+    return <circle key={i} cx={p.x} cy={p.y} r={i % 3 ? 3 : 5} fill={i % 3 ? '#c9d6d2' : '#ffb52e'} stroke={ink} strokeWidth="2" />;
+  });
+  return (
+    <Dial
+      {...props}
+      look={{
+        id: 'lamp',
+        ink,
+        rim: '#d8573c',
+        face: ['#fffbea', '#ffe39a'],
+        trim: <>{rivets}</>,
+        top: (
+          <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+            <circle cx="100" cy="4" r="9" fill="none" strokeWidth="5" />
+            <path d="M84 20l5-10h22l5 10z" fill="#c9d6d2" />
+          </g>
+        ),
+      }}
+    />
+  );
+}

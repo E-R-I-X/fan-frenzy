@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import type { ThemeId } from '@/lib/types';
-import { Cabinet, Cupcake, Emblem, Fairylights, RoseWindow, Portal, Gauge, Locket, MacaronDial, Marquee, Matchday, PocketWatch, Radar, Spire } from './Dial';
+import { Cabinet, Cupcake, Emblem, Fairylights, RoseWindow, Portal, Gauge, Locket, MacaronDial, LampDial, Marquee, Matchday, PizzaDial, PlateDial, PocketWatch, Radar, Spire } from './Dial';
 import Medallion from './Medallion';
 import Porthole from './Porthole';
 
@@ -43,6 +43,12 @@ export default function TimerFrame(props: {
       return <Fairylights {...rest} />;
     case 'candle':
       return <RoseWindow {...rest} />;
+    case 'pizza':
+      return <PizzaDial {...rest} />;
+    case 'bistro':
+      return <PlateDial {...rest} />;
+    case 'lantern':
+      return <LampDial {...rest} />;
     case 'sitter':
       return <Cupcake {...rest} />;
     case 'floodlit':

@@ -14,6 +14,7 @@ export const QUIZ_LIST: QuizName[] = [
   { id: "spongebob", name: "SpongeBob SquarePants" },
   { id: "avatar", name: "Avatar: The Last Airbender" },
   { id: "attack-on-titan", name: "Attack on Titan" },
+  { id: "teen-titans-go", name: "Teen Titans Go!" },
   { id: "barbie-nutcracker", name: "Barbie in the Nutcracker", family: "barbie" },
   { id: "barbie-rapunzel", name: "Barbie as Rapunzel", family: "barbie" },
   { id: "barbie-swan-lake", name: "Barbie of Swan Lake", family: "barbie" },
