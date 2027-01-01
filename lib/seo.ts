@@ -1,4 +1,5 @@
 // Page titles and descriptions for search engines and link previews.
+import { hasDaily } from './family';
 import type { ShowConfig } from './types';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fan-frenzy-2.vercel.app').replace(/\/+$/, '');
@@ -12,16 +13,20 @@ export function quizTitle(show: Pick<ShowConfig, 'name'>): string {
   return `${show.name} Quiz: Free Trivia Questions`;
 }
 
-/** One sentence per quiz, 140 to 160 characters, that mentions the daily challenge. */
-export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'>): string {
+/** One sentence per quiz, 140 to 160 characters, that mentions the daily challenge if the quiz has one. */
+export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind' | 'family' | 'questions'>): string {
   const football = show.kind.startsWith('Football');
+  const basketball = show.kind.startsWith('Basketball');
+  const book = show.kind.startsWith('Book');
   const film = /\bmovie\b/i.test(show.kind);
   const family = show.kind.startsWith('Marvel movie') ? 'Marvel' : show.kind.startsWith('Harry Potter movie') ? 'Harry Potter' : 'Barbie';
   const play = football
     ? "Take today's football daily, play solo or battle a friend live."
     : film
     ? `Take today's ${family} daily, play solo or battle a friend live.`
-    : "Take today's daily challenge, play solo or battle a friend live.";
+    : hasDaily(show)
+    ? "Take today's daily challenge, play solo or battle a friend live."
+    : 'Play solo, mix it with other quizzes or battle a friend live.';
   const nations = show.kind.endsWith('Nations');
   const tries = nations
     ? [
@@ -36,11 +41,16 @@ export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'
         `Free ${show.name} quiz on ${show.place}. ${play}`,
         `Free ${show.name} quiz: big matches, transfers and records, easy to expert. ${play} No sign-up.`,
       ]
+    : basketball
+    ? [
+        `Free ${show.name} quiz: teams, champions, legends and records, easy to expert. ${play}`,
+        `Free ${show.name} quiz: teams, champions, legends and records, easy to expert. ${play} No sign-up.`,
+      ]
     : [
         `Free ${show.name} quiz with questions from ${show.place}, easy to expert. ${play}`,
         `Free ${show.name} quiz with questions from ${show.place}, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz with questions from ${show.place}. ${play}`,
-        `Free ${show.name} quiz, easy to expert, all from the ${film ? 'film' : 'show'}. ${play} No sign-up.`,
+        `Free ${show.name} quiz, easy to expert, all from the ${film ? 'film' : book ? 'book' : 'show'}. ${play} No sign-up.`,
         `Free ${show.name} quiz, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz. ${play}`,
       ];

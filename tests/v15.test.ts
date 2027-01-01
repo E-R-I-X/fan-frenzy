@@ -51,7 +51,7 @@ test('titles and descriptions for search', () => {
   for (const s of SHOWS) {
     const d = quizDescription(s);
     assert.ok(d.length >= 140 && d.length <= 160, `${s.id}: ${d.length} characters`);
-    assert.match(d, /daily/, `${s.id} mentions the daily`);
+    if (hasDaily(s)) assert.match(d, /daily/, `${s.id} mentions the daily`);
     assert.equal(quizTitle(s), `${s.name} Quiz: Free Trivia Questions`);
   }
   const all = SHOWS.map(quizDescription);

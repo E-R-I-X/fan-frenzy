@@ -1,6 +1,7 @@
 import type { ThemeId } from '@/lib/types';
 import { ArcadeScene, CastleScene, CosmicScene, DreamScene, HeroScene, LairScene, NightScene, ParisScene, CandleScene, SitterScene, StadiumScene, StageScene, UpsideScene, WallScene } from './Scenes';
 import ScrollScene from './ScrollScene';
+import { BambooScene, CourtScene, WebcamScene } from './VoteWorlds';
 import { LagoonScene, VoyageScene } from './SeaWorlds';
 import SeaScene from './SeaScene';
 import { BistroScene, LanternScene, PizzaScene } from './WorldScenes';
@@ -40,6 +41,12 @@ export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId
       return <BistroScene uid={uid} />;
     case 'lantern':
       return <LanternScene uid={uid} />;
+    case 'bamboo':
+      return <BambooScene uid={uid} />;
+    case 'webcam':
+      return <WebcamScene uid={uid} />;
+    case 'court':
+      return <CourtScene uid={uid} />;
     case 'lagoon':
       return <LagoonScene uid={uid} />;
     case 'voyage':

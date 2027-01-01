@@ -28,7 +28,7 @@ export function homeData(): Data {
   };
 }
 
-export function quizData(s: Pick<ShowConfig, 'id' | 'name' | 'kind' | 'place' | 'family'>): Data {
+export function quizData(s: Pick<ShowConfig, 'id' | 'name' | 'kind' | 'place' | 'family' | 'questions'>): Data {
   const url = `${SITE_URL}/${s.id}`;
   return {
     '@context': 'https://schema.org',

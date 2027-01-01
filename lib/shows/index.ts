@@ -16,6 +16,9 @@ import { MARVEL_FILMS } from './marvel';
 import { HARRY_POTTER_FILMS } from './harrypotter';
 import { childrenOfBloodAndBone } from './cobab';
 import { onePiece } from './onepiece';
+import { naruto } from './naruto';
+import { iCarly } from './icarly';
+import { nba } from './nba';
 import { emilyInParis } from './emily';
 import { fromShow } from './from';
 import { gameShakers } from './gameshakers';
@@ -31,7 +34,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, iCarly, nba, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -46,12 +49,13 @@ export function getShow(id: string) {
 }
 
 /** The home page's categories. */
-export type Group = 'Cartoons' | 'Anime' | 'TV' | 'Movies' | 'Football';
-export const GROUPS: Group[] = ['Cartoons', 'Anime', 'TV', 'Movies', 'Football'];
+export type Group = 'Cartoons' | 'Anime' | 'TV' | 'Movies' | 'Football' | 'Basketball';
+export const GROUPS: Group[] = ['Cartoons', 'Anime', 'TV', 'Movies', 'Football', 'Basketball'];
 
 export function groupOf(show: Pick<ShowConfig, 'kind'>): Group {
   const k = show.kind.toLowerCase();
   if (k.includes('football')) return 'Football';
+  if (k.includes('basketball')) return 'Basketball';
   if (k.includes('anime')) return 'Anime';
   // a book quiz sits with the movies: people look for the story there, and a film is usually on its way
   if (k.includes('movie') || k.includes('film') || k.includes('book')) return 'Movies';
@@ -75,6 +79,9 @@ export const SEARCH_WORDS: Record<string, string> = {
   'emily-in-paris': 'emily in paris netflix emily cooper gabriel mindy sylvie camille alfie marcello savoir agence grateau rome fashion',
   from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'one-piece': 'one piece onepiece luffy zoro nami sanji usopp chopper straw hat pirates anime manga wano netflix',
+  naruto: 'naruto shippuden uzumaki sasuke sakura kakashi itachi hokage hidden leaf konoha ninja akatsuki gaara anime manga',
+  icarly: 'icarly i carly shay sam puckett freddie benson spencer gibby nevel nickelodeon web show seattle',
+  nba: 'nba basketball lakers warriors bulls celtics knicks lebron james jordan kobe curry giannis hoops finals america',
   'children-of-blood-and-bone': 'children of blood and bone zelie amari inan tzain orisha maji tomi adeyemi book film movie nigeria yoruba',
   'the-body': 'the body netflix anya lisbeth grace elise lions dance team catholic school halloween 2004',
   'stranger-things': 'stranger things eleven hawkins upside down demogorgon vecna netflix mike dustin lucas will max steve',

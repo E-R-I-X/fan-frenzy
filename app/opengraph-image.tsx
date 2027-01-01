@@ -9,7 +9,7 @@ export default async function Image() {
   return ogImage({
     theme: 'hub',
     title: 'Daily trivia for real fans',
-    subtitle: 'Cartoons · Anime · TV · Movies · Football',
+    subtitle: 'Cartoons · Anime · TV · Movies · Sport',
     pill: '10 questions · Free · No sign-up',
   });
 }

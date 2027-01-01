@@ -1,3 +1,4 @@
+import { BambooMorning, StreetCourt, StudioWall } from './VoteWorlds';
 import { LagoonEvening, OpenSea } from './SeaWorlds';
 import type { CSSProperties } from 'react';
 import type { FootballTheme, ThemeId } from '@/lib/types';
@@ -24,6 +25,9 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'pizza') return <PizzaCity />;
   if (theme === 'bistro') return <BistroStreet />;
   if (theme === 'lantern') return <LanternWoods />;
+  if (theme === 'bamboo') return <BambooMorning />;
+  if (theme === 'webcam') return <StudioWall />;
+  if (theme === 'court') return <StreetCourt />;
   if (theme === 'lagoon') return <LagoonEvening />;
   if (theme === 'voyage') return <OpenSea />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;

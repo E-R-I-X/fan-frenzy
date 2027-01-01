@@ -174,6 +174,8 @@ const TV: Record<string, string> = {
 
 // Football drawings: generic kit only, no club or competition designs.
 const FOOTBALL: Record<string, string> = {
+  hoopball:
+    '<circle cx="60" cy="60" r="47" fill="#ff8a3d"/><path d="M13 60h94M60 13v94M27 27q27 33 0 66M93 27q-27 33 0 66" fill="none"/>',
   ball:
     '<circle cx="60" cy="60" r="47" fill="#fff"/><path d="M60.0 47.0L60.0 26.9M72.4 56.0L91.5 49.8M67.6 70.5L79.5 86.8M52.4 70.5L40.5 86.8M47.6 56.0L28.5 49.8" fill="none" style="stroke-width:2.5"/><path d="M60.0 47.0L72.4 56.0L67.6 70.5L52.4 70.5L47.6 56.0z" fill="#1b1b1f"/><path d="M74.4 40.2L71.3 30.7L79.4 24.8L87.5 30.7L84.4 40.2zM83.3 67.6L91.4 61.7L99.5 67.6L96.4 77.1L86.4 77.1zM60.0 84.5L68.1 90.4L65.0 99.9L55.0 99.9L51.9 90.4zM36.7 67.6L33.6 77.1L23.6 77.1L20.5 67.6L28.6 61.7zM45.6 40.2L35.6 40.2L32.5 30.7L40.6 24.8L48.7 30.7z" fill="#1b1b1f" style="stroke-width:2.5"/><path class="h" d="M30 40a36 36 0 0 1 16-14"/>',
   cleat:

@@ -176,7 +176,7 @@ export default function ShowMenu({
             <h1>{show.name}</h1>
             {/* each quiz's own line: it tells players (and search engines) which quiz this is */}
             <p className="lede">
-              {show.kind.startsWith('Football')
+              {/^(Football|Basketball)/.test(show.kind)
                 ? `Questions on ${show.place}, checked against the record books.`
                 : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
               Each round starts easy and ends at expert.
