@@ -26,6 +26,8 @@ const COLOURS: Record<ThemeId | 'hub', { bg: string; ink: string }> = {
   pizza: { bg: '#ff8b4a', ink: '#2a1147' },
   bistro: { bg: '#ffc4cf', ink: '#3a1626' },
   lantern: { bg: '#14484c', ink: '#071a1c' },
+  lagoon: { bg: '#d5467a', ink: '#24103a' },
+  voyage: { bg: '#2fa4f0', ink: '#10294d' },
   sitter: { bg: '#ff8fc0', ink: '#3a1530' },
   lair: { bg: '#0f3a4a', ink: '#0d1b24' },
   paris: { bg: '#f7a8b8', ink: '#2b1630' },

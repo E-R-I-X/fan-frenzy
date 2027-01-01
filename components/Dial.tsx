@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import Sprite from './Sprite';
 
-type DialProps = {
+export type DialProps = {
   sprite: string;
   secs: number;
   hurry: boolean;
@@ -20,7 +20,7 @@ type Look = {
   top?: ReactNode;
 };
 
-const at = (deg: number, r: number) => {
+export const at = (deg: number, r: number) => {
   const a = ((deg - 90) * Math.PI) / 180;
   return { x: 100 + r * Math.cos(a), y: 100 + r * Math.sin(a) };
 };
@@ -35,7 +35,7 @@ function readIcon(ink: string, fill: string) {
 }
 
 /** Shared timer frame: a fuse ring around a decorated disc with the question's picture in the middle. */
-function Dial({ look, sprite, secs, hurry, reading, ringRef }: DialProps & { look: Look }) {
+export function Dial({ look, sprite, secs, hurry, reading, ringRef }: DialProps & { look: Look }) {
   const face = `dial-face-${look.id}`;
   const glow = `dial-glow-${look.id}`;
   return (

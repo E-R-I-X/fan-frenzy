@@ -183,7 +183,7 @@ export default function ShowMenu({
             </p>
             {show.spoilers ? (
               <p className="spoiler">
-                <b>Spoilers!</b> See the film first. This quiz gives away the ending.
+                <b>Spoilers!</b> {filmOrShow(show) === 'book' ? 'Read the book first.' : 'See the film first.'} This quiz gives away the ending.
               </p>
             ) : null}
             <div className="playbox">

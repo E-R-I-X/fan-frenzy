@@ -1,3 +1,4 @@
+import { LagoonEvening, OpenSea } from './SeaWorlds';
 import type { CSSProperties } from 'react';
 import type { FootballTheme, ThemeId } from '@/lib/types';
 
@@ -23,6 +24,8 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'pizza') return <PizzaCity />;
   if (theme === 'bistro') return <BistroStreet />;
   if (theme === 'lantern') return <LanternWoods />;
+  if (theme === 'lagoon') return <LagoonEvening />;
+  if (theme === 'voyage') return <OpenSea />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;
   const bubbles = Array.from({ length: 14 }, (_, i) => {
     const size = 6 + ((i * 37) % 18);

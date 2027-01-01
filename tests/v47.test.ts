@@ -13,9 +13,11 @@ const fresh = SHOWS.filter((s) => s.spoilers);
 test('a film still in cinemas is only played by people who choose it', () => {
   const marvel = SHOWS.filter((s) => s.family?.id === 'marvel');
   for (const s of fresh) {
-    const daily = familyDailyShow(s, marvel).questions;
-    assert.ok(daily.length > 100);
-    assert.ok(!daily.some((q) => s.questions.includes(q)), `${s.name} is in the daily`);
+    if (s.family) {
+      const daily = familyDailyShow(s, marvel).questions;
+      assert.ok(daily.length > 100);
+      assert.ok(!daily.some((q) => s.questions.includes(q)), `${s.name} is in the daily`);
+    }
     assert.ok(!PLAY_NOW.some((q) => q.id === s.id), `${s.name} is offered by Play now`);
     assert.ok(!Object.values(INTRO_QUIZZES).some((ids) => ids.includes(s.id)), `${s.name} is offered on the welcome screen`);
   }

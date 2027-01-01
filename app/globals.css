@@ -245,6 +245,34 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --k3: #9bd8d0;
   --k4: #c5d3a0;
 }
+.app[data-theme='lagoon'] {
+  --ink: #24103a;
+  --soft: #fff1e4;
+  --mute: #64466e;
+  --card: #fffdf6;
+  --hi: #b93a1c;
+  --medal: #ffe08a;
+  --scene: #d5467a;
+  --sprink: #24103a;
+  --k1: #ff9f80;
+  --k2: #ffd76b;
+  --k3: #8fd3cf;
+  --k4: #c9b0f2;
+}
+.app[data-theme='voyage'] {
+  --ink: #10294d;
+  --soft: #eaf6ff;
+  --mute: #45607f;
+  --card: #ffffff;
+  --hi: #c4301b;
+  --medal: #ffe08a;
+  --scene: #2fa4f0;
+  --sprink: #10294d;
+  --k1: #ff9f8a;
+  --k2: #ffd95c;
+  --k3: #8fd0ff;
+  --k4: #9fe0b0;
+}
 .app[data-theme='sitter'] {
   --ink: #3a1530;
   --soft: #fff0f7;
@@ -296,6 +324,8 @@ body:has(.app[data-theme='castle']) { background: #1c1838; }
 body:has(.app[data-theme='upside']) { background: #1b0a14; }
 body:has(.app[data-theme='pizza']) { background: #6a35b8; }
 body:has(.app[data-theme='bistro']) { background: #ffc4cf; }
+body:has(.app[data-theme='lagoon']) { background: #3b1760; }
+body:has(.app[data-theme='voyage']) { background: #1569c0; }
 body:has(.app[data-theme='lantern']) { background: #0c3238; }
 body:has(.app[data-theme='candle']) { background: #12352b; }
 body:has(.app[data-theme='sitter']) { background: #ff9cc8; }
@@ -474,7 +504,7 @@ button, input { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 /* white on the dark quizzes' backdrops, where a dark ring can't be seen; back to dark on their white cards */
-.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='pizza'], .app[data-theme='lantern'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'] { --focus: #fff; }
+.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='pizza'], .app[data-theme='lantern'], .app[data-theme='lagoon'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'] { --focus: #fff; }
 .card > *, .setpanel > *, .sheet > * { --focus: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 h1, h2, h3 { margin: 0; letter-spacing: -0.01em; font-weight: 400; }
@@ -538,6 +568,14 @@ p { margin: 0 0 12px; }
 .castle-bg .towers { position: absolute; left: 0; bottom: 0; width: 100%; height: 30vh; }
 .candles span { position: absolute; bottom: -40px; border-radius: 2px; background: #fff4dc; box-shadow: 0 -10px 14px 2px rgba(255, 215, 122, 0.45); height: auto !important; aspect-ratio: 1 / 2.6; animation: rise linear infinite; opacity: 0.45; }
 .candles span::before { content: ''; position: absolute; left: 50%; top: -9px; width: 6px; height: 9px; margin-left: -3px; border-radius: 50% 50% 40% 40%; background: #ffb02e; }
+.lagoon-bg, .voyage-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.lagoon-bg { background: radial-gradient(circle at 50% 12%, rgba(255, 224, 138, 0.5) 0, transparent 34%), linear-gradient(180deg, #d5467a 0%, #ff8f45 26%, #a8327c 58%, #3b1760 100%); }
+.voyage-bg { background: linear-gradient(180deg, #2fa4f0 0%, #a9e1ff 62%, #dff5ff 100%); }
+.embers span { position: absolute; bottom: -30px; border-radius: 50%; background: #ffe08a; opacity: 0.8; animation: rise linear infinite; }
+.puffs span { position: absolute; bottom: -140px; height: auto !important; aspect-ratio: 2 / 1; border-radius: 999px; background: #fff; opacity: 0.55; animation: rise linear infinite; }
+.waveline { position: absolute; left: 0; bottom: 0; width: 100%; height: 130px; }
+.lumi.ayo.talking .mouth { transform-origin: 60px 80px; }
+.lumi.pinch.talking .mouth { transform-origin: 60px 88px; }
 /* pizza, bistro and lantern: worlds with something growing at each side and something drifting, like the sea */
 .pizza-bg, .bistro-bg, .lantern-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .pizza-bg { background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0 2.4px, transparent 2.8px) 0 0 / 18px 18px, linear-gradient(180deg, #ff4fa0 0%, #ff7f56 34%, #9a45c8 72%, #5c2ca6 100%); }

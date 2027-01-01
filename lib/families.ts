@@ -245,7 +245,8 @@ export function familyInfo(id: string | undefined): FamilyInfo | undefined {
   return id ? FAMILIES.find((f) => f.id === id) : undefined;
 }
 
-/** "film" for a movie quiz, otherwise "show" ("all from the film itself"). */
-export function filmOrShow(show: { kind: string }): 'film' | 'show' {
+/** "film" for a movie quiz, "book" for a book quiz, otherwise "show" ("all from the film itself"). */
+export function filmOrShow(show: { kind: string }): 'film' | 'show' | 'book' {
+  if (/\bbook\b/i.test(show.kind)) return 'book';
   return /\bmovie\b/i.test(show.kind) ? 'film' : 'show';
 }

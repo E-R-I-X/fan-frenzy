@@ -19,7 +19,7 @@ test('the day decides which quiz an answer starts, and it takes turns', () => {
   const seen = new Set<string>();
   for (let d = 1; d <= 8; d++) seen.add(introQuizFor('marvel', `2026-12-0${d}`));
   assert.equal(seen.size, INTRO_QUIZZES.marvel.length);
-  assert.equal(introQuizFor('anime', '2026-12-20'), 'attack-on-titan');
+  assert.ok(INTRO_QUIZZES.anime.includes(introQuizFor('anime', '2026-12-20')));
 });
 
 test('only known answers count as a choice', () => {

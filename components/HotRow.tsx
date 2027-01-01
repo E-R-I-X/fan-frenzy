@@ -7,7 +7,7 @@ import { dayKey } from '@/lib/daily';
 import { HOT, hotNow } from '@/lib/hot';
 
 export default function HotRow() {
-  const [list, setList] = useState(HOT);
+  const [list, setList] = useState(() => HOT.filter((h) => !h.from));
   // the page is made when the site is built, so out-of-date ones are taken off here
   useEffect(() => setList(hotNow(dayKey())), []);
   if (!list.length) return null;

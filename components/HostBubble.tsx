@@ -1,6 +1,7 @@
 import type { HostPack } from '@/lib/types';
 import Ember from './Ember';
 import { Bea, Bitsy, Bola, Corvin, Encore, Gadget, Glimmer, Jules, Kestrel, Kix, Mimi, Pip, Quill, Spark, Sprinkles, Static, Zap } from './Hosts';
+import { Ayo, Pinch } from './SeaWorlds';
 import { Colette, Pep, Wick } from './WorldHosts';
 import Lumi from './Lumi';
 
@@ -33,6 +34,10 @@ export function HostAvatar({ avatar, talking = false }: { avatar: HostPack['avat
       return <Colette talking={talking} />;
     case 'wick':
       return <Wick talking={talking} />;
+    case 'ayo':
+      return <Ayo talking={talking} />;
+    case 'pinch':
+      return <Pinch talking={talking} />;
     case 'sprinkles':
       return <Sprinkles talking={talking} />;
     case 'gadget':
