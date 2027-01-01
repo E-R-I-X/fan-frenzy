@@ -122,6 +122,8 @@ export const QUIZ_LIST: QuizName[] = [
   { id: "harry-potter-deathly-hallows-part-1", name: "Harry Potter and the Deathly Hallows Part 1", family: "harry-potter" },
   { id: "harry-potter-deathly-hallows-part-2", name: "Harry Potter and the Deathly Hallows Part 2", family: "harry-potter" },
   { id: "the-vampire-diaries", name: "The Vampire Diaries" },
+  { id: "emily-in-paris", name: "Emily in Paris" },
+  { id: "from", name: "From" },
   { id: "game-shakers", name: "Game Shakers" },
   { id: "the-thundermans", name: "The Thundermans" },
   { id: "victorious", name: "Victorious" },

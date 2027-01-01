@@ -14,6 +14,8 @@ import { avatar } from './avatar';
 import { BARBIE_FILMS } from './barbie';
 import { MARVEL_FILMS } from './marvel';
 import { HARRY_POTTER_FILMS } from './harrypotter';
+import { emilyInParis } from './emily';
+import { fromShow } from './from';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
 import { miraculous } from './miraculous';
@@ -27,7 +29,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -67,6 +69,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   miraculous: 'ladybug cat noir marinette adrien paris',
   'sam-and-cat': 'sam and cat sam puckett cat valentine babysitting nona dice goomer icarly victorious nickelodeon',
   'teen-titans-go': 'teen titans go ttg robin starfire raven cyborg beast boy silkie jinx hive cartoon network dc',
+  'emily-in-paris': 'emily in paris netflix emily cooper gabriel mindy sylvie camille alfie marcello savoir agence grateau rome fashion',
+  from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'the-body': 'the body netflix anya lisbeth grace elise lions dance team catholic school halloween 2004',
   'stranger-things': 'stranger things eleven hawkins upside down demogorgon vecna netflix mike dustin lucas will max steve',
   "premier-league": "epl england english pl fa cup arsenal chelsea liverpool manchester united city tottenham newcastle",

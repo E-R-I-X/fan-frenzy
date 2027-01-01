@@ -11,10 +11,10 @@ export interface Hot {
 }
 
 export const HOT: Hot[] = [
+  { href: '/emily-in-paris', name: 'Emily in Paris', theme: 'bistro', until: '2027-01-31' },
   { href: '/premier-league', name: 'Premier League', theme: 'floodlit', until: '2027-01-31' },
   { href: '/harry-potter', name: 'Harry Potter', theme: 'castle', until: '2027-02-14' },
   { href: '/avengers-doomsday', name: 'Doomsday', theme: 'cosmic', until: '2027-01-31' },
-  { href: '/the-body', name: 'The Body', theme: 'candle', until: '2027-01-31' },
 ];
 
 export const hotNow = (day: string): Hot[] => HOT.filter((h) => day <= h.until);
