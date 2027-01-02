@@ -5,7 +5,7 @@ import { HoopDial, RingLightDial, UmbrellaDial } from './VoteWorlds';
 import { AtomDial, CupDial, LockDial, RoseDial, ShieldDial } from './ClassicWorlds';
 import { BeatDial, RopeDial, CharmDial, PowerDial, MarbleDial, WardDial, GardenDial, IcingDial, OddDial, BeadDial } from './PartyWorlds';
 import { WindowDial } from './MetroWorld';
-import { TrailDial, BurstDial } from './SundayWorlds';
+import { TrailDial, BurstDial, InkDial, GumdropDial } from './SundayWorlds';
 import { FlowerDial, GlowDial, SprinkleDial, TableDial, VaultDial } from './LegendWorlds';
 import { CompassDial, SunDial } from './SeaWorlds';
 import Medallion from './Medallion';
@@ -102,6 +102,10 @@ export default function TimerFrame(props: {
       return <BeadDial {...rest} />;
     case 'academy':
       return <BurstDial {...rest} />;
+    case 'study':
+      return <InkDial {...rest} />;
+    case 'kingdom':
+      return <GumdropDial {...rest} />;
     case 'bamboo':
       return <UmbrellaDial {...rest} />;
     case 'webcam':

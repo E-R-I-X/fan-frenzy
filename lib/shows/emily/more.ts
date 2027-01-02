@@ -26,7 +26,6 @@ export const EMILY_MORE = added('2027-01-04', [
 {d:2,q:"What did Emily and Camille once agree about Gabriel?",a:"Neither would date him",alt:["a pact", "not to date him", "they would both leave him alone"],w:["They would hire him", "They would fire him", "They would share him"],p:"heart",t:0},
 {d:2,q:"What does Emily cut by herself when she feels stressed?",a:"Her fringe",alt:["bangs", "her hair", "fringe", "her bangs"],w:["Her dress", "A cake", "Her bag"],p:"scissors"},
 {d:2,q:"Which young American joins the office and causes trouble for Emily?",a:"Geneviève",alt:["genevieve"],w:["Madeline", "Camille", "Sofia"],p:"phone"},
-{d:3,q:"Who created Emily in Paris?",a:"Darren Star",alt:[],w:["Shonda Rhimes", "Michael Patrick King", "Tina Fey"],p:"clapper"},
 {d:3,q:"Who plays Emily?",a:"Lily Collins",alt:[],w:["Ashley Park", "Camille Razat", "Anne Hathaway"],p:"star"},
 {d:3,q:"Who plays Mindy?",a:"Ashley Park",alt:[],w:["Lily Collins", "Awkwafina", "Camille Razat"],p:"star"},
 {d:3,q:"Who plays Gabriel?",a:"Lucas Bravo",alt:[],w:["Lucien Laviscount", "Samuel Arnold", "Bruno Gouery"],p:"star"},
@@ -37,6 +36,5 @@ export const EMILY_MORE = added('2027-01-04', [
 {d:3,q:"Who plays Luc?",a:"Bruno Gouery",alt:[],w:["Samuel Arnold", "William Abadie", "Arnaud Binard"],p:"star"},
 {d:3,q:"Who plays Madeline?",a:"Kate Walsh",alt:[],w:["Kim Cattrall", "Ellen Pompeo", "Philippine Leroy-Beaulieu"],p:"star"},
 {d:3,q:"Who plays Marcello?",a:"Eugenio Franceschini",alt:[],w:["Lucas Bravo", "Raoul Bova", "Lucien Laviscount"],p:"star"},
-{d:3,q:"In what year did the show first come out?",a:"2020",alt:[],w:["2017", "2018", "2022"],p:"hourglass"},
 {d:3,q:"Which famous stylist, known for bold New York looks, helped with the costumes?",a:"Patricia Field",alt:[],w:["Edith Head", "Ruth E. Carter", "Sandy Powell"],p:"scissors"},
 ]);

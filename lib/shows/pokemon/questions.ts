@@ -296,8 +296,6 @@ export const POKEMON_QUESTIONS: Question[] = [
 {d:3,q:"Which shiny legendary does Roy chase?",a:"Rayquaza",alt:["black rayquaza"],w:["Lugia", "Koraidon", "Giratina"],p:"dragon"},
 {d:3,q:"Which villain group hunts Liko's pendant?",a:"The Explorers",alt:["explorers"],w:["Team Star", "Team Flare", "The Hunters"],p:"magnifier"},
 {d:3,q:"Which ancient adventurer is linked to Liko's pendant?",a:"Lucius",alt:[],w:["Gibeon", "Hamber", "Ludlow"],p:"map"},
-{d:3,q:"In which year did the series first air in Japan?",a:"1997",alt:[],w:["1995", "1999", "2001"],p:"screen"},
-{d:3,q:"Who created Pokémon?",a:"Satoshi Tajiri",alt:[],w:["Shigeru Miyamoto", "Hayao Miyazaki", "Akira Toriyama"],p:"pencil"},
 {d:3,q:"What is Ash called in the Japanese version?",a:"Satoshi",alt:[],w:["Shigeru", "Takeshi", "Red"],p:"star"},
 {d:3,q:"Who was the first English voice of Ash?",a:"Veronica Taylor",alt:[],w:["Sarah Natochenny", "Rachael Lillis", "Tara Strong"],p:"mic"},
 {d:3,q:"What is the move of Gigantamax Pikachu called?",a:"G-Max Volt Crash",alt:["volt crash", "g max volt crash"],w:["Zap Cannon", "Volt Switch", "Thunder Punch"],p:"bolt"},

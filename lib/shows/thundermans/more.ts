@@ -50,7 +50,5 @@ export const THUNDERMANS_MORE = added('2027-01-04', [
 {d:3,q:"Who plays Barb?",a:"Rosa Blasi",alt:[],w:["Helen Hong", "Audrey Whitby", "Kelly Perine"],p:"star"},
 {d:3,q:"Who plays Cherry?",a:"Audrey Whitby",alt:[],w:["Maya Le Clark", "Riele Downs", "Kira Kosarin"],p:"star"},
 {d:3,q:"Who is the voice of Dr Colosso?",a:"Dana Snyder",alt:[],w:["Chris Tallman", "Tom Kenny", "Jeff Meacham"],p:"mic"},
-{d:3,q:"In what year did The Thundermans begin?",a:"2013",alt:[],w:["2010", "2011", "2016"],p:"hourglass"},
-{d:3,q:"In what year did The Thundermans end?",a:"2018",alt:[],w:["2015", "2016", "2020"],p:"hourglass"},
 {d:3,q:"How many seasons does The Thundermans have?",a:"Four",alt:["4"],w:["Two", "Three", "Six"],p:"clapper"},
 ]);

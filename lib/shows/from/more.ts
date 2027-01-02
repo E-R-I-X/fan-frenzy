@@ -34,9 +34,7 @@ export const FROM_MORE = added('2027-01-04', [
 {d:3,q:"Who plays Victor?",a:"Scott McCord",alt:[],w:["David Alpay", "Simon Webster", "Ricky He"],p:"star"},
 {d:3,q:"Who plays Jade?",a:"David Alpay",alt:[],w:["Scott McCord", "Eion Bailey", "Corteon Moore"],p:"star"},
 {d:3,q:"Who plays Donna?",a:"Elizabeth Saunders",alt:[],w:["Pegah Ghafoori", "Avery Konrad", "Hannah Cheramy"],p:"star"},
-{d:3,q:"Who created \"From\"?",a:"John Griffin",alt:[],w:["Jack Bender", "J.J. Abrams", "Damon Lindelof"],p:"clapper"},
 {d:3,q:"In which Canadian province is the show filmed?",a:"Nova Scotia",alt:[],w:["Ontario", "Quebec", "Alberta"],p:"globe"},
-{d:3,q:"In what year did \"From\" start?",a:"2022",alt:[],w:["2019", "2020", "2024"],p:"hourglass"},
 {d:3,q:"Which classic song opens the show?",a:"Que Sera, Sera",alt:["que sera sera", "whatever will be will be"],w:["Bye Bye Love", "Stand by Me", "Blue Moon"],p:"note"},
 {d:3,q:"Which band sings the show's version of its opening song?",a:"Pixies",alt:["the pixies"],w:["Radiohead", "The Cranberries", "Nirvana"],p:"note"},
 ]);

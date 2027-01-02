@@ -16,7 +16,6 @@ export const TITANSGO_MORE = added('2027-01-04', [
 {d:1,q:"Who is the team's leader, and very proud of it?",a:"Robin",alt:[],w:["Raven", "Cyborg", "Beast Boy"],p:"crown"},
 {d:1,q:"Which Titan eats no meat because he turns into animals?",a:"Beast Boy",alt:[],w:["Cyborg", "Robin", "Starfire"],p:"sprig"},
 {d:1,q:"Which colour is Raven's cloak?",a:"Blue",alt:["purple", "dark blue", "violet"],w:["Red", "Yellow", "White"],p:"cape"},
-{d:1,q:"What channel shows Teen Titans Go!?",a:"Cartoon Network",alt:[],w:["Nickelodeon", "Disney Channel", "Boomerang"],p:"screen"},
 {d:2,q:"What kind of being is Raven's father?",a:"A demon",alt:["demon"],w:["A robot", "A wizard", "An alien king"],p:"flame"},
 {d:2,q:"What is the name of the villain school team?",a:"The H.I.V.E. Five",alt:["hive five", "h.i.v.e", "the hive"],w:["The Bad Bunch", "The Doom Squad", "The Night Crew"],p:"claws"},
 {d:2,q:"Which member of the villain team has pink hair and brings bad luck?",a:"Jinx",alt:[],w:["Gizmo", "Blackfire", "Terra"],p:"cat"},
@@ -48,8 +47,6 @@ export const TITANSGO_MORE = added('2027-01-04', [
 {d:3,q:"Who is the voice of Beast Boy?",a:"Greg Cipes",alt:[],w:["Khary Payton", "Scott Menville", "Tom Kenny"],p:"mic"},
 {d:3,q:"Who is the voice of Raven?",a:"Tara Strong",alt:[],w:["Hynden Walch", "Ashley Johnson", "Grey Griffin"],p:"mic"},
 {d:3,q:"Who is the voice of Starfire?",a:"Hynden Walch",alt:[],w:["Tara Strong", "Lauren Tom", "Ashley Johnson"],p:"mic"},
-{d:3,q:"In what year did Teen Titans Go! begin?",a:"2013",alt:[],w:["2003", "2010", "2016"],p:"hourglass"},
-{d:3,q:"In what year did the older Teen Titans cartoon begin?",a:"2003",alt:[],w:["1998", "2007", "2013"],p:"hourglass"},
 {d:3,q:"Which film star voiced Superman in the 2018 film?",a:"Nicolas Cage",alt:[],w:["Jimmy Kimmel", "Will Arnett", "Michael Bolton"],p:"star"},
 {d:3,q:"Who voiced the main villain in the 2018 film?",a:"Will Arnett",alt:[],w:["Nicolas Cage", "Ron Perlman", "Mark Hamill"],p:"mic"},
 {d:3,q:"Which band performed \"The Night Begins to Shine\" for the show?",a:"B.E.R.",alt:["ber", "b e r"],w:["Fall Out Boy", "The Aquabats", "Puffy AmiYumi"],p:"note"},
@@ -60,5 +57,4 @@ export const TITANSGO_MORE = added('2027-01-04', [
 {d:3,q:"What is Beast Boy's real name?",a:"Garfield Logan",alt:["garfield", "gar logan"],w:["Victor Stone", "Dick Grayson", "Roy Harper"],p:"scroll"},
 {d:3,q:"What is Robin's real name?",a:"Dick Grayson",alt:["richard grayson"],w:["Tim Drake", "Garfield Logan", "Jason Todd"],p:"scroll"},
 {d:3,q:"Which comic book company owns the Teen Titans?",a:"DC",alt:["dc comics"],w:["Marvel", "Image", "Dark Horse"],p:"book"},
-{d:3,q:"Who sang the theme tune of the older Teen Titans cartoon?",a:"Puffy AmiYumi",alt:["puffy"],w:["B.E.R.", "The Aquabats", "Blink-182"],p:"note"},
 ]);

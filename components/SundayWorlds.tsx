@@ -1,10 +1,13 @@
-// More worlds: a grassy trail into a little town (Pokemon) and a hero school's running track (My Hero Academia).
+// More worlds: a grassy trail into a little town (Pokemon) a hero school's running track (My Hero Academia),
+// a desk at midnight (Death Note) and a land of sweets (Adventure Time).
 // All original drawings: no characters, creatures, balls, badges or logos from any of the shows.
 import type { ReactNode } from 'react';
 import { at, Dial, type DialProps } from './Dial';
 
 const TRAIL = '#173b2e';
 const HERO = '#16284f';
+const INK = '#17162b';
+const SUGAR = '#3b1f5c';
 
 const J = { strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const Sky = ({ id, a, b, c }: { id: string; a: string; b: string; c?: string }) => (
@@ -69,6 +72,63 @@ export function AcademyScene({ uid }: S) {
   );
 }
 
+/** One lamp, one chair and somebody thinking much too hard. */
+export function DeskScene({ uid }: S) {
+  return (
+    <svg {...box}>
+      <Sky id={`dk-${uid}`} a="#3a3358" b="#5a4a78" />
+      <g stroke={INK} strokeWidth="5" {...J}>
+        <path d="M-10 224h500" strokeWidth="6" />
+        {/* window */}
+        <path d="M130 24h220v160H130z" fill="#1d2350" /><circle cx="302" cy="64" r="21" fill="#fff0c0" strokeWidth="4" />
+        <path d="M130 184v-44h24v-30h28v44h20v-62h30v40h22v-22h28v50h24v-34h44v58z" fill="#3a437e" strokeWidth="4.4" /><path d="M142 156v.1M166 126v.1M166 146v.1M214 108v.1M222 126v.1M214 146v.1M266 138v.1M274 158v.1M320 146v.1M338 166v.1" stroke="#ffe08a" strokeWidth="7" />
+        <path d="M130 24h220v160H130z" fill="none" strokeWidth="10" /><path d="M240 24v160M130 104h220" strokeWidth="6" />
+        <path d="M108 12h264v12H108z" fill="#8a5233" /><path d="M116 24q26 80-6 170h34q20-90 10-170zM364 24q-26 80 6 170h-34q-20-90-10-170z" fill="#b3304a" />
+        {/* books */}
+        <path d="M12 96h86v9H12z" fill="#8a5233" />{[[18, 44, 14, '#d8433a'], [34, 52, 12, '#ffd978'], [48, 40, 15, '#5b8fe0'], [65, 56, 11, '#8fd0a8'], [78, 48, 14, '#b98cf5']].map(([x, y, w, c]) => <path key={x as number} d={`M${x} ${y}h${w}v${96 - (y as number)}h-${w}z`} fill={c as string} strokeWidth="4.4" />)}
+        <circle cx="428" cy="72" r="29" fill="#fff6e6" /><path d="M428 54v18l12 8M428 47v3M453 72h-3M428 97v-3M403 72h3" fill="none" strokeWidth="4.4" />
+        {/* desk */}
+        <path d="M-10 236h500v20H-10z" fill="#c98a52" /><path d="M20 256h440v74H20z" fill="#a86a3c" /><path d="M46 272h110v40H46zM324 272h110v40H324z" fill="#c98a52" /><path d="M90 292h22M368 292h22" strokeWidth="6" />
+        {/* lamp */}
+        <path d="M62 236h60" strokeWidth="12" /><path d="M62 236h60" stroke="#e8b04a" strokeWidth="4" /><path d="M92 232l-18-48 40-32" fill="none" strokeWidth="9" /><path d="M100 136l40 16-20 30-36-22z" fill="#e8b04a" />
+        {/* apple, cup, papers */}
+        <path d="M300 214q-16-8-18 8 2 18 18 14 16 4 18-14-2-16-18-8z" fill="#e8302f" /><path d="M300 214q0-9 7-12" fill="none" strokeWidth="4" /><path d="M304 208q10-8 15 0-8 6-15 0z" fill="#6fc45f" strokeWidth="3" />
+        <path d="M362 212h34v22q-17 7-34 0zM396 216q12 0 10 9t-12 6" fill="#fff" /><path d="M372 204q-5-6 0-12M386 204q-5-6 0-12" fill="none" stroke="#fff" strokeWidth="4" />
+        <path d="M176 236l10-16h72l8 16z" fill="#fffdf4" /><path d="M198 228h42" strokeWidth="3.4" />
+      </g>
+      <path d="M118 184l-50 52h170l-92-82z" fill="#ffe9a0" opacity=".35" />
+      <path d="M216 276h48v54h-48z" fill="#2b2748" stroke={INK} strokeWidth="5" /><path d="M204 262q36-16 72 0v22h-72z" fill="#4a437a" stroke={INK} strokeWidth="5" />
+    </svg>
+  );
+}
+
+/** Gumdrop houses, a syrup river and a castle that floats. */
+export function KingdomScene({ uid }: S) {
+  const mush = (x: number, y: number, k: number, c: string) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`}><path d="M-12 0q4-30-2-50h28q-6 20-2 50z" fill="#fff3dc" /><path d="M-44-44q2-46 44-46t44 46q-44 16-88 0z" fill={c} /><circle cx="-18" cy="-60" r="7" fill="#fff" strokeWidth="3.6" /><circle cx="10" cy="-72" r="8" fill="#fff" strokeWidth="3.6" /><circle cx="26" cy="-54" r="5" fill="#fff" strokeWidth="3.4" /></g>;
+  const isle = (x: number, y: number, k: number) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`}><path d="M-46 0h92q-8 22-26 26-6 20-20 24-14-4-20-22-20-6-26-28z" fill="#c98a6a" /><path d="M-52 2q4-14 52-14T52 2q-10 8-20 0-10 9-20 0-12 9-22 0-10 9-22 0-10 6-20 0z" fill="#7fe08a" /></g>;
+  return (
+    <svg {...box}>
+      <Sky id={`kg-${uid}`} a="#7fd0ff" b="#ffd9f0" />
+      <g fill="none" strokeWidth="13" opacity=".9"><path d="M-20 250Q130 20 330 196" stroke="#ff8fb4" /><path d="M-8 256Q136 42 320 204" stroke="#ffe07a" /><path d="M4 262Q142 64 310 212" stroke="#8fe6c8" /><path d="M16 268Q148 86 300 220" stroke="#a9b8ff" /></g>
+      <g stroke={SUGAR} strokeWidth="5" {...J}>
+        {isle(390, 82, .95)}{isle(118, 62, .7)}
+        {/* castle on the island */}
+        <path d="M362 72V40h56v32z" fill="#fff3f8" /><path d="M354 42l12-22 12 22zM402 42l12-22 12 22z" fill="#8f7cf0" strokeWidth="4" /><path d="M382 72V58q8-9 16 0v14z" fill="#ff8fb4" strokeWidth="4" /><path d="M118 54V34" strokeWidth="6" /><path d="M104 34q-4-16 14-18 18 2 14 18z" fill="#ff8fb4" strokeWidth="4" />
+        {/* hills */}
+        <path d="M-10 226q70-50 150-20 90-46 170 0 80-40 180 6v118H-10z" fill="#9be88f" /><path d="M-10 270q120-30 250-8t250-8v76H-10z" fill="#6fd08a" />
+        {/* gumdrop houses */}
+        {[[92, 244, '#ffb3d0'], [350, 240, '#a9b8ff']].map(([x, y, c]) => <g key={x as number}><path d={`M${(x as number) - 32} ${y}q2-58 32-58t32 58z`} fill={c as string} /><path d={`M${(x as number) - 8} ${y}v-18q8-9 16 0v18z`} fill={SUGAR} strokeWidth="3" /><circle cx={(x as number) - 14} cy={(y as number) - 30} r="5" fill="#ffe07a" strokeWidth="3.4" /><circle cx={(x as number) + 14} cy={(y as number) - 30} r="5" fill="#ffe07a" strokeWidth="3.4" /><path d={`M${(x as number) - 14} ${(y as number) - 48}q14 8 28 0`} fill="none" stroke="#fff" strokeWidth="4.4" /></g>)}
+        {mush(40, 290, 1, '#ff6a7d')}{mush(442, 296, 1.05, '#8f7cf0')}{mush(400, 306, .55, '#ffb04d')}{mush(210, 250, .5, '#5fc8d8')}
+        {/* syrup river */}
+        <path d="M268 222q-40 20-4 42t-20 66h92q20-44-24-64t-16-44z" fill="#ffb04d" /><path d="M284 244q-10 10 6 20M290 290q10 12 0 28" fill="none" stroke="#ffe4a8" strokeWidth="5" />
+        {/* lollipops */}
+        {[[146, 292, '#ff6fa8'], [178, 302, '#5fd0c0']].map(([x, y, c]) => <g key={x as number}><path d={`M${x} ${y}v-40`} strokeWidth="6" /><circle cx={x as number} cy={(y as number) - 52} r="16" fill={c as string} /><path d={`M${(x as number) - 8} ${(y as number) - 52}a8 8 0 1 1 8 8a4 4 0 1 1 0-8`} fill="none" stroke="#fff" strokeWidth="3.6" /></g>)}
+      </g>
+      <g fill="#fff" stroke={SUGAR} strokeWidth="3" {...J}><path d="M238 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM300 78l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM40 104l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" /></g>
+    </svg>
+  );
+}
+
 // ---------- hosts ----------
 
 type P = { talking?: boolean };
@@ -104,6 +164,37 @@ export function Tiffin({ talking = false }: P) {
         <path className="mouth" d="M47 83q13 8 26 0-1 12-13 12T47 83z" fill="#8f2f1f" strokeWidth="2.6" />
       </g>
       <Eyes y={72} ink={HERO} /><circle cx="33" cy="84" r="4.6" fill="#ffb3a0" /><circle cx="87" cy="84" r="4.6" fill="#ffb3a0" />
+    </svg>
+  );
+}
+
+/** Blot: a bottle of ink who suspects absolutely everybody. */
+export function Blot({ talking = false }: P) {
+  return (
+    <svg {...wrap('blot', talking)}>
+      <g stroke={INK} {...G}>
+        <path d="M44 18h32v18H44z" fill="#c9304f" /><path d="M50 8h20v12H50z" fill="#c9304f" /><path d="M40 34h40v9H40z" fill="#8fa4d8" />
+        <path d="M40 43h40q28 12 28 40 0 27-22 27H34q-22 0-22-27 0-28 28-40z" fill="#bcd0ff" /><path d="M16 70q22 8 44 0t44 0q4 6 4 13 0 27-22 27H34q-22 0-22-27 0-7 4-13z" fill="#4a4fb0" strokeWidth="3" /><path d="M26 62q5-10 16-14" fill="none" stroke="#fff" strokeWidth="5.5" />
+        <circle cx="44" cy="78" r="13" fill="#fff" strokeWidth="3" /><circle cx="76" cy="78" r="13" fill="#fff" strokeWidth="3" /><path d="M31 70q13-8 26 2v-9q-13-8-26 0zM89 70q-13-8-26 2v-9q13-8 26 0z" fill="#4a4fb0" strokeWidth="3" />
+        <path className="mouth" d="M50 97q10-4 20 0-2 8-10 8t-10-8z" fill="#8f2f1f" strokeWidth="2.6" /><path d="M104 20q9 12 0 17-9-5 0-17z" fill="#4a4fb0" strokeWidth="3" />
+      </g>
+      <circle cx="49" cy="80" r="5" fill={INK} /><circle cx="71" cy="80" r="5" fill={INK} /><circle cx="50.6" cy="78" r="1.8" fill="#fff" /><circle cx="72.6" cy="78" r="1.8" fill="#fff" />
+    </svg>
+  );
+}
+
+/** Wobble: a jelly who can't wait for the next quest. */
+export function Wobble({ talking = false }: P) {
+  return (
+    <svg {...wrap('wobble', talking)}>
+      <g stroke={SUGAR} {...G}>
+        <path d="M6 104h108q-2 11-16 11H22q-14 0-16-11z" fill="#fff" />
+        <path d="M14 104q4-34 12-52 2-10 12-8 4-16 22-16t22 16q10-2 12 8 8 18 12 52z" fill="#ff7db8" /><path d="M38 46q-6 26-8 56M60 30v10M82 46q6 26 8 56" fill="none" stroke="#ffb3d8" strokeWidth="5" />
+        <path d="M34 42q4-18 26-18t26 18q-4 8-12 2-6 10-14 0-8 10-14 0-8 6-12-2z" fill="#fff6e6" /><circle cx="60" cy="16" r="9" fill="#e8302f" /><path d="M60 8q2-7 10-6" fill="none" strokeWidth="3" />
+        <path className="mouth" d="M46 80q14 9 28 0-1 14-14 14T46 80z" fill="#8f2f4f" strokeWidth="2.6" />
+        <path d="M8 58q-5 8 0 16M112 58q5 8 0 16" fill="none" strokeWidth="3.4" />
+      </g>
+      <Eyes y={68} ink={SUGAR} k={6} /><circle cx="35" cy="80" r="5" fill="#ffd0e6" /><circle cx="85" cy="80" r="5" fill="#ffd0e6" />
     </svg>
   );
 }
@@ -145,6 +236,41 @@ export function AcademyDay() {
   );
 }
 
+export function StudyNight() {
+  const C = ['#d8433a', '#ffd978', '#5b8fe0', '#8fd0a8', '#b98cf5'];
+  const side = (k: number) => (
+    <g stroke={INK} strokeWidth="6" {...J}>
+      <path d="M2 430V110h126v320z" fill="#6c4230" /><path d="M-6 110h142V92H-6z" fill="#8a5233" />
+      {[196, 288, 380].map((y, r) => <g key={y}><path d={`M12 ${y - 74}h106v74H12z`} fill="#2b2748" strokeWidth="5" />{Array.from({ length: 5 }, (_, i) => { const h = 44 + ((i * 7 + r * 5 + k) % 4) * 7; return <path key={i} d={`M${17 + i * 20} ${y - h}h17v${h}h-17z`} fill={C[(i * 2 + r + k) % 5]} strokeWidth="4.4" />; })}<path d={`M4 ${y}h122v10H4z`} fill="#8a5233" strokeWidth="5" /></g>)}
+    </g>
+  );
+  return (
+    <div className="study-bg" aria-hidden="true">
+      <div className="sparks">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ left: `${(i * 37 + 9) % 100}%`, width: 9 + (i % 3) * 10, height: 9 + (i % 3) * 10, animationDelay: `${-i * 2.3}s`, animationDuration: `${20 + (i % 4) * 4}s` }} />)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 130V62h80V34h70v44h60V20h80v60h70V44h90v34h60V26h80v52h70V40h80v40h70V22h80v56h80V46h70v32h70V30h90v100z" fill="#3a437e" stroke={INK} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side(0)}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side(3)}</svg>
+    </div>
+  );
+}
+
+export function KingdomDay() {
+  const side = (a: string, b: string) => (
+    <g stroke={SUGAR} strokeWidth="6" {...J}>
+      <path d="M52 430q10-120-4-176h34q-14 56-4 176z" fill="#fff3dc" /><path d="M-8 262q4-96 72-96t74 96q-72 30-146 0z" fill={a} /><circle cx="36" cy="222" r="13" fill="#fff" strokeWidth="5" /><circle cx="78" cy="196" r="15" fill="#fff" strokeWidth="5" /><circle cx="106" cy="238" r="10" fill="#fff" strokeWidth="5" />
+      <path d="M14 430v-78" strokeWidth="9" /><circle cx="14" cy="330" r="25" fill={b} /><path d="M2 330a12 12 0 1 1 12 12a6 6 0 1 1 0-12" fill="none" stroke="#fff" strokeWidth="5" />
+    </g>
+  );
+  return (
+    <div className="kingdom-bg" aria-hidden="true">
+      <div className="puffs">{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ left: `${(i * 37 + 9) % 100}%`, width: 90 + (i % 3) * 80, height: 90 + (i % 3) * 80, animationDelay: `${-i * 2.3}s`, animationDuration: `${34 + (i % 4) * 4}s` }} />)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 60q150-60 300-12t300-14 300 12 300-18v102H0z" fill="#9be88f" stroke={SUGAR} strokeWidth="5" /><path d="M0 100q300-30 600-4t600-6v40H0z" fill="#ffb04d" stroke={SUGAR} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side('#ff6a7d', '#5fd0c0')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side('#8f7cf0', '#ff6fa8')}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -162,4 +288,15 @@ export function TrailDial(props: DialProps) {
 /** Academy theme: bright bursts, like a punch landing. */
 export function BurstDial(props: DialProps) {
   return <Dial {...props} look={{ id: 'burst', ink: HERO, rim: '#2f7fe0', face: ['#ffffff', '#e6f6ff'], trim: <>{ring(12, (i) => <path d="M0-10L2.8-4 9-5.4 5.4 0 9 5.4 2.8 4 0 10-2.8 4-9 5.4-5.4 0-9-5.4-2.8-4z" fill={i % 2 ? '#ffd23f' : '#ff6a4d'} stroke={HERO} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
+}
+
+/** Study theme: drops of ink round a clock. */
+export function InkDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'ink', ink: INK, rim: '#4a4fb0', face: ['#ffffff', '#f2eefc'], trim: <>{ring(12, (i) => (i % 3 ? <path d="M0-9q8 9 0 15-8-6 0-15z" fill="#bcd0ff" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" /> : <rect x="-3.4" y="-9" width="6.8" height="17" rx="2" fill="#ffd978" stroke={INK} strokeWidth="2.2" />))}</> }} />;
+}
+
+/** Kingdom theme: a ring of gumdrops. */
+export function GumdropDial(props: DialProps) {
+  const C = ['#ff8fb4', '#ffe07a', '#8fe6c8', '#a9b8ff'];
+  return <Dial {...props} look={{ id: 'gumdrop', ink: SUGAR, rim: '#ff7db8', face: ['#ffffff', '#fff0fa'], trim: <>{ring(16, (i) => <><path d="M-7.6 6q0-14 7.6-14t7.6 14z" fill={C[i % 4]} stroke={SUGAR} strokeWidth="2.2" strokeLinejoin="round" /><path d="M-3.4-1q1-3.4 3.4-4" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" /></>)}</> }} />;
 }

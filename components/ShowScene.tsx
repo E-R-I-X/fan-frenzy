@@ -5,7 +5,7 @@ import { BambooScene, CourtScene, WebcamScene } from './VoteWorlds';
 import { CafeScene, FrostScene, GloomScene, LabScene, YardScene } from './ClassicWorlds';
 import { ArenaScene, EncoreScene, CharmScene, CraterScene, PlayScene, WardScene, GardenScene, StationScene, SillyScene, JazzScene } from './PartyWorlds';
 import { MetroScene } from './MetroWorld';
-import { TrailScene, AcademyScene } from './SundayWorlds';
+import { TrailScene, AcademyScene, DeskScene, KingdomScene } from './SundayWorlds';
 import { CamperScene, LakeScene, DinerScene, VaultScene, WisteriaScene } from './LegendWorlds';
 import { LagoonScene, VoyageScene } from './SeaWorlds';
 import SeaScene from './SeaScene';
@@ -98,6 +98,10 @@ export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId
       return <JazzScene uid={uid} />;
     case 'academy':
       return <AcademyScene uid={uid} />;
+    case 'study':
+      return <DeskScene uid={uid} />;
+    case 'kingdom':
+      return <KingdomScene uid={uid} />;
     case 'lagoon':
       return <LagoonScene uid={uid} />;
     case 'voyage':

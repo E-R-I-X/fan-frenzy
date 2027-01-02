@@ -75,7 +75,6 @@ export const GREYS_QUESTIONS: Question[] = [
 {d:1,q:"Which patient does Izzie fall in love with?",a:"Denny",alt:["denny duquette"],w:["Henry", "Joe", "Nick"],p:"heart"},
 {d:1,q:"What does Denny need?",a:"A new heart",alt:["heart transplant", "a heart", "heart"],w:["A new kidney", "An eye test", "A cast"],p:"heart"},
 {d:1,q:"What type of show is Station 19, the spin-off?",a:"A firefighter show",alt:["firefighters", "firefighter"],w:["A police show", "A cooking show", "A cartoon"],p:"flame"},
-{d:1,q:"Which American TV network shows Grey's Anatomy?",a:"ABC",alt:[],w:["NBC", "CBS", "Fox"],p:"screen"},
 /* ---- Tricky ---- */
 {d:2,q:"Which textbook is the show's title a play on?",a:"Gray's Anatomy",alt:["grays anatomy", "henry gray's anatomy"],w:["The Human Body", "Hart's Surgery", "Green's Medicine"],p:"book"},
 {d:2,q:"Where do Meredith and Derek meet, the night before her first day?",a:"In a bar",alt:["a bar", "at joe's bar", "joe's"],w:["On a ferry", "At a party", "In a taxi"],p:"goblet"},
@@ -170,15 +169,12 @@ export const GREYS_QUESTIONS: Question[] = [
 {d:2,q:"What is the name of the dog Meredith adopts in season two?",a:"Doc",alt:[],w:["Joe", "Rex", "Buddy"],p:"paw"},
 {d:2,q:"What did Derek catch before breakfast near his trailer?",a:"Fish",alt:["trout", "fish"],w:["Crabs", "Rabbits", "Frogs"],p:"wave"},
 /* ---- Expert ---- */
-{d:3,q:"In which year did the show begin?",a:"2005",alt:[],w:["2001", "2003", "2008"],p:"screen"},
 {d:3,q:"What is the first episode called?",a:"A Hard Day's Night",alt:[],w:["Into You Like a Train", "The Self-Destruct Button", "Save Me"],p:"scroll"},
 {d:3,q:"What are nearly all the episodes named after?",a:"Songs",alt:["song titles", "song"],w:["Films", "Streets", "Flowers"],p:"note"},
 {d:3,q:"Which band first sang the title of the very first episode?",a:"The Beatles",alt:["beatles"],w:["The Rolling Stones", "Queen", "ABBA"],p:"note"},
 {d:3,q:"What was the early theme song called?",a:"Cosy in the Rocket",alt:[],w:["Chasing Cars", "How to Save a Life", "Breathe"],p:"note"},
-{d:3,q:"Who performed the early theme song?",a:"Psapp",alt:[],w:["Snow Patrol", "The Fray", "Keane"],p:"note"},
 {d:3,q:"Which Snow Patrol song plays at the end of season two?",a:"Chasing Cars",alt:[],w:["Run", "Signal Fire", "Open Your Eyes"],p:"note"},
 {d:3,q:"Which band sang How to Save a Life, used in the show?",a:"The Fray",alt:["fray"],w:["Snow Patrol", "Coldplay", "Keane"],p:"note"},
-{d:3,q:"How many episodes are in season one?",a:"9",alt:["nine"],w:["12", "22", "13"],p:"screen"},
 {d:3,q:"What does the very first patient, a teenage girl, do for a hobby?",a:"Twirls batons",alt:["baton twirling", "pageants", "rhythmic gymnastics"],w:["Plays chess", "Rides horses", "Surfs"],p:"star"},
 {d:3,q:"What had the man swallowed ten of in season two?",a:"Doll heads",alt:["judy doll heads", "dolls' heads"],w:["Coins", "Buttons", "Marbles"],p:"magnifier"},
 {d:3,q:"How are two strangers joined together after the train crash?",a:"By a metal pole",alt:["a pole", "pole"],w:["By handcuffs", "By a rope", "By a seat belt"],p:"train"},
@@ -253,7 +249,6 @@ export const GREYS_QUESTIONS: Question[] = [
 {d:3,q:"Who plays Jo?",a:"Camilla Luddington",alt:[],w:["Sarah Drew", "Jerrika Hinton", "Caterina Scorsone"],p:"star"},
 {d:3,q:"Who plays Amelia?",a:"Caterina Scorsone",alt:[],w:["Kelly McCreary", "Kim Raver", "Chyler Leigh"],p:"star"},
 {d:3,q:"Who plays Lexie?",a:"Chyler Leigh",alt:[],w:["Sarah Drew", "Caterina Scorsone", "Jerrika Hinton"],p:"star"},
-{d:3,q:"Which big award did the show win for best drama in 2007?",a:"A Golden Globe",alt:["golden globe", "golden globes"],w:["An Oscar", "A Grammy", "A Tony"],p:"trophy"},
 {d:3,q:"What is the name of the therapist Meredith sees in season four?",a:"Dr Wyatt",alt:["wyatt", "katharine wyatt"],w:["Dr Herman", "Dr Minnick", "Dr Dixon"],p:"teacup"},
 {d:3,q:"Which state is Derek from?",a:"New York",alt:["new york"],w:["Maine", "Texas", "Florida"],p:"map"},
 ];

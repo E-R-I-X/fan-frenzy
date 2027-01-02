@@ -15,7 +15,6 @@ export const HENRYDANGER_MORE = added('2027-01-04', [
 {d:1,q:"What colour is Captain Man's costume mostly?",a:"Blue and red",alt:["red and blue", "blue", "red"],w:["Green and gold", "Black and white", "Pink"],p:"cape"},
 {d:1,q:"How does Piper often behave?",a:"Loud and angry",alt:["angry", "bossy", "she shouts"],w:["Shy and quiet", "Sleepy", "Very polite"],p:"mic",t:0},
 {d:1,q:"Who plays Henry?",a:"Jace Norman",alt:[],w:["Cooper Barnes", "Sean Ryan Fox", "Jack Griffo"],p:"star"},
-{d:1,q:"Which channel made Henry Danger?",a:"Nickelodeon",alt:["nick"],w:["Disney Channel", "Cartoon Network", "The CW"],p:"screen"},
 {d:1,q:"What does Piper love Captain Man as?",a:"His biggest fan",alt:["fan", "a superfan", "a fan"],w:["His teacher", "His doctor", "His enemy"],p:"star"},
 {d:1,q:"What is a silly everyday thing that Captain Man is afraid of when he loses his power?",a:"Pain",alt:["getting hurt"],w:["Cheese", "Music", "Sand"],p:"shield"},
 {d:2,q:"What is Ray's last name?",a:"Manchester",alt:["ray manchester"],w:["Hart", "Dunlop", "Schwartz"],p:"scroll"},
@@ -43,10 +42,7 @@ export const HENRYDANGER_MORE = added('2027-01-04', [
 {d:3,q:"Who plays Jasper?",a:"Sean Ryan Fox",alt:[],w:["Jace Norman", "Thomas Kuc", "Terrence Little Gardenhigh"],p:"star"},
 {d:3,q:"Who plays Piper?",a:"Ella Anderson",alt:[],w:["Riele Downs", "Dana Heath", "Audrey Whitby"],p:"star"},
 {d:3,q:"Who plays Schwoz?",a:"Michael D. Cohen",alt:[],w:["Cooper Barnes", "Duncan Bravo", "Jeffrey Nicholas Brown"],p:"star"},
-{d:3,q:"In what year did Henry Danger begin?",a:"2014",alt:[],w:["2010", "2012", "2017"],p:"hourglass"},
-{d:3,q:"In what year did Henry Danger end?",a:"2020",alt:[],w:["2017", "2018", "2022"],p:"hourglass"},
 {d:3,q:"How many seasons does Henry Danger have?",a:"Five",alt:["5"],w:["Three", "Four", "Seven"],p:"clapper"},
 {d:3,q:"What is the Danger film of 2025 called?",a:"Henry Danger: The Movie",alt:["the movie", "henry danger the movie"],w:["Kid Danger Returns", "The Last Danger", "Man Cave Forever"],p:"clapper"},
-{d:3,q:"In what year did the spin-off Danger Force start?",a:"2020",alt:[],w:["2016", "2018", "2023"],p:"hourglass"},
 {d:3,q:"What is the name of the animated version of the show?",a:"The Adventures of Kid Danger",alt:["adventures of kid danger"],w:["Cartoon Danger", "Kid Danger Jr", "Man Cave Toons"],p:"pencil",t:0},
 ]);

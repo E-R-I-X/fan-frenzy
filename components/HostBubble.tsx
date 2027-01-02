@@ -5,7 +5,7 @@ import { Blip, Mochi, Stretch } from './VoteWorlds';
 import { Clank, Digby, Drizzle, Mugsy, Quark } from './ClassicWorlds';
 import { Beam, Dinger, Mamo, Bao, Rollo, Pulse, Duchess, Glaze, Oddie, Remy } from './PartyWorlds';
 import { Ledge } from './MetroWorld';
-import { Ruck, Tiffin } from './SundayWorlds';
+import { Ruck, Tiffin, Blot, Wobble } from './SundayWorlds';
 import { Ayame, Nib, Buttercup, Tick, Zib } from './LegendWorlds';
 import { Ayo, Pinch } from './SeaWorlds';
 import { Colette, Pep, Wick } from './WorldHosts';
@@ -86,6 +86,10 @@ export function HostAvatar({ avatar, talking = false }: { avatar: HostPack['avat
       return <Remy talking={talking} />;
     case 'tiffin':
       return <Tiffin talking={talking} />;
+    case 'blot':
+      return <Blot talking={talking} />;
+    case 'wobble':
+      return <Wobble talking={talking} />;
     case 'mochi':
       return <Mochi talking={talking} />;
     case 'blip':
