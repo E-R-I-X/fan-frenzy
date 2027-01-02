@@ -21,8 +21,8 @@ export const GAMESHAKERS_MORE = added('2027-01-04', [
 {d:1,q:"What does Triple G do all day at the company?",a:"He plays and tests games",alt:["play games", "plays games", "tests games", "testing games"],w:["He cooks", "He cleans", "He drives"],p:"gamepad",t:0},
 {d:1,q:"Which channel was Game Shakers made for?",a:"Nickelodeon",alt:["nick"],w:["Disney Channel", "Cartoon Network", "The CW"],p:"screen"},
 {d:1,q:"Which animal is in the girls' very first hit game?",a:"A whale",alt:["whale"],w:["A cat", "A frog", "A bee"],p:"gamepad"},
-{d:1,q:"Where do the kids go in the day before work?",a:"School",alt:["to school"],w:["The gym", "The farm", "The beach"],p:"book"},
-{d:1,q:"What is Double G's attitude to sharing his money?",a:"He spends it on silly things",alt:["he wastes it", "he loves spending"],w:["He gives it all away", "He hides it in a tree", "He has none"],p:"coins",t:0},
+{d:1,q:"What must the Game Shakers go to as well as run a company?",a:"School",alt:["to school"],w:["The army", "The farm", "The moon"],p:"book"},
+{d:1,q:"What does Double G love to do with his money?",a:"Spend it on silly things",alt:["waste it", "spend it", "he spends it"],w:["Give it all away", "Hide it in a tree", "Count it slowly"],p:"coins",t:0},
 {d:2,q:"What is Hudson's last name?",a:"Gimble",alt:[],w:["Kendall", "Carano", "Griffin"],p:"scroll"},
 {d:2,q:"Which actress plays Babe?",a:"Cree Cicchino",alt:[],w:["Madisyn Shipman", "Jace Norman", "Ella Anderson"],p:"star"},
 {d:2,q:"Which actress plays Kenzie?",a:"Madisyn Shipman",alt:[],w:["Cree Cicchino", "Riele Downs", "Lizzy Greene"],p:"star"},
@@ -37,6 +37,6 @@ export const GAMESHAKERS_MORE = added('2027-01-04', [
 {d:3,q:"In what year did Game Shakers end?",a:"2019",alt:[],w:["2016", "2017", "2021"],p:"hourglass"},
 {d:3,q:"How many seasons does Game Shakers have?",a:"Three",alt:["3"],w:["One", "Two", "Five"],p:"clapper"},
 {d:3,q:"Which actor plays Bunny?",a:"Bubba Ganter",alt:[],w:["Sheldon Bailey", "Thomas Kuc", "Michael D. Cohen"],p:"star"},
-{d:3,q:"Which actor plays Ruthless?",a:"Sheldon Bailey",alt:[],w:["Bubba Ganter", "Kel Mitchell", "Jeffrey Nicholas Brown"],p:"star"},
+{d:3,q:"Which actor plays Ruthless?",a:"Sheldon Bailey",alt:["shel bailey"],w:["Bubba Ganter", "Kel Mitchell", "Jeffrey Nicholas Brown"],p:"star"},
 {d:3,q:"What stage name did the actor of Triple G use as a young rapper?",a:"Lil' P-Nut",alt:["lil p nut", "lil pnut"],w:["Lil Trip", "Young Flow", "Kid Flores"],p:"mic"},
 ]);

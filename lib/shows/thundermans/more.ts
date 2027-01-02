@@ -30,7 +30,7 @@ export const THUNDERMANS_MORE = added('2027-01-04', [
 {d:2,q:"What is the name of the family's pizza-place owner who dislikes them?",a:"Mrs Wong",alt:["mrs. wong", "wong"],w:["Cherry", "Evelyn", "Kelsey"],p:"pizza"},
 {d:2,q:"What is the Hero League in charge of?",a:"Superheroes",alt:["all superheroes", "heroes"],w:["Football", "Schools", "Banks"],p:"shield"},
 {d:2,q:"Which evil villain does Max admire for a long time?",a:"Dark Mayhem",alt:[],w:["Strongdor", "Candy Falconman", "King Crab"],p:"claws"},
-{d:2,q:"Which boy with a superhero father dates Phoebe?",a:"Link",alt:["link evilman"],w:["Oyster", "Gideon", "Cole"],p:"heart"},
+{d:2,q:"Which son of an old supervillain dates Phoebe?",a:"Link",alt:["link evilman"],w:["Oyster", "Gideon", "Cole"],p:"heart"},
 {d:2,q:"What is Link's surprising last name?",a:"Evilman",alt:["link evilman"],w:["Goodboy", "Wong", "Bradford"],p:"scroll"},
 {d:2,q:"What kind of device turned Dr Colosso into an animal?",a:"An animal ray",alt:["animalizer", "the animalizer", "a ray"],w:["A magic book", "A cursed ring", "A bad potion"],p:"bolt"},
 {d:2,q:"Who turned Dr Colosso into an animal?",a:"Hank",alt:["dad", "thunder man"],w:["Max", "Barb", "Phoebe"],p:"heart"},

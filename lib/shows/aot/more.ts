@@ -86,11 +86,10 @@ export const AOT_MORE = added('2027-01-04', [
 {d:3,q:"How tall is Levi?",a:"160 centimetres",alt:["160", "160 cm", "1.6 metres"],w:["150 centimetres", "175 centimetres", "183 centimetres"],p:"star"},
 {d:3,q:"In which magazine did the manga first appear?",a:"Bessatsu Shonen Magazine",alt:["bessatsu shonen"],w:["Shonen Jump", "Young Ace", "Big Comic"],p:"book"},
 {d:3,q:"Which Japanese region is the creator from, where statues of the heroes stand?",a:"Oita",alt:["ōita", "hita"],w:["Okinawa", "Hokkaido", "Kyoto"],p:"globe"},
-{d:3,q:"What is the last name of Levi's mother's family?",a:"Ackerman",alt:[],w:["Reiss", "Tybur", "Fritz"],p:"scroll"},
 {d:3,q:"What was Levi's mother called?",a:"Kuchel",alt:["kuchel ackerman"],w:["Carla", "Dina", "Karina"],p:"heart"},
 {d:3,q:"How tall is Eren's Attack Titan?",a:"15 metres",alt:["15", "15 meters", "fifteen metres"],w:["4 metres", "30 metres", "60 metres"],p:"wall"},
 {d:3,q:"How tall is the Cart Titan?",a:"4 metres",alt:["4", "4 meters", "four metres"],w:["15 metres", "17 metres", "30 metres"],p:"wheel"},
 {d:3,q:"Which Titan is 17 metres tall with very long arms?",a:"The Beast Titan",alt:["beast titan"],w:["The Jaw Titan", "The Female Titan", "The Attack Titan"],p:"claws"},
-{d:3,q:"Which member of Levi's squad is the second in command, with blond hair?",a:"Eld Jinn",alt:["eld"],w:["Gunther Schultz", "Oluo Bozado", "Keiji"],p:"shield"},
+{d:3,q:"Which member of Levi's squad is its deputy leader?",a:"Eld Jinn",alt:["eld"],w:["Gunther Schultz", "Oluo Bozado", "Petra Ral"],p:"shield"},
 {d:3,q:"What is the last name of Thomas, a cadet lost early in Trost?",a:"Wagner",alt:["thomas wagner"],w:["Bott", "Zacharias", "Dok"],p:"scroll"},
 ]);

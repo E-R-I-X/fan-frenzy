@@ -21,7 +21,6 @@ export const EMILY_MORE = added('2027-01-04', [
 {d:2,q:"Which rich school friend does Mindy date later?",a:"Nicolas",alt:["nicolas de leon", "nico"],w:["Benoît", "Alfie", "Gabriel"],p:"ring"},
 {d:2,q:"What does Marcello's family company make?",a:"Soft cashmere clothes",alt:["cashmere", "clothes", "knitwear"],w:["Cars", "Pasta", "Shoes"],p:"scarf",t:0},
 {d:2,q:"Where does Emily meet Marcello?",a:"On a ski trip",alt:["skiing", "in the mountains", "megève", "megeve"],w:["On a boat", "In a library", "At the zoo"],p:"mountain"},
-{d:2,q:"What is the name of Gabriel's restaurant?",a:"L'Esprit de Gigi",alt:["gigi", "l'esprit de gigi", "lesprit de gigi"],w:["Chez Lavaux", "Le Petit Chef", "La Maison Rose"],p:"pizza"},
 {d:2,q:"What happens at Camille and Gabriel's wedding?",a:"Camille calls it off",alt:["she runs away", "it is cancelled", "they do not marry", "camille leaves"],w:["It rains gold", "The cake falls", "Everyone dances all night"],p:"ring",t:0},
 {d:2,q:"What did Camille wrongly believe she was going to have?",a:"A baby",alt:["baby"],w:["A new house", "A film role", "A horse"],p:"heart"},
 {d:2,q:"What did Emily and Camille once agree about Gabriel?",a:"Neither would date him",alt:["a pact", "not to date him", "they would both leave him alone"],w:["They would hire him", "They would fire him", "They would share him"],p:"heart",t:0},
@@ -39,5 +38,5 @@ export const EMILY_MORE = added('2027-01-04', [
 {d:3,q:"Who plays Madeline?",a:"Kate Walsh",alt:[],w:["Kim Cattrall", "Ellen Pompeo", "Philippine Leroy-Beaulieu"],p:"star"},
 {d:3,q:"Who plays Marcello?",a:"Eugenio Franceschini",alt:[],w:["Lucas Bravo", "Raoul Bova", "Lucien Laviscount"],p:"star"},
 {d:3,q:"In what year did the show first come out?",a:"2020",alt:[],w:["2017", "2018", "2022"],p:"hourglass"},
-{d:3,q:"Which famous costume designer worked on the first seasons?",a:"Patricia Field",alt:[],w:["Edith Head", "Ruth E. Carter", "Sandy Powell"],p:"scissors"},
+{d:3,q:"Which famous stylist, known for bold New York looks, helped with the costumes?",a:"Patricia Field",alt:[],w:["Edith Head", "Ruth E. Carter", "Sandy Powell"],p:"scissors"},
 ]);
