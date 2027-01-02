@@ -1,6 +1,6 @@
 import { BambooMorning, StreetCourt, StudioWall } from './VoteWorlds';
 import { CafeEvening, FrostFall, GloomStorm, LabWall, YardNight } from './ClassicWorlds';
-import { ArenaNight, ConcertNight, CharmNight, CraterDay, PlayNight } from './PartyWorlds';
+import { ArenaNight, ConcertNight, CharmNight, CraterDay, PlayNight, WardRain, GardenDay } from './PartyWorlds';
 import { MetroDusk } from './MetroWorld';
 import { TrailMorning } from './SundayWorlds';
 import { LakeMorning, DinerNight, RoadNight, VaultRoom, WisteriaNight } from './LegendWorlds';
@@ -50,6 +50,8 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'metro') return <MetroDusk />;
   if (theme === 'play') return <PlayNight />;
   if (theme === 'trail') return <TrailMorning />;
+  if (theme === 'ward') return <WardRain />;
+  if (theme === 'garden') return <GardenDay />;
   if (theme === 'lagoon') return <LagoonEvening />;
   if (theme === 'voyage') return <OpenSea />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;

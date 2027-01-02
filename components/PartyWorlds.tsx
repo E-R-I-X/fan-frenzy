@@ -139,13 +139,13 @@ export function WardScene({ uid }: { uid: string }) {
         {[[18, 150, 34, 90], [56, 128, 30, 112], [402, 120, 34, 120], [440, 148, 44, 92]].map(([x, y, w, h], i) => <g key={x}><path d={`M${x} ${y}h${w}v${h}h-${w}z`} fill={i % 2 ? '#5f93bd' : '#6fa3cb'} /><path d={`M${x + 10} ${y + 18}v.1M${x + w - 10} ${y + 18}v.1M${x + 10} ${y + 40}v.1M${x + w - 10} ${y + 40}v.1`} stroke="#fff3b0" strokeWidth="8" /></g>)}
         {/* hospital */}
         <path d="M104 246v-92h76V104h120v50h76v92z" fill="#f7fbff" /><path d="M172 104h136v12H172zM98 154h82v12H98zM300 154h82v12h-82z" fill="#2fa7a0" />
-        <circle cx="240" cy="78" r="24" fill="#fff" /><path d="M234 62h12v10h10v12h-10v10h-12V84h-10V72h10z" fill="#ff5d73" strokeWidth="4" />
+        <circle cx="240" cy="78" r="24" fill="#2fa7a0" /><path d="M234 62h12v10h10v12h-10v10h-12V84h-10V72h10z" fill="#fff" strokeWidth="4" />
         {[[196, 128], [228, 128], [260, 128], [118, 178], [146, 178], [318, 178], [346, 178], [118, 208], [146, 208], [318, 208], [346, 208]].map(([x, y], i) => <path key={`${x}${y}`} d={`M${x} ${y}h20v18h-20z`} fill={i % 3 === 1 ? '#ffe08a' : '#a9dcf0'} strokeWidth="4" />)}
         <path d="M186 246v-62h108v62z" fill="#cdeef5" /><path d="M240 184v62M186 206h108" strokeWidth="4" /><path d="M168 184h144l10-22H158z" fill="#ff5d73" /><path d="M196 173h88" stroke="#fff" strokeWidth="5" />
         {/* wet street */}
         <path d="M-10 246h500v84H-10z" fill="#5b7d99" /><path d="M-10 246h500v12H-10z" fill="#dfe9ef" />
         {/* ambulance */}
-        <path d="M44 232h92v62H44z" fill="#fff" /><path d="M136 246h26l20 24v24h-46z" fill="#fff" /><path d="M142 252h17l12 16h-29z" fill="#a9dcf0" strokeWidth="4" /><path d="M44 272h138v10H44z" fill="#ff5d73" strokeWidth="4" /><path d="M84 238h10v9h9v10h-9v9H84v-9h-9v-10h9z" fill="#ff5d73" strokeWidth="3.4" /><path d="M96 232v-10h24v10z" fill="#4db8ff" />
+        <path d="M44 232h92v62H44z" fill="#fff" /><path d="M136 246h26l20 24v24h-46z" fill="#fff" /><path d="M142 252h17l12 16h-29z" fill="#a9dcf0" strokeWidth="4" /><path d="M44 272h138v10H44z" fill="#ff5d73" strokeWidth="4" /><path d="M84 238h10v9h9v10h-9v9H84v-9h-9v-10h9z" fill="#2fa7a0" strokeWidth="3.4" /><path d="M96 232v-10h24v10z" fill="#4db8ff" />
         <circle cx="72" cy="294" r="14" fill="#2a3440" /><circle cx="72" cy="294" r="5" fill="#dfe9ef" strokeWidth="3" /><circle cx="154" cy="294" r="14" fill="#2a3440" /><circle cx="154" cy="294" r="5" fill="#dfe9ef" strokeWidth="3" />
         {/* umbrella */}
         <path d="M372 296v-46" strokeWidth="5" /><path d="M334 254q4-36 38-36t38 36q-10-9-19 0-10-9-19 0-10-9-19 0-9-9-19 0z" fill="#ffd23f" /><path d="M372 296q0 9 9 7" fill="none" />
@@ -540,6 +540,41 @@ export function PlayNight() {
   );
 }
 
+export function WardRain() {
+  const block = (c: string, d: string) => (
+    <g stroke={WARD} strokeWidth="6" {...J}>
+      <path d="M6 430V150h104v280z" fill={c} /><path d="M-4 150h124v-18H-4z" fill={d} />
+      <g strokeWidth="4">{Array.from({ length: 15 }, (_, i) => <path key={i} d={`M${20 + (i % 3) * 29} ${172 + Math.floor(i / 3) * 48}h20v28h-20z`} fill={(i * 7) % 4 ? '#bfe6f5' : '#ffe08a'} />)}</g>
+    </g>
+  );
+  return (
+    <div className="ward-bg" aria-hidden="true">
+      <div className="puffs">{float(6, 90, 80, 34)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 92L120 30l90 50 100-62 130 66 110-44 120 50 110-58 130 62 100-46 90 40 100-30v50H0z" fill="#7fa6c9" stroke={WARD} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{block('#6fa3cb', '#2fa7a0')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{block('#5f93bd', '#ff5d73')}</svg>
+    </div>
+  );
+}
+
+export function GardenDay() {
+  const side = (
+    <g stroke={BALL} strokeWidth="6" {...J}>
+      <path d="M50 430V300h30v130z" fill="#d9e4f4" /><path d="M36 300h58l-8-34H44z" fill="#9fb8ff" />
+      <path d="M12 268q-22-40 14-58-10-46 39-50 49 4 39 50 36 18 14 58-53 22-106 0z" fill="#4f9f63" />
+      {[[38, 204], [88, 200], [64, 240], [30, 246], [100, 246], [64, 178]].map(([x, y], i) => <g key={i} strokeWidth="4"><circle cx={x} cy={y} r="11" fill={['#ff8fb4', '#fff', '#ffd0e2'][i % 3]} /><path d={`M${x - 4} ${y}q4-6 8 0`} fill="none" strokeWidth="3" /></g>)}
+    </g>
+  );
+  return (
+    <div className="garden-bg" aria-hidden="true">
+      <div className="puffs">{float(6, 90, 80, 34)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 60q60-46 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0v70H0z" fill="#4f9f63" stroke={BALL} strokeWidth="5" /><path d="M0 100q300-26 600-4t600-6v40H0z" fill="#8fd48a" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -573,4 +608,14 @@ export function PowerDial(props: DialProps) {
 export function MarbleDial(props: DialProps) {
   const C = ['#ff6fa0', '#ffe34d', '#58c9a8', '#8f7cf0'];
   return <Dial {...props} look={{ id: 'marble', ink: PLAY, rim: '#4db8e8', face: ['#ffffff', '#fff0d9'], trim: <>{ring(16, (i) => <><circle r="7" fill={C[i % 4]} stroke={PLAY} strokeWidth="2.2" /><path d="M-3.4 0q3-4.6 6.8 0" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" /></>)}</> }} />;
+}
+
+/** Ward theme: plasters and little hearts. */
+export function WardDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'ward', ink: WARD, rim: '#2fa7a0', face: ['#ffffff', '#e6f6fa'], trim: <>{ring(14, (i) => (i % 2 ? <path d="M0 6.5Q-9-.5-6-6q3.6-4 6 1 2.4-5 6-1 3 5.5-6 12.5z" fill="#ff5d73" stroke={WARD} strokeWidth="2.2" strokeLinejoin="round" /> : <><rect x="-4.6" y="-8.5" width="9.2" height="17" rx="4.6" fill="#ffe1b8" stroke={WARD} strokeWidth="2.2" /><path d="M-4-2.6h8M-4 2.6h8" stroke={WARD} strokeWidth="1.5" /></>))}</> }} />;
+}
+
+/** Garden theme: a ring of roses. */
+export function GardenDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'garden', ink: BALL, rim: '#7f9df0', face: ['#ffffff', '#fff0f6'], trim: <>{ring(14, (i) => <><circle r="7.4" fill={['#ff8fb4', '#ffffff', '#ffd0e2'][i % 3]} stroke={BALL} strokeWidth="2.2" /><path d="M-3.4.6q3.4-5.4 6.8 0-3.4 4.4-6.8 0" fill="none" stroke={BALL} strokeWidth="1.7" strokeLinecap="round" /></>)}</> }} />;
 }

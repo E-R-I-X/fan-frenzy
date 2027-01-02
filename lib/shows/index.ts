@@ -24,6 +24,8 @@ import { naruto } from './naruto';
 import { iCarly } from './icarly';
 import { nba } from './nba';
 import { dragonBallZ } from './dbz';
+import { bridgerton } from './bridgerton';
+import { greysAnatomy } from './greys';
 import { pokemon } from './pokemon';
 import { squidGame } from './squidgame';
 import { emilyInParis } from './emily';
@@ -51,7 +53,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...DC_QUIZZES, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, dragonBallZ, pokemon, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, squidGame, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...DC_QUIZZES, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, dragonBallZ, pokemon, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, squidGame, greysAnatomy, bridgerton, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -101,6 +103,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   'dragon-ball-z': 'dragon ball z dbz dragonball goku vegeta gohan frieza freeza cell buu piccolo saiyan kamehameha toriyama manga',
   'squid-game': 'squid game gi-hun 456 front man red light green light dalgona marbles korean kdrama k-drama netflix sang-woo thanos young-hee doll',
   pokemon: 'pokemon pokémon pikachu ash ketchum misty brock team rocket jessie james meowth charizard kanto johto horizons goh liko cartoon',
+  'greys-anatomy': 'greys anatomy grey gray hospital doctors medical meredith derek mcdreamy cristina yang izzie karev bailey seattle grace sloan shonda rhimes',
+  bridgerton: 'bridgerton netflix lady whistledown daphne simon duke anthony kate penelope colin polin benedict sophie eloise queen charlotte regency',
   wwe: 'wwe wwf wrestling wrestlemania royal rumble smackdown raw john cena undertaker roman reigns the rock cody rhodes sport',
   'kpop-demon-hunters': 'kpop k-pop demon hunters huntrix huntr x rumi mira zoey jinu saja boys golden movie film',
   merlin: 'merlin bbc arthur morgana gwen gaius uther camelot kilgharrah dragon excalibur knights colin morgan bradley james',

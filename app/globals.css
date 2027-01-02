@@ -469,6 +469,34 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --k4: #a6d8fa;
   --sprink: #173b2e;
 }
+.app[data-theme='ward'] {
+  --ink: #123049;
+  --soft: #eef8fb;
+  --mute: #48657a;
+  --card: #ffffff;
+  --hi: #b0304a;
+  --medal: #ffe08a;
+  --scene: #6fa3cb;
+  --k1: #ffaab6;
+  --k2: #ffe08a;
+  --k3: #a2e0d8;
+  --k4: #a9d0f2;
+  --sprink: #123049;
+}
+.app[data-theme='garden'] {
+  --ink: #3d2a5c;
+  --soft: #fff5fa;
+  --mute: #67557f;
+  --card: #ffffff;
+  --hi: #a8326a;
+  --medal: #ffe08a;
+  --scene: #8fc4f2;
+  --k1: #ffb5cf;
+  --k2: #ffe08a;
+  --k3: #aee0ae;
+  --k4: #b9c8ff;
+  --sprink: #3d2a5c;
+}
 .app[data-theme='diner'] {
   --ink: #26143a;
   --soft: #fdf0f7;
@@ -614,6 +642,8 @@ body:has(.app[data-theme='lake']) { background: #3a9bd1; }
 body:has(.app[data-theme='road']) { background: #3d4756; }
 body:has(.app[data-theme='wisteria']) { background: #3a2f7a; }
 body:has(.app[data-theme='diner']) { background: #a84a7c; }
+body:has(.app[data-theme='garden']) { background: #8fd48a; }
+body:has(.app[data-theme='ward']) { background: #7fa6c9; }
 body:has(.app[data-theme='trail']) { background: #58b85f; }
 body:has(.app[data-theme='play']) { background: #ffdcae; }
 body:has(.app[data-theme='metro']) { background: #26357a; }
@@ -898,7 +928,7 @@ p { margin: 0 0 12px; }
 .lake-bg { background: linear-gradient(180deg, #5bb7ea 0%, #cfeaf2 46%, #ffeec2 78%); }
 .road-bg { background: linear-gradient(180deg, #0f2f4a 0%, #1f8f6a 58%, #b9ec6a 92%); }
 .wisteria-bg { background: radial-gradient(circle at 50% 14%, rgba(255, 243, 207, 0.4) 0, transparent 34%), linear-gradient(180deg, #1f2464 0%, #6a4fb0 62%, #d98a9f 100%); }
-.charm-bg, .crater-bg, .metro-bg, .play-bg, .trail-bg, .arena-bg, .concert-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.charm-bg, .crater-bg, .metro-bg, .play-bg, .trail-bg, .ward-bg, .garden-bg, .arena-bg, .concert-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .arena-bg { background: linear-gradient(180deg, #2b1152 0%, #b3245f 58%, #ff8a3d 100%); }
 .concert-bg { background: linear-gradient(180deg, #26115c 0%, #9a2fb8 58%, #ff86c0 100%); }
 .charm-bg { background: linear-gradient(180deg, #171c52 0%, #3f63c9 62%, #ffb7a0 100%); }
@@ -906,6 +936,8 @@ p { margin: 0 0 12px; }
 .metro-bg { background: linear-gradient(180deg, #1f3f96 0%, #5a72cf 58%, #ffb27a 100%); }
 .play-bg { background: linear-gradient(180deg, #62c9de 0%, #c6f0ee 62%, #fff0d4 100%); }
 .trail-bg { background: linear-gradient(180deg, #4fb6f7 0%, #c4ecff 62%, #f0fbd2 100%); }
+.ward-bg { background: linear-gradient(180deg, #5b92c4 0%, #b9dcec 62%, #e6f4f5 100%); }
+.garden-bg { background: linear-gradient(180deg, #86bdf0 0%, #d6e6fb 60%, #ffe6f0 100%); }
 .diner-bg { background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 50%, transparent 50%) 0 0 / 60px 100%, linear-gradient(180deg, #46b9b1 0%, #7fd8cc 52%, #ff9fc0 100%); }
 .sprinkle-rain span { position: absolute; top: -30px; height: 17px !important; border-radius: 9px; background: #7b5cf0; opacity: 0.75; animation: fall linear infinite; }
 .sprinkle-rain span:nth-child(3n) { background: #ffe34d; }
@@ -930,6 +962,8 @@ p { margin: 0 0 12px; }
 .lumi.ledge.talking .mouth { transform-origin: 60px 62px; }
 .lumi.rollo.talking .mouth { transform-origin: 60px 84px; }
 .lumi.ruck.talking .mouth { transform-origin: 60px 96px; }
+.lumi.pulse.talking .mouth { transform-origin: 60px 86px; }
+.lumi.duchess.talking .mouth { transform-origin: 60px 88px; }
 .lagoon-bg, .voyage-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .lagoon-bg { background: radial-gradient(circle at 50% 12%, rgba(255, 224, 138, 0.5) 0, transparent 34%), linear-gradient(180deg, #d5467a 0%, #ff8f45 26%, #a8327c 58%, #3b1760 100%); }
 .voyage-bg { background: linear-gradient(180deg, #2fa4f0 0%, #a9e1ff 62%, #dff5ff 100%); }

@@ -7,11 +7,11 @@ const FAM: Record<string, string | undefined> = Object.fromEntries(QUIZ_LIST.map
 
 test('every quiz belongs to a welcome category', () => {
   // the Harry Potter films and DC have no welcome tile yet, so playing them doesn't steer Play now;
-  // The Body, From and Squid Game are shows for adults, so they don't either;
+  // The Body, From, Squid Game and Bridgerton are shows for adults, so they don't either;
   // the NBA, WWE and single films have no welcome tile either, and Play now never picks Game of Thrones for you;
   // Children of Blood and Bone gives away its ending, so people choose it themselves
   const noTile = new Set(['harry-potter', 'dc']);
-  for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '') && !['the-body', 'from', 'squid-game', 'children-of-blood-and-bone', 'nba', 'wwe', 'kpop-demon-hunters', 'game-of-thrones', 'prison-break', 'money-heist'].includes(q.id)) assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
+  for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '') && !['the-body', 'from', 'squid-game', 'bridgerton', 'children-of-blood-and-bone', 'nba', 'wwe', 'kpop-demon-hunters', 'game-of-thrones', 'prison-break', 'money-heist'].includes(q.id)) assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
   assert.equal(categoryOf('harry-potter-goblet-of-fire', 'harry-potter'), null);
   assert.equal(categoryOf('iron-man-2', 'marvel'), 'marvel');
   assert.equal(categoryOf('henry-danger'), 'tv');
