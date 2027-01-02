@@ -16,6 +16,7 @@ import { MARVEL_FILMS } from './marvel';
 import { HARRY_POTTER_FILMS } from './harrypotter';
 import { childrenOfBloodAndBone } from './cobab';
 import { onePiece } from './onepiece';
+import { kpopDemonHunters } from './kpop';
 import { merlin } from './merlin';
 import { naruto } from './naruto';
 import { iCarly } from './icarly';
@@ -30,6 +31,7 @@ import { moneyHeist } from './moneyheist';
 import { prisonBreak } from './prisonbreak';
 import { twoBrokeGirls } from './twobrokegirls';
 import { wednesday } from './wednesday';
+import { wwe } from './wwe';
 import { gameOfThrones } from './gameofthrones';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
@@ -44,7 +46,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, merlin, twoBrokeGirls, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -90,6 +92,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'one-piece': 'one piece onepiece luffy zoro nami sanji usopp chopper straw hat pirates anime manga wano netflix',
   'the-big-bang-theory': 'big bang theory tbbt sheldon cooper leonard penny howard raj amy bernadette bazinga sitcom science',
+  wwe: 'wwe wwf wrestling wrestlemania royal rumble smackdown raw john cena undertaker roman reigns the rock cody rhodes sport',
+  'kpop-demon-hunters': 'kpop k-pop demon hunters huntrix huntr x rumi mira zoey jinu saja boys golden movie film',
   merlin: 'merlin bbc arthur morgana gwen gaius uther camelot kilgharrah dragon excalibur knights colin morgan bradley james',
   '2-broke-girls': 'two broke girls 2 broke girls max caroline han oleg earl sophie cupcakes diner williamsburg kat dennings beth behrs sitcom',
   'demon-slayer': 'demon slayer kimetsu no yaiba tanjiro nezuko zenitsu inosuke hashira rengoku giyu muzan mugen train infinity castle anime manga',

@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { BEA } from './host';
 import { THE_BODY_QUESTIONS } from './questions';
+import { THEBODY_MORE } from './more';
 
 export const theBody: ShowConfig = {
   id: 'the-body',
@@ -8,7 +9,7 @@ export const theBody: ShowConfig = {
   kind: 'TV series',
   place: 'the dance team, the secrets and one Halloween night',
   theme: 'candle',
-  questions: THE_BODY_QUESTIONS,
+  questions: [...THE_BODY_QUESTIONS, ...THEBODY_MORE],
   host: BEA,
   ranks: [
     { title: 'Captain', line: 'You could lead this team. Not a step out of place.' },

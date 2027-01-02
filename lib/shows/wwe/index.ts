@@ -1,0 +1,46 @@
+import type { ShowConfig } from '../../types';
+import { DINGER } from './host';
+import { WWE_QUESTIONS } from './questions';
+
+export const wwe: ShowConfig = {
+  id: 'wwe',
+  name: 'WWE',
+  kind: 'Wrestling',
+  place: "the ring, the big shows and the superstars",
+  theme: 'arena',
+  questions: WWE_QUESTIONS,
+  host: DINGER,
+  ranks: [
+    { title: "Undisputed Champion", line: "The belt is yours. The whole arena is on its feet." },
+    { title: "Main Eventer", line: "One move from the title. Ring the bell again!" },
+    { title: "Rising Star", line: "The crowd knows your name now. Go again!" },
+    { title: "New Signing", line: "Every legend started on the small shows. Try again!" },
+  ],
+  medals: ["medal", "bigcup", "star"],
+  pronounce: {
+    "Yokozuna": "Yoh-koh-zoo-nuh",
+    "André": "On-dray",
+    "Nakamura": "Nah-kah-moo-rah",
+    "Shinsuke": "Shin-skay",
+    "Asuka": "Ah-skuh",
+    "Iyo": "Ee-yoh",
+    "Sikoa": "See-koh-uh",
+    "Uso": "Oo-soh",
+    "Usos": "Oo-sohz",
+    "Bálor": "Bal-or",
+    "Gunther": "Goon-ter",
+    "Batista": "Buh-tees-tuh",
+    "Sammartino": "Sam-ar-tee-noh",
+    "Zayn": "Zayn",
+    "Guerrero": "Geh-rair-oh",
+    "Jannetty": "Juh-net-ee",
+    "Metalingus": "Met-uh-ling-gus",
+    "Motörhead": "Moh-ter-hed",
+    "DiBiase": "Dee-bee-ah-see",
+    "Koloff": "Koh-loff",
+    "Tozawa": "Toh-zah-wah",
+    "Chyna": "Chy-nuh",
+    "Sheamus": "Shay-mus",
+    "Rhea": "Ray-uh",
+  },
+};

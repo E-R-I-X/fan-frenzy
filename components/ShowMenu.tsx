@@ -179,6 +179,8 @@ export default function ShowMenu({
             <p className="lede">
               {/^(Football|Basketball)/.test(show.kind)
                 ? `Questions on ${show.place}, checked against the record books.`
+                : show.kind === 'Wrestling'
+                  ? `Questions from ${show.place}.`
                 : hasCast(show)
                   ? `Questions from ${show.place}, about the story and the cast.`
                   : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}

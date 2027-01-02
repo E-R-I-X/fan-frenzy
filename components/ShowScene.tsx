@@ -3,6 +3,7 @@ import { ArcadeScene, CastleScene, CosmicScene, DreamScene, HeroScene, LairScene
 import ScrollScene from './ScrollScene';
 import { BambooScene, CourtScene, WebcamScene } from './VoteWorlds';
 import { CafeScene, FrostScene, GloomScene, LabScene, YardScene } from './ClassicWorlds';
+import { ArenaScene, EncoreScene } from './PartyWorlds';
 import { CamperScene, LakeScene, DinerScene, VaultScene, WisteriaScene } from './LegendWorlds';
 import { LagoonScene, VoyageScene } from './SeaWorlds';
 import SeaScene from './SeaScene';
@@ -69,6 +70,10 @@ export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId
       return <WisteriaScene uid={uid} />;
     case 'diner':
       return <DinerScene uid={uid} />;
+    case 'arena':
+      return <ArenaScene uid={uid} />;
+    case 'concert':
+      return <EncoreScene uid={uid} />;
     case 'lagoon':
       return <LagoonScene uid={uid} />;
     case 'voyage':

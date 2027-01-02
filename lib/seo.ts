@@ -27,13 +27,14 @@ export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'
   const family = show.kind.startsWith('Marvel movie') ? 'Marvel' : show.kind.startsWith('Harry Potter movie') ? 'Harry Potter' : 'Barbie';
   const play = football
     ? "Take today's football daily, play solo or battle a friend live."
-    : film
+    : film && show.family
     ? `Take today's ${family} daily, play solo or battle a friend live.`
     : hasDaily(show)
     ? "Take today's daily challenge, play solo or battle a friend live."
     : 'Play solo, mix it with other quizzes or battle a friend live.';
   const nations = show.kind.endsWith('Nations');
-  const from = film ? 'all from the film' : book ? 'all from the book' : hasCast(show) ? 'on the story and the cast' : 'all from the show';
+  const wrestling = show.kind === 'Wrestling';
+  const from = wrestling ? 'on the matches, moves and champions' : film ? 'all from the film' : book ? 'all from the book' : hasCast(show) ? 'on the story and the cast' : 'all from the show';
   const tries = nations
     ? [
         `Free ${show.name} quiz on ${show.place}: finals, goals and records. ${play}`,
