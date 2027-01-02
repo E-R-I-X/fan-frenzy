@@ -169,7 +169,7 @@ export const THRONES_QUESTIONS: Question[] = [
 {d:2,q:"What is the proper answer to \"valar morghulis\"?",a:"Valar dohaeris",alt:[],w:["Valar dracarys", "Not today", "Dracarys"],p:"scroll"},
 {d:2,q:"What does \"valar dohaeris\" mean?",a:"All men must serve",alt:[],w:["All men must sleep", "All men are kings", "The night is long"],p:"scroll"},
 /* ---- Expert ---- */
-{d:3,q:"Who smiths Ned's sword Ice into two new swords?",a:"Tobho Mott",alt:["tobho", "mott"],w:["Gendry", "Mikken", "Qyburn"],p:"hammer"},
+{d:3,q:"Who has Ned's great sword melted down and made into two new ones?",a:"Tywin Lannister",alt:["tywin"],w:["Joffrey Baratheon", "Roose Bolton", "Stannis Baratheon"],p:"hammer"},
 {d:3,q:"What name does Joffrey give his new sword at his wedding?",a:"Widow's Wail",alt:["widows wail"],w:["Hearteater", "Lion's Tooth", "Oathkeeper"],p:"sword"},
 {d:3,q:"What is the name of the Tarly family's sword that Sam takes?",a:"Heartsbane",alt:[],w:["Longclaw", "Dawn", "Lightbringer"],p:"sword"},
 {d:3,q:"Whose famous sword was called Dawn?",a:"Arthur Dayne",alt:["ser arthur dayne", "dayne"],w:["Barristan Selmy", "Gerold Hightower", "Rhaegar Targaryen"],p:"sword"},

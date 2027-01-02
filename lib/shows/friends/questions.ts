@@ -184,7 +184,7 @@ export const FRIENDS_QUESTIONS: Question[] = [
 {d:3,q:"What is the trophy called the Geller Cup made from?",a:"A troll doll on a piece of wood",alt:["a troll doll", "troll doll", "a troll"],w:["A golden turkey", "A silver cup", "A football boot"],p:"trophy",t:0},
 {d:3,q:"What kind of car does Monica's dad give her?",a:"A Porsche",alt:["porsche"],w:["A Ferrari", "A Mini", "A Jeep"],p:"car"},
 {d:3,q:"Why does Monica's dad give her his car?",a:"Her childhood boxes got ruined",alt:["her boxes got wet", "he ruined her boxes", "her boxes were flooded"],w:["She passed a test", "It was her birthday", "He bought a new one"],p:"car",t:0},
-{d:3,q:"What does Ross call his own martial art?",a:"Unagi",alt:[],w:["Karate-saurus", "Zanshin", "Sushi"],p:"gloves"},
+{d:3,q:"What does Ross call being totally aware of danger around him?",a:"Unagi",alt:[],w:["Karate-saurus", "Kimono", "Sushi"],p:"gloves"},
 {d:3,q:"What is unagi really, as Rachel and Phoebe point out?",a:"A kind of sushi",alt:["eel", "sushi", "freshwater eel"],w:["A Japanese hat", "A dance", "A flower"],p:"gloves"},
 {d:3,q:"Where do the friends go when Ross gives a big speech about dinosaurs?",a:"Barbados",alt:[],w:["Hawaii", "Jamaica", "Mexico"],p:"globe"},
 {d:3,q:"What is the name of the student Ross dates?",a:"Elizabeth",alt:["elizabeth stevens"],w:["Mona", "Julie", "Cassie"],p:"book"},

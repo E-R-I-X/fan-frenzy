@@ -68,7 +68,7 @@ export const MORE: Record<string, Question[]> = {
 {d:2,q:"In Prisoner of Azkaban, who gives Harry the Marauder's Map?",a:"Fred and George",alt:["george and fred", "the twins", "the weasley twins"],w:["Ron and Ginny", "Lupin and Snape", "Neville and Dean"],p:"map",t:0},
 {d:2,q:"In Prisoner of Azkaban, what does Harry's Boggart turn into in class?",a:"A Dementor",alt:["dementor"],w:["Voldemort", "Snape", "A wolf"],p:"cloud"},
 {d:2,q:"In Prisoner of Azkaban, who rides away on Buckbeak at the end?",a:"Sirius",alt:["sirius black"],w:["Lupin", "Hagrid", "Peter"],p:"feather"},
-{d:3,q:"In Prisoner of Azkaban, whose head hangs and talks in the Knight Bus?",a:"A shrunken head",alt:["shrunken head", "the shrunken head"],w:["A ghost's", "A goblin's", "A house-elf's"],p:"mask"},
+{d:3,q:"In Prisoner of Azkaban, what hangs at the front of the Knight Bus and talks?",a:"A shrunken head",alt:["shrunken head", "the shrunken head"],w:["A stuffed owl", "A rubber chicken", "A silver bell"],p:"mask"},
 {d:3,q:"In Prisoner of Azkaban, which of the map's makers was called Prongs?",a:"James Potter",alt:["harrys dad", "harrys father", "james"],w:["Sirius Black", "Remus Lupin", "Peter Pettigrew"],p:"map"},
   ]),
   'harry-potter-goblet-of-fire': added('2027-01-04', [

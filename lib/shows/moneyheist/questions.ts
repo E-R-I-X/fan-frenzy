@@ -56,7 +56,7 @@ export const MONEY_HEIST_QUESTIONS: Question[] = [
 {d:1,q:"What falls from the sky over Madrid in Part 3?",a:"Money",alt:["banknotes", "cash"],w:["Snow", "Flowers", "Masks"],p:"coins"},
 {d:1,q:"Who does Raquel fall in love with?",a:"The Professor",alt:["professor", "sergio", "salva"],w:["Berlin", "Ángel", "Denver"],p:"heart"},
 {d:1,q:"Who is captured by the police, so the gang comes back together in Part 3?",a:"Rio",alt:["anibal cortes"],w:["Tokyo", "Denver", "Helsinki"],p:"phone"},
-{d:1,q:"Which country's money does the gang print?",a:"Spain's",alt:["spain"],w:["Japan's", "Brazil's", "England's"],p:"coins"},
+{d:1,q:"What do the robbers' red overalls have to cover their heads?",a:"A hood",alt:["hood", "hoods"],w:["A crown", "A helmet", "A scarf"],p:"mask"},
 {d:1,q:"What kind of money does the gang print?",a:"Euros",alt:["euro"],w:["Dollars", "Pounds", "Pesos"],p:"coins"},
 {d:1,q:"Who is the calm, big man with a beard who is very close to Nairobi?",a:"Helsinki",alt:["mirko dragic"],w:["Denver", "Rio", "Moscow"],p:"heart"},
 {d:1,q:"Which gang member with a city name from America joins with his father?",a:"Denver",alt:["daniel ramos"],w:["Rio", "Oslo", "Helsinki"],p:"heart"},
