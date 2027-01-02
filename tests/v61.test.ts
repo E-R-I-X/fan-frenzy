@@ -19,7 +19,7 @@ test('each quiz has its own world, host, daily and search words', () => {
     assert.ok(show.questions.length >= 240 && hasDaily(show), `${show.name} has a daily`);
   }
   assert.notEqual(sofa.host.voice, realm.host.voice);
-  assert.ok(realm.spoilers, 'Game of Thrones warns about spoilers');
+  assert.ok(!realm.spoilers, 'a show that finished years ago needs no spoiler warning');
 });
 
 test('no question gives its own answer away', () => {

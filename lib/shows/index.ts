@@ -22,6 +22,8 @@ import { nba } from './nba';
 import { emilyInParis } from './emily';
 import { fromShow } from './from';
 import { friends } from './friends';
+import { moneyHeist } from './moneyheist';
+import { prisonBreak } from './prisonbreak';
 import { gameOfThrones } from './gameofthrones';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
@@ -36,7 +38,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, iCarly, nba, friends, gameOfThrones, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -81,6 +83,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   'emily-in-paris': 'emily in paris netflix emily cooper gabriel mindy sylvie camille alfie marcello savoir agence grateau rome fashion',
   from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'one-piece': 'one piece onepiece luffy zoro nami sanji usopp chopper straw hat pirates anime manga wano netflix',
+  'prison-break': 'prison break michael scofield lincoln burrows fox river sona t-bag sucre escape tattoo',
+  'money-heist': 'money heist la casa de papel professor tokyo berlin nairobi denver rio dali mask bella ciao spanish netflix',
   friends: 'friends ross rachel monica chandler joey phoebe central perk new york sitcom classic',
   'game-of-thrones': 'got game of thrones westeros stark lannister targaryen jon snow daenerys arya tyrion dragons winterfell hbo',
   naruto: 'naruto shippuden uzumaki sasuke sakura kakashi itachi hokage hidden leaf konoha ninja akatsuki gaara anime manga',

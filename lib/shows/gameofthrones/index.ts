@@ -41,5 +41,4 @@ export const gameOfThrones: ShowConfig = {
     "Petyr": "Pee-ter",
     "Baelish": "Bay-lish",
   },
-  spoilers: true,
 };

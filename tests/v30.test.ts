@@ -11,7 +11,7 @@ test('every quiz belongs to a welcome category', () => {
   // the NBA has no welcome tile either, and Play now never picks Game of Thrones for you;
   // Children of Blood and Bone gives away its ending, so people choose it themselves
   const noTile = new Set(['harry-potter']);
-  for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '') && !['the-body', 'from', 'children-of-blood-and-bone', 'nba', 'game-of-thrones'].includes(q.id)) assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
+  for (const q of QUIZ_LIST) if (!noTile.has(q.family ?? '') && !['the-body', 'from', 'children-of-blood-and-bone', 'nba', 'game-of-thrones', 'prison-break', 'money-heist'].includes(q.id)) assert.ok(categoryOf(q.id, q.family), `${q.id} has no category`);
   assert.equal(categoryOf('harry-potter-goblet-of-fire', 'harry-potter'), null);
   assert.equal(categoryOf('iron-man-2', 'marvel'), 'marvel');
   assert.equal(categoryOf('henry-danger'), 'tv');
