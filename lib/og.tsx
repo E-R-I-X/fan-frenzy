@@ -45,6 +45,8 @@ const COLOURS: Record<ThemeId | 'hub', { bg: string; ink: string }> = {
   trail: { bg: '#58c0ff', ink: '#173b2e' },
   ward: { bg: '#6fa3cb', ink: '#123049' },
   garden: { bg: '#8fc4f2', ink: '#3d2a5c' },
+  station: { bg: '#3fa9e0', ink: '#1f2a44' },
+  silly: { bg: '#5fc8ff', ink: '#2b2352' },
   bamboo: { bg: '#7fd6d0', ink: '#1d2a33' },
   webcam: { bg: '#7a3ff0', ink: '#26104a' },
   court: { bg: '#f58aa0', ink: '#2a1630' },

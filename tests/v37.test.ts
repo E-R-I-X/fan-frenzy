@@ -10,7 +10,7 @@ import { groupOf, SEARCH_WORDS, SHOWS } from '../lib/shows';
 const cards: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '', family: s.family?.id }));
 
 test('Cartoons on the welcome screen are animated shows; the live-action Nickelodeon shows are TV', () => {
-  assert.deepEqual(INTRO_QUIZZES.cartoons, ['spongebob', 'avatar', 'teen-titans-go', 'ben-10', 'miraculous']);
+  assert.deepEqual(INTRO_QUIZZES.cartoons, ['spongebob', 'avatar', 'teen-titans-go', 'ben-10', 'miraculous', 'the-amazing-world-of-gumball']);
   for (const id of ['the-thundermans', 'henry-danger', 'victorious', 'game-shakers', 'sam-and-cat', 'stranger-things']) assert.equal(categoryOf(id), 'tv', id);
   const known = new Set(SHOWS.map((s) => s.id));
   for (const list of Object.values(INTRO_QUIZZES)) for (const id of list) assert.ok(known.has(id), id);

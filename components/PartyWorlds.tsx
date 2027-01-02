@@ -575,6 +575,42 @@ export function GardenDay() {
   );
 }
 
+export function StationDay() {
+  const block = (c: string) => (
+    <g stroke={BEAT} strokeWidth="6" {...J}>
+      <path d="M8 430V164h102v266z" fill={c} /><path d="M-2 164h122v-20H-2z" fill="#f1d3a8" />
+      <path d="M70 144v-26M92 144v-26" strokeWidth="5" /><path d="M58 118V82h46v36z" fill="#b9793f" /><path d="M52 84l29-24 29 24z" fill="#8a5233" />
+      <g strokeWidth="4">{Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${24 + (i % 2) * 44} ${186 + Math.floor(i / 2) * 48}h26v30h-26z`} fill={(i * 7) % 3 ? '#a9dcf0' : '#ffe08a'} />)}</g>
+    </g>
+  );
+  return (
+    <div className="station-bg" aria-hidden="true">
+      <div className="puffs">{float(6, 90, 80, 34)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 96V58h70V34h60v40h80V22h70v44h90V40h60v34h80V18h70v50h90V44h70v30h80V26h70v46h90V38h70v30h80V30h70v66z" fill="#8fb6d8" stroke={BEAT} strokeWidth="5" /><path d="M0 92h1200v40H0z" fill="#5a6478" stroke={BEAT} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{block('#c4593f')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{block('#a8503f')}</svg>
+    </div>
+  );
+}
+
+export function SillyDay() {
+  const side = (c: string, r: string) => (
+    <g stroke={TOWN} strokeWidth="6" {...J}>
+      <path d="M18 430L4 214l112-10 2 226z" fill={c} /><path d="M-12 220l72-76 74 62z" fill={r} /><path d="M80 158v-40h22v58" fill="#c9b8ff" /><path d="M90 104q-12-12 2-22t2-20" fill="none" />
+      <circle cx="38" cy="258" r="13" fill="#fff" /><circle cx="84" cy="252" r="17" fill="#fff" /><circle cx="40" cy="260" r="4" fill={TOWN} /><circle cx="81" cy="254" r="5" fill={TOWN} /><path d="M36 296q26 22 54-4-2 34-28 34-24 0-26-30z" fill="#ff6a4d" />
+      <path d="M44 430v-58q18-22 36 0v58z" fill="#ffe34d" />
+    </g>
+  );
+  return (
+    <div className="silly-bg" aria-hidden="true">
+      <div className="puffs">{float(6, 90, 80, 34)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 60q150-56 300-10t300-10 300 10 300-14v94H0z" fill="#6fd07a" stroke={TOWN} strokeWidth="5" /><path d="M0 102q300-24 600-4t600-6v40H0z" fill="#c9b8ff" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side('#ff8fb4', '#8f6cf0')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side('#5fe0c8', '#ff7d4d')}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -618,4 +654,16 @@ export function WardDial(props: DialProps) {
 /** Garden theme: a ring of roses. */
 export function GardenDial(props: DialProps) {
   return <Dial {...props} look={{ id: 'garden', ink: BALL, rim: '#7f9df0', face: ['#ffffff', '#fff0f6'], trim: <>{ring(14, (i) => <><circle r="7.4" fill={['#ff8fb4', '#ffffff', '#ffd0e2'][i % 3]} stroke={BALL} strokeWidth="2.2" /><path d="M-3.4.6q3.4-5.4 6.8 0-3.4 4.4-6.8 0" fill="none" stroke={BALL} strokeWidth="1.7" strokeLinecap="round" /></>)}</> }} />;
+}
+
+/** Station theme: an iced doughnut, sprinkles and all. */
+export function IcingDial(props: DialProps) {
+  const C = ['#ffe34d', '#7df0e4', '#ffffff', '#7fb8ff'];
+  return <Dial {...props} look={{ id: 'icing', ink: BEAT, rim: '#ff8fc0', face: ['#ffffff', '#fff0df'], trim: <>{ring(18, (i) => <rect x="-3.2" y="-7" width="6.4" height="14" rx="3.2" fill={C[i % 4]} stroke={BEAT} strokeWidth="2" transform={`rotate(${((i * 67) % 120) - 60})`} />)}</> }} />;
+}
+
+/** Silly theme: shapes that don't match. */
+export function OddDial(props: DialProps) {
+  const C = ['#ff7d4d', '#ffe34d', '#ff8fb4', '#5fe0c8'];
+  return <Dial {...props} look={{ id: 'odd', ink: TOWN, rim: '#8f6cf0', face: ['#ffffff', '#f1ffdf'], trim: <>{ring(16, (i) => <path d={['M0-8.5L7.5 6h-15z', 'M-6-6H6V6H-6z', 'M0-7.5A7.5 7.5 0 1 1-.1-7.5z', 'M-8 0Q-4-9 0 0T8 0Q4 9 0 2T-8 0z'][i % 4]} fill={C[(i * 3) % 4]} stroke={TOWN} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
 }
