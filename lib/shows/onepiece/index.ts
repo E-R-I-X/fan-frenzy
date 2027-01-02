@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { PINCH } from './host';
 import { ONE_PIECE_QUESTIONS } from './questions';
+import { ONEPIECE_MORE } from './more';
 
 export const onePiece: ShowConfig = {
   id: 'one-piece',
@@ -8,7 +9,7 @@ export const onePiece: ShowConfig = {
   kind: 'Anime',
   place: 'the Grand Line',
   theme: 'voyage',
-  questions: ONE_PIECE_QUESTIONS,
+  questions: [...ONE_PIECE_QUESTIONS, ...ONEPIECE_MORE],
   host: PINCH,
   ranks: [
     { title: 'Captain', line: 'The whole sea knows your name.' },

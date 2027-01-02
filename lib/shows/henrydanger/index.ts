@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { GADGET } from './host';
 import { HENRY_DANGER_S1, HENRY_DANGER_S2, HENRY_DANGER_S3, HENRY_DANGER_S5 } from './episodes';
 import { HENRY_DANGER_QUESTIONS } from './questions';
+import { HENRYDANGER_MORE } from './more';
 
 export const henryDanger: ShowConfig = {
   id: 'henry-danger',
@@ -9,7 +10,7 @@ export const henryDanger: ShowConfig = {
   kind: 'TV series',
   place: 'Swellview',
   theme: 'lair',
-  questions: [...HENRY_DANGER_QUESTIONS, ...HENRY_DANGER_S1, ...HENRY_DANGER_S2, ...HENRY_DANGER_S3, ...HENRY_DANGER_S5],
+  questions: [...HENRY_DANGER_QUESTIONS, ...HENRY_DANGER_S1, ...HENRY_DANGER_S2, ...HENRY_DANGER_S3, ...HENRY_DANGER_S5, ...HENRYDANGER_MORE],
   host: GADGET,
   ranks: [
     { title: 'Captain', line: 'Indestructible knowledge. Swellview salutes you.' },

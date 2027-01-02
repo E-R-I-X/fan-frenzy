@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { PEP } from './host';
 import { TITANS_GO_QUESTIONS } from './questions';
+import { TITANSGO_MORE } from './more';
 
 export const teenTitansGo: ShowConfig = {
   id: 'teen-titans-go',
@@ -8,7 +9,7 @@ export const teenTitansGo: ShowConfig = {
   kind: 'Cartoon',
   place: 'Titans Tower',
   theme: 'pizza',
-  questions: TITANS_GO_QUESTIONS,
+  questions: [...TITANS_GO_QUESTIONS, ...TITANSGO_MORE],
   host: PEP,
   ranks: [
     { title: 'Team Leader', line: 'The tower is yours. Boss the others around.' },

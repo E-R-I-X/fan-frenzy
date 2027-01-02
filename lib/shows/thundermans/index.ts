@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { ZAP } from './host';
 import { THUNDERMANS_S1, THUNDERMANS_S2, THUNDERMANS_S3, THUNDERMANS_S4 } from './episodes';
 import { THUNDERMANS_QUESTIONS } from './questions';
+import { THUNDERMANS_MORE } from './more';
 
 export const thundermans: ShowConfig = {
   id: 'the-thundermans',
@@ -9,7 +10,7 @@ export const thundermans: ShowConfig = {
   kind: 'TV series',
   place: 'Hiddenville',
   theme: 'hero',
-  questions: [...THUNDERMANS_QUESTIONS, ...THUNDERMANS_S1, ...THUNDERMANS_S2, ...THUNDERMANS_S3, ...THUNDERMANS_S4],
+  questions: [...THUNDERMANS_QUESTIONS, ...THUNDERMANS_S1, ...THUNDERMANS_S2, ...THUNDERMANS_S3, ...THUNDERMANS_S4, ...THUNDERMANS_MORE],
   host: ZAP,
   ranks: [
     { title: 'Superhero', line: 'Hero League material. The city is safe.' },

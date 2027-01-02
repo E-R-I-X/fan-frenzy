@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { EMBER } from './host';
 import { AVATAR_QUESTIONS } from './questions';
 import { AVATAR_BOOK1, AVATAR_BOOK2, AVATAR_BOOK3 } from './episodes';
+import { AVATAR_MORE } from './more';
 
 export const avatar: ShowConfig = {
   id: 'avatar',
@@ -9,7 +10,7 @@ export const avatar: ShowConfig = {
   kind: 'Cartoon',
   place: 'the Four Nations',
   theme: 'scroll',
-  questions: [...AVATAR_QUESTIONS, ...AVATAR_BOOK1, ...AVATAR_BOOK2, ...AVATAR_BOOK3],
+  questions: [...AVATAR_QUESTIONS, ...AVATAR_BOOK1, ...AVATAR_BOOK2, ...AVATAR_BOOK3, ...AVATAR_MORE],
   host: EMBER,
   ranks: [
     { title: 'Grandmaster', line: 'All four nations bow to your knowledge.' },

@@ -13,6 +13,11 @@ export function quizTitle(show: Pick<ShowConfig, 'name'>): string {
   return `${show.name} Quiz: Free Trivia Questions`;
 }
 
+/** Whether a quiz also asks about the actors and the people who made the show, not only the story. */
+export function hasCast(show: Pick<ShowConfig, 'questions'>): boolean {
+  return show.questions.some((q) => /^Who (plays|is the (English |Japanese )?voice|is \S+ (English|Japanese) voice)\b/.test(q.q));
+}
+
 /** One sentence per quiz, 140 to 160 characters, that mentions the daily challenge if the quiz has one. */
 export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind' | 'family' | 'questions'>): string {
   const football = show.kind.startsWith('Football');
@@ -28,6 +33,7 @@ export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'
     ? "Take today's daily challenge, play solo or battle a friend live."
     : 'Play solo, mix it with other quizzes or battle a friend live.';
   const nations = show.kind.endsWith('Nations');
+  const from = film ? 'all from the film' : book ? 'all from the book' : hasCast(show) ? 'on the story and the cast' : 'all from the show';
   const tries = nations
     ? [
         `Free ${show.name} quiz on ${show.place}: finals, goals and records. ${play}`,
@@ -50,7 +56,7 @@ export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'
         `Free ${show.name} quiz with questions from ${show.place}, easy to expert. ${play}`,
         `Free ${show.name} quiz with questions from ${show.place}, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz with questions from ${show.place}. ${play}`,
-        `Free ${show.name} quiz, easy to expert, all from the ${film ? 'film' : book ? 'book' : 'show'}. ${play} No sign-up.`,
+        `Free ${show.name} quiz, easy to expert, ${from}. ${play} No sign-up.`,
         `Free ${show.name} quiz, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz. ${play}`,
       ];

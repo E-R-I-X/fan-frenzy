@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { COLETTE } from './host';
 import { EMILY_QUESTIONS } from './questions';
+import { EMILY_MORE } from './more';
 
 export const emilyInParis: ShowConfig = {
   id: 'emily-in-paris',
@@ -8,7 +9,7 @@ export const emilyInParis: ShowConfig = {
   kind: 'TV series',
   place: 'Agence Grateau',
   theme: 'bistro',
-  questions: EMILY_QUESTIONS,
+  questions: [...EMILY_QUESTIONS, ...EMILY_MORE],
   host: COLETTE,
   ranks: [
     { title: 'Toast of Paris', line: 'The whole city knows your name. Magnifique!' },

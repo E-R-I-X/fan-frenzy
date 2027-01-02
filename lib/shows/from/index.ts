@@ -1,6 +1,7 @@
 import type { ShowConfig } from '../../types';
 import { WICK } from './host';
 import { FROM_QUESTIONS } from './questions';
+import { FROM_MORE } from './more';
 
 export const fromShow: ShowConfig = {
   id: 'from',
@@ -8,7 +9,7 @@ export const fromShow: ShowConfig = {
   kind: 'TV series',
   place: 'Colony House',
   theme: 'lantern',
-  questions: FROM_QUESTIONS,
+  questions: [...FROM_QUESTIONS, ...FROM_MORE],
   host: WICK,
   ranks: [
     { title: 'Sheriff', line: 'The town trusts you. Keep the lights on.' },

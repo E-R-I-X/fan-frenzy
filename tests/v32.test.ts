@@ -10,7 +10,7 @@ test('every Harry Potter film has its own quiz in one family', () => {
   const films = familyOf('harry-potter');
   assert.equal(films.length, 8);
   for (const f of films) {
-    assert.equal(f.questions.length, 40, f.id);
+    assert.ok(f.questions.length >= 40, f.id);
     assert.equal(f.theme, 'castle');
     assert.equal(f.host.name, 'Quill');
     assert.ok(hasDaily(f) && dailyHome(f) === 'harry-potter', f.id);

@@ -21,6 +21,7 @@ import { getSettings, updateSettings, useSettings } from '@/lib/settings';
 import { canListen, say, voiceKind, type VoiceKind } from '@/lib/speech';
 import { load } from '@/lib/storage';
 import { onlineReady } from '@/lib/supabase';
+import { hasCast } from '@/lib/seo';
 import type { Mode, RoundResult, ShowConfig } from '@/lib/types';
 import type { DailyInvite } from './ShowApp';
 
@@ -178,7 +179,9 @@ export default function ShowMenu({
             <p className="lede">
               {/^(Football|Basketball)/.test(show.kind)
                 ? `Questions on ${show.place}, checked against the record books.`
-                : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
+                : hasCast(show)
+                  ? `Questions from ${show.place}, about the story and the cast.`
+                  : `Questions from ${show.place}, all from the ${filmOrShow(show)} itself.`}{' '}
               Each round starts easy and ends at expert.
             </p>
             {show.spoilers ? (

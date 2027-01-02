@@ -11,6 +11,7 @@ import { ORDER_OF_THE_PHOENIX } from './films/orderofthephoenix';
 import { HALF_BLOOD_PRINCE } from './films/halfbloodprince';
 import { DEATHLY_HALLOWS_1 } from './films/deathlyhallows1';
 import { DEATHLY_HALLOWS_2 } from './films/deathlyhallows2';
+import { MORE } from './more';
 
 /** In release order. `place` finishes "Questions from ___", so it should say what the film is about. */
 const FILMS: { id: string; name: string; year: number; place: string; questions: Question[] }[] = [
@@ -123,7 +124,7 @@ export const HARRY_POTTER_FILMS: ShowConfig[] = FILMS.map((f) => ({
   place: f.place,
   theme: 'castle',
   family: { id: 'harry-potter', name: 'Harry Potter' },
-  questions: f.questions,
+  questions: [...f.questions, ...(MORE[f.id] ?? [])],
   host: QUILL,
   ranks: RANKS,
   medals: ['trophy', 'wand', 'star'],
