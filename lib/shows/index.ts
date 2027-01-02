@@ -21,7 +21,9 @@ import { iCarly } from './icarly';
 import { nba } from './nba';
 import { emilyInParis } from './emily';
 import { fromShow } from './from';
+import { ben10 } from './ben10';
 import { bigBangTheory } from './bigbang';
+import { demonSlayer } from './demonslayer';
 import { friends } from './friends';
 import { moneyHeist } from './moneyheist';
 import { prisonBreak } from './prisonbreak';
@@ -40,7 +42,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -86,6 +88,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'one-piece': 'one piece onepiece luffy zoro nami sanji usopp chopper straw hat pirates anime manga wano netflix',
   'the-big-bang-theory': 'big bang theory tbbt sheldon cooper leonard penny howard raj amy bernadette bazinga sitcom science',
+  'demon-slayer': 'demon slayer kimetsu no yaiba tanjiro nezuko zenitsu inosuke hashira rengoku giyu muzan mugen train infinity castle anime manga',
+  'ben-10': 'ben 10 ben ten omnitrix gwen kevin max vilgax heatblast four arms xlr8 alien force ultimate alien omniverse cartoon network',
   wednesday: 'wednesday addams family nevermore enid thing tyler hyde jenna ortega tim burton netflix',
   'prison-break': 'prison break michael scofield lincoln burrows fox river sona t-bag sucre escape tattoo',
   'money-heist': 'money heist la casa de papel professor tokyo berlin nairobi denver rio dali mask bella ciao spanish netflix',
