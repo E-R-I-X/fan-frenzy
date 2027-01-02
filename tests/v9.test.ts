@@ -18,7 +18,7 @@ test('a quiz in a family keeps a third of every difficulty for the shared daily'
   }
 });
 
-test("the coming dailies' questions never turn up in solo, survival, mixed rounds or battles", () => {
+test('daily questions never turn up in solo, survival, mixed rounds or battles', () => {
   for (const show of SHOWS) {
     const set = keptForDaily(show.questions);
     for (const n of ROUND_LENGTHS)
@@ -38,19 +38,23 @@ test("the coming dailies' questions never turn up in solo, survival, mixed round
 
 const dayOf = (n: number) => new Date(n * 86400000).toISOString().slice(0, 10);
 
-test('a daily question only comes back when every other one at its difficulty has had a turn', () => {
-  for (const show of SHOWS.filter((s) => s.questions.length >= DAILY_MIN)) {
+const own = SHOWS.filter((s) => s.questions.length >= DAILY_MIN);
+
+test('a daily only uses its own half, and a question comes back when every other one has had a turn', () => {
+  for (const show of own) {
+    const kept = keptForDaily(show.questions);
     const last = new Map<number, number>();
     for (let n = DAILY_TURNS; n < DAILY_TURNS + 100; n++) {
       const { ids, opts } = dailyRound(show.id, show.questions, dayOf(n));
       assert.equal(new Set(ids).size, 10);
-      assert.deepEqual(ids.map((i) => show.questions[i].d), [1, 1, 1, 1, 2, 2, 2, 3, 3, 3]);
+      assert.deepEqual(ids.map((i) => show.questions[i].d), [1, 1, 1, 2, 2, 2, 2, 3, 3, 3]);
       ids.forEach((i, j) => {
+        assert.ok(kept.has(i), `${show.id} daily uses a normal-play question`);
         assert.ok(opts[j].includes(show.questions[i].a));
         const d = show.questions[i].d;
-        const level = show.questions.filter((q) => q.d === d).length;
-        const gap = Math.floor(level / (d === 1 ? 4 : 3));
-        assert.ok(gap >= 14, `${show.id} level ${d} only lasts ${gap} days`);
+        const level = [...kept].filter((x) => show.questions[x].d === d).length;
+        const gap = Math.floor(level / (d === 2 ? 4 : 3));
+        assert.ok(gap >= 7, `${show.id} level ${d} only lasts ${gap} days`);
         if (last.has(i)) assert.ok(n - last.get(i)! >= gap, `${show.id}: back after ${n - last.get(i)!} days`);
         last.set(i, n);
       });
@@ -58,25 +62,24 @@ test('a daily question only comes back when every other one at its difficulty ha
   }
 });
 
-test('everyone gets the same daily, and normal play leaves out the coming week of them', () => {
-  const show = SHOWS[0];
-  const n = DAILY_TURNS + 40;
-  const copy = [...show.questions];
-  assert.deepEqual(dailyRound(show.id, copy, dayOf(n)), dailyRound(show.id, show.questions, dayOf(n)));
-  const kept = keptForDaily(show.questions, n);
-  for (let k = 0; k < 7; k++) for (const i of dailyRound(show.id, show.questions, dayOf(n + k)).ids) assert.ok(kept.has(i));
+test('the days before the change keep the old daily, and normal play leaves those questions out too', () => {
+  for (const show of own) for (const i of dailyRound(show.id, show.questions, dayOf(DAILY_TURNS - 1)).ids) assert.ok(keptForDaily(show.questions).has(i));
 });
 
-test('questions added later go first, and bring nothing old back early', () => {
+test('questions added later go first, and move nothing old', () => {
   const show = SHOWS[0];
   const day = DAILY_TURNS + 30;
-  const more = [...show.questions, ...Array.from({ length: 12 }, (_, k) => ({ d: 1 as const, q: `New question ${k}?`, a: 'a', w: ['b', 'c', 'd'], p: 'star', since: dayOf(day) }))];
+  const more = [...show.questions, ...Array.from({ length: 24 }, (_, k) => ({ d: 1 as const, q: `New question ${k}?`, a: 'a', w: ['b', 'c', 'd'], p: 'star', since: dayOf(day) }))];
+  const old = keptForDaily(show.questions);
+  const now = keptForDaily(more);
+  show.questions.forEach((_, i) => assert.equal(now.has(i), old.has(i)));
+  assert.equal([...now].filter((i) => i >= show.questions.length).length, 12, 'half of the new ones are for the daily');
   const before = new Set<number>();
-  for (let n = day - 14; n < day; n++) {
+  for (let n = day - 10; n < day; n++) {
     const ids = dailyRound(show.id, more, dayOf(n)).ids;
     assert.deepEqual(ids, dailyRound(show.id, show.questions, dayOf(n)).ids, 'days before the new questions stay the same');
     ids.forEach((i) => before.add(i));
   }
-  for (let n = day; n < day + 3; n++) assert.ok(dailyRound(show.id, more, dayOf(n)).ids.slice(0, 4).every((i) => i >= show.questions.length));
-  for (let n = day; n < day + 5; n++) for (const i of dailyRound(show.id, more, dayOf(n)).ids) assert.ok(!before.has(i));
+  for (let n = day; n < day + 4; n++) assert.ok(dailyRound(show.id, more, dayOf(n)).ids.slice(0, 3).every((i) => i >= show.questions.length));
+  for (let n = day; n < day + 4; n++) for (const i of dailyRound(show.id, more, dayOf(n)).ids) assert.ok(!before.has(i));
 });

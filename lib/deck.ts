@@ -1,10 +1,10 @@
 // "No repeats": every question someone sees is remembered on their device,
 // and it isn't dealt again until they've played every question at that difficulty.
-// The daily challenge works through the whole quiz in a fixed order, and normal play leaves out the questions
-// that are in the next week's dailies. A quiz in a family (one film, one league) keeps a third for the shared daily.
+// Half of each quiz belongs to its daily challenge and is never dealt anywhere else. A quiz in a family
+// (one film, one league) gives a third to the shared daily. Small quizzes without a daily keep the third back too.
 import { load, save } from './storage';
 import { hashString, shuffle } from './random';
-import { PER_ROUND, perRound, ROUND_LENGTHS, ROUND_SIZE } from './scoring';
+import { DAILY_MIX, perRound, ROUND_LENGTHS, ROUND_SIZE } from './scoring';
 import type { Difficulty, Mode, Question } from './types';
 
 const KEY = 'ff-seen';
@@ -52,27 +52,39 @@ export function playedCount(show: string, questions: Question[]): number {
 /** A quiz outside a family needs at least this many questions before it gets a daily challenge. */
 export const DAILY_MIN = 240;
 
-/** Share of each difficulty a quiz in a family keeps for the family's daily challenge. */
+/** Share of each difficulty kept for the daily: a third in a family quiz, half in a quiz with its own daily. */
 export const DAILY_SHARE = 1 / 3;
-const dailyCache = new WeakMap<Question[], Set<number>>();
+export const OWN_DAILY_SHARE = 1 / 2;
+const dailyCache = new WeakMap<Question[], Map<number, Set<number>>>();
 
-/**
- * The questions kept for a family's daily challenge: a third of each difficulty, picked by a fixed shuffle
- * of the question ids. Adding questions to a show only moves a few in or out.
- */
-export function dailySet(questions: Question[]): Set<number> {
-  let set = dailyCache.get(questions);
+/** `share` of each difficulty, picked by a fixed shuffle of the question ids. A bigger share holds all of a smaller one. */
+function slice(questions: Question[], share: number): Set<number> {
+  let sets = dailyCache.get(questions);
+  if (!sets) dailyCache.set(questions, (sets = new Map()));
+  let set = sets.get(share);
   if (set) return set;
   set = new Set<number>();
-  for (const d of [1, 2, 3] as Difficulty[]) {
-    const level = questions
-      .map((q, i) => ({ i, d: q.d, h: hashString(`daily|${qid(q)}`) }))
-      .filter((x) => x.d === d)
-      .sort((a, b) => a.h - b.h || a.i - b.i);
-    level.slice(0, Math.round(level.length * DAILY_SHARE)).forEach((x) => set!.add(x.i));
-  }
-  dailyCache.set(questions, set);
+  // questions added later (`since`) are shared out on their own, so adding some never moves an old question across
+  for (const since of new Set(questions.map((q) => q.since ?? '')))
+    for (const d of [1, 2, 3] as Difficulty[]) {
+      const level = questions
+        .map((q, i) => ({ i, d: q.d, since: q.since ?? '', h: hashString(`daily|${qid(q)}`) }))
+        .filter((x) => x.d === d && x.since === since)
+        .sort((a, b) => a.h - b.h || a.i - b.i);
+      level.slice(0, Math.round(level.length * share)).forEach((x) => set!.add(x.i));
+    }
+  sets.set(share, set);
   return set;
+}
+
+/** A family quiz's questions for the shared daily (and, before DAILY_TURNS, every quiz's daily questions). */
+export function dailySet(questions: Question[]): Set<number> {
+  return slice(questions, DAILY_SHARE);
+}
+
+/** The questions that only ever turn up in the daily. Normal play never deals them. */
+export function keptForDaily(questions: Question[]): Set<number> {
+  return slice(questions, questions.length >= DAILY_MIN ? OWN_DAILY_SHARE : DAILY_SHARE);
 }
 
 /** Days since 1 January 1970 (UTC). */
@@ -80,56 +92,41 @@ export function dayNumber(day: string): number {
   return Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
 }
 
-/** The first day dailies took turns through the whole quiz. Before it, they only used a third and came round every few days. */
+/** The first day dailies took turns. Before it, they reshuffled every few days and the same questions came straight back. */
 export const DAILY_TURNS = dayNumber('2027-01-04');
-/** Normal play leaves out the questions in this many days of dailies, starting today. */
-export const DAILY_AHEAD = 7;
 
 const turnsCache = new WeakMap<Question[], Map<number, number[][]>>();
 
 /**
- * The questions in a day's daily, by difficulty. Every difficulty is a queue: each day takes its questions from
+ * The questions in a day's daily, by difficulty. `pool` says which questions the daily owns (its half of the quiz, or
+ * every one of a family's pool). Every difficulty is a queue: each day takes its questions from
  * the front and puts them at the back, so nothing comes round again until everything else has had its turn.
  * New questions (the ones with `since`) join at the front on their day, so adding some never brings an old one back early.
  */
-export function dailyTurns(questions: Question[], n: number): number[][] {
+export function dailyTurns(questions: Question[], n: number, pool: 'own' | 'all' = 'own'): number[][] {
   let days = turnsCache.get(questions);
   if (!days) turnsCache.set(questions, (days = new Map()));
   const known = days.get(n);
   if (known) return known;
-  const last = n + DAILY_AHEAD;
-  const used = dailySet(questions); // what dailies used before DAILY_TURNS: these go to the back
+  const own = pool === 'own' ? keptForDaily(questions) : null;
+  const used = pool === 'own' ? dailySet(questions) : new Set<number>(); // what dailies used before DAILY_TURNS: these go to the back
+  const sets: number[][] = [[], [], []];
   ([1, 2, 3] as Difficulty[]).forEach((d, k) => {
     const level = questions
       .map((q, i) => ({ i, d: q.d, h: hashString(`daily|${qid(q)}`), from: q.since ? dayNumber(q.since) : 0 }))
-      .filter((x) => x.d === d)
+      .filter((x) => x.d === d && (!own || own.has(x.i)))
       .sort((a, b) => a.h - b.h || a.i - b.i);
     const start = level.filter((x) => x.from <= DAILY_TURNS).map((x) => x.i);
     const queue = [...start.filter((i) => !used.has(i)), ...start.filter((i) => used.has(i))];
-    for (let day = DAILY_TURNS; day <= last; day++) {
+    for (let day = DAILY_TURNS; day <= n; day++) {
       if (day > DAILY_TURNS) queue.unshift(...level.filter((x) => x.from === day).map((x) => x.i));
-      const turn = queue.splice(0, PER_ROUND[k]);
+      const turn = queue.splice(0, DAILY_MIX[k]);
       queue.push(...turn);
-      if (day < n) continue;
-      const sets = days.get(day) ?? [[], [], []];
-      sets[k] = turn;
-      days.set(day, sets);
+      if (day === n) sets[k] = turn;
     }
   });
-  return days.get(n)!;
-}
-
-const aheadCache = new WeakMap<Question[], { n: number; set: Set<number> }>();
-
-/** The questions normal play leaves out today: the coming week's dailies, or a family quiz's third. */
-export function keptForDaily(questions: Question[], n: number = Math.floor(Date.now() / 86400000)): Set<number> {
-  if (questions.length < DAILY_MIN || n < DAILY_TURNS) return dailySet(questions);
-  const known = aheadCache.get(questions);
-  if (known?.n === n) return known.set;
-  const set = new Set<number>();
-  for (let day = n; day < n + DAILY_AHEAD; day++) for (const i of dailyTurns(questions, day).flat()) set.add(i);
-  aheadCache.set(questions, { n, set });
-  return set;
+  days.set(n, sets);
+  return sets;
 }
 
 /**
@@ -148,7 +145,7 @@ export function eligible(questions: Question[], mode: Mode, d: Difficulty, from:
   return out;
 }
 
-/** How many questions one round of this quiz can hold in this mode (the coming dailies are left out). */
+/** How many questions one round of this quiz can hold in this mode (the daily's share is kept apart). */
 export function roundCap(questions: Question[], mode: Mode): number {
   return ([1, 2, 3] as Difficulty[]).reduce((n, d) => n + eligible(questions, mode, d).length, 0);
 }

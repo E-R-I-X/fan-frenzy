@@ -1,6 +1,6 @@
 // Daily challenge: the same 10 questions, in the same order, for everyone on the same (UTC) day.
-// The whole quiz takes turns (see dailyTurns in lib/deck.ts), so a question only comes back when every other
-// question at its difficulty has been used. Normal play leaves out the coming week's daily questions.
+// They come from the half of the quiz that belongs to the daily (see lib/deck.ts), which no other mode uses. They take
+// turns, so a question only comes back when every other daily question at its difficulty has been used.
 import { DAILY_TURNS, dailyTurns, dayNumber, eligible } from './deck';
 import { hashString, mulberry32, shuffle } from './random';
 import { PER_ROUND } from './scoring';
@@ -13,11 +13,11 @@ export function dayKey(date: Date = new Date()): string {
 
 export { dayNumber };
 
-/** `from` only matters for days before DAILY_TURNS: 'daily' for one quiz, or 'all' for a family's pool. */
+/** `from` is 'daily' for one quiz, or 'all' when every question passed in is a daily question already (a family's pool). */
 export function dailyRound(showId: string, questions: Question[], day: string, from: 'daily' | 'all' = 'daily'): { ids: number[]; opts: string[][] } {
   const n = dayNumber(day);
   const ids: number[] = [];
-  if (n >= DAILY_TURNS) ids.push(...dailyTurns(questions, n).flat());
+  if (n >= DAILY_TURNS) ids.push(...dailyTurns(questions, n, from === 'all' ? 'all' : 'own').flat());
   else ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
     const pool = eligible(questions, 'mcq', d, from);
     const need = PER_ROUND[i];

@@ -5,8 +5,10 @@ export const MODES: Record<Mode, { time: number; base: number; label: string; bl
   type: { time: 25, base: 150, label: 'Straight answer', blurb: 'Type or say it · 25 seconds · 1.5× points' },
 };
 
-/** Questions per round at each difficulty: 4 easy, 3 tricky, 3 expert. The daily challenge always uses this. */
+/** Questions per round at each difficulty: 4 easy, 3 tricky, 3 expert. */
 export const PER_ROUND: [number, number, number] = [4, 3, 3];
+/** The daily challenge: fewer easy ones, because those run out first. Also ten questions. */
+export const DAILY_MIX: [number, number, number] = [3, 4, 3];
 export const ROUND_SIZE = PER_ROUND[0] + PER_ROUND[1] + PER_ROUND[2];
 
 /** Round lengths players can pick for solo rounds and battles. */
