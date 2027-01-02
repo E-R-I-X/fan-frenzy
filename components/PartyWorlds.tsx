@@ -522,6 +522,24 @@ export function CraterDay() {
   );
 }
 
+export function PlayNight() {
+  const side = (
+    <g stroke={PLAY} strokeWidth="6" {...J}>
+      <path d="M26 424V150M104 424V150" strokeWidth="15" /><path d="M26 424V150M104 424V150" stroke="#ff6fa0" strokeWidth="5" />
+      <path d="M26 196h78M26 246h78M26 296h78M26 346h78" strokeWidth="13" /><path d="M26 196h78M26 246h78M26 296h78M26 346h78" stroke="#ffe34d" strokeWidth="4.6" />
+      <path d="M4 156L65 92l61 64z" fill="#58c9a8" /><path d="M65 92V66l26 9-26 9" fill="#8f7cf0" strokeWidth="5" />
+    </g>
+  );
+  return (
+    <div className="play-bg" aria-hidden="true">
+      <div className="puffs">{float(6, 90, 80, 34)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 50q300-46 600-10t600-12v110H0z" fill="#ffc68a" stroke={PLAY} strokeWidth="5" /><path d="M0 94q300-30 600-4t600-6v50H0z" fill="#ffdcae" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -549,4 +567,10 @@ export function CharmDial(props: DialProps) {
 /** Crater theme: spikes of energy, all the way round. */
 export function PowerDial(props: DialProps) {
   return <Dial {...props} look={{ id: 'power', ink: DUST, rim: '#c9501f', face: ['#ffffff', '#fff0cf'], trim: <>{ring(18, (i) => <path d={`M-6 8L0-${i % 2 ? 11 : 7}L6 8z`} fill={i % 2 ? '#ffe34d' : '#ff9a3d'} stroke={DUST} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
+}
+
+/** Play theme: a ring of marbles. */
+export function MarbleDial(props: DialProps) {
+  const C = ['#ff6fa0', '#ffe34d', '#58c9a8', '#8f7cf0'];
+  return <Dial {...props} look={{ id: 'marble', ink: PLAY, rim: '#4db8e8', face: ['#ffffff', '#fff0d9'], trim: <>{ring(16, (i) => <><circle r="7" fill={C[i % 4]} stroke={PLAY} strokeWidth="2.2" /><path d="M-3.4 0q3-4.6 6.8 0" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" /></>)}</> }} />;
 }

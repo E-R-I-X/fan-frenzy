@@ -20,7 +20,7 @@ export const INTRO_OPTIONS: { id: IntroChoice; label: string; hint: string; them
 export const INTRO_QUIZZES: Record<IntroChoice, string[]> = {
   // animated shows only: Nickelodeon's live-action shows are TV
   cartoons: ['spongebob', 'avatar', 'teen-titans-go', 'ben-10', 'miraculous'],
-  anime: ['attack-on-titan', 'naruto', 'demon-slayer', 'jujutsu-kaisen', 'dragon-ball-z', 'one-piece'],
+  anime: ['attack-on-titan', 'naruto', 'demon-slayer', 'jujutsu-kaisen', 'dragon-ball-z', 'pokemon', 'one-piece'],
   tv: ['the-vampire-diaries', 'friends', 'wednesday', 'the-big-bang-theory', 'merlin', '2-broke-girls', 'emily-in-paris', 'stranger-things', 'henry-danger', 'the-thundermans', 'victorious', 'game-shakers', 'icarly', 'sam-and-cat'],
   marvel: ['avengers-endgame', 'iron-man', 'the-avengers', 'spider-man-no-way-home', 'black-panther', 'thor-ragnarok', 'guardians-of-the-galaxy', 'deadpool-and-wolverine'],
   barbie: ['barbie-swan-lake', 'barbie-princess-charm-school', 'barbie-rapunzel', 'barbie-nutcracker', 'barbie-mermaidia', 'barbie-fairytopia'],
