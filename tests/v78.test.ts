@@ -50,7 +50,7 @@ test('the home page sends people to /quizzes, and the words say quizzes, not a n
   assert.match(home, /href="\/quizzes"/);
   assert.doesNotMatch(home, /HubQuizzes/);
   for (const f of ['app/page.tsx', 'app/quizzes/page.tsx', 'components/HubQuizzes.tsx', 'components/SiteHeader.tsx']) assert.doesNotMatch(read(f), /SHOWS\.length\}|\d+ quizzes|quizzes\.length\}/, f);
-  assert.match(read('components/HubQuizzes.tsx'), /placeholder="Search quizzes"/);
+  assert.match(read('components/Finder.tsx'), /placeholder="Search quizzes"/);
   assert.match(read('app/sitemap.ts'), /\/quizzes`/);
   assert.ok(LIST_DESCRIPTION.length >= 140 && LIST_DESCRIPTION.length <= 160, String(LIST_DESCRIPTION.length));
   assert.ok(LIST_TITLE.length <= 80);

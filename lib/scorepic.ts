@@ -89,8 +89,26 @@ async function fontReady(weight: number, list: string): Promise<void> {
   }
 }
 
-export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: string; host: string }): Promise<Blob> {
-  const { ink, hi, bg, display, text } = look;
+/** The ticket in the middle. */
+const T = { x: 95, y: 405, w: 890, h: 1120, r: 60 };
+
+export interface Canvas {
+  c: CanvasRenderingContext2D;
+  /** Draws a rounded box's outline, to fill or stroke. */
+  box: (x: number, y: number, bw: number, bh: number, r: number) => void;
+  /** Sets the biggest font size that fits, and gives it back. */
+  fit: (s: string, size: number, max: number, font: (n: number) => string) => number;
+  disp: (n: number) => string;
+  body: (n: number) => string;
+  /** Loads a drawing (SVG text). */
+  image: (svg: string) => Promise<HTMLImageElement>;
+  /** The tear line, the host with a question, and the address. Gives back the finished picture. */
+  finish: (ask: string) => Promise<Blob>;
+}
+
+/** What every picture shares: the rays, the name, the ticket with the quiz's art on top (artH tall), and the bottom. */
+export async function ticketCanvas(look: PicLook, art: { scene: string; host: string }, artH = 335): Promise<Canvas> {
+  const { ink, bg, display, text } = look;
   const [scene, host] = await Promise.all([
     svgImage(art.scene),
     svgImage(art.host),
@@ -102,7 +120,6 @@ export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: str
   cv.height = PIC.h;
   const c = cv.getContext('2d');
   if (!c) throw new Error('canvas');
-  const w = picWords(p);
 
   const box = (x: number, y: number, bw: number, bh: number, r: number) => {
     c.beginPath();
@@ -113,7 +130,6 @@ export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: str
     c.arcTo(x, y, x + bw, y, r);
     c.closePath();
   };
-  /** Sets the biggest font size that fits, and gives it back. */
   const fit = (s: string, size: number, max: number, font: (n: number) => string) => {
     let n = size;
     c.font = font(n);
@@ -147,7 +163,6 @@ export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: str
   c.fillText('Fan Frenzy', 540, 302);
 
   // the ticket: shadow, paper, art
-  const T = { x: 95, y: 405, w: 890, h: 1120, r: 60 };
   c.fillStyle = ink;
   box(T.x - 5, T.y + 15, T.w + 10, T.h + 10, T.r + 5);
   c.fill();
@@ -158,19 +173,71 @@ export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: str
   box(T.x, T.y, T.w, T.h, T.r);
   c.clip();
   c.beginPath();
-  c.rect(T.x, T.y, T.w, 330);
+  c.rect(T.x, T.y, T.w, artH - 5);
   c.clip();
   // the drawings are 3 wide by 2 tall: show the middle of one
-  c.drawImage(scene, T.x, T.y - 132, T.w, (T.w * 2) / 3);
+  c.drawImage(scene, T.x, T.y - Math.round(((T.w * 2) / 3 - artH + 6) / 2), T.w, (T.w * 2) / 3);
   c.restore();
   c.lineWidth = 10;
   c.strokeStyle = ink;
   c.beginPath();
-  c.moveTo(T.x, T.y + 335);
-  c.lineTo(T.x + T.w, T.y + 335);
+  c.moveTo(T.x, T.y + artH);
+  c.lineTo(T.x + T.w, T.y + artH);
   c.stroke();
   box(T.x, T.y, T.w, T.h, T.r);
   c.stroke();
+
+  const finish = (ask: string): Promise<Blob> => {
+    // the tear line, with a bite out of each side
+    c.lineWidth = 9;
+    c.setLineDash([26, 14]);
+    c.beginPath();
+    c.moveTo(T.x + 46, 1362);
+    c.lineTo(T.x + T.w - 46, 1362);
+    c.stroke();
+    c.setLineDash([]);
+    for (const side of [0, 1]) {
+      const cx = side ? T.x + T.w + 5 : T.x - 5;
+      c.beginPath();
+      c.arc(cx, 1362, 37, side ? Math.PI / 2 : -Math.PI / 2, side ? -Math.PI / 2 : Math.PI / 2);
+      c.closePath();
+      c.fillStyle = bg;
+      c.fill();
+      c.lineWidth = 10;
+      c.beginPath();
+      c.arc(cx, 1362, 37, side ? Math.PI / 2 : -Math.PI / 2, side ? -Math.PI / 2 : Math.PI / 2);
+      c.stroke();
+    }
+
+    c.fillStyle = ink;
+    fit(ask, 72, 540, disp);
+    c.fillText(ask, 680, 1462);
+    c.drawImage(host, 60, 1320, 330, 330);
+
+    // the address, big enough to read and type
+    c.font = disp(62);
+    const uw = c.measureText('fanfrenzy.tech').width + 104;
+    const ux = 985 - uw;
+    c.fillStyle = ink;
+    box(ux - 4, 1604, uw + 8, 114, 57);
+    c.fill();
+    c.fillStyle = '#ffd23f';
+    box(ux, 1595, uw, 106, 53);
+    c.fill();
+    c.lineWidth = 9;
+    c.stroke();
+    c.fillStyle = ink;
+    c.fillText('fanfrenzy.tech', ux + uw / 2, 1669);
+
+    return new Promise((ok, no) => cv.toBlob((x) => (x ? ok(x) : no(new Error('png'))), 'image/png'));
+  };
+  return { c, box, fit, disp, body, image: svgImage, finish };
+}
+
+export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: string; host: string }): Promise<Blob> {
+  const { ink, hi } = look;
+  const { c, fit, disp, body, finish } = await ticketCanvas(look, art);
+  const w = picWords(p);
 
   // the quiz, the score, the rank
   c.fillStyle = ink;
@@ -247,46 +314,5 @@ export async function drawScorePic(p: ScorePic, look: PicLook, art: { scene: str
     c.fillText(w.points, 540, 1306);
   }
 
-  // the tear line, with a bite out of each side
-  c.lineWidth = 9;
-  c.setLineDash([26, 14]);
-  c.beginPath();
-  c.moveTo(T.x + 46, 1362);
-  c.lineTo(T.x + T.w - 46, 1362);
-  c.stroke();
-  c.setLineDash([]);
-  for (const side of [0, 1]) {
-    const cx = side ? T.x + T.w + 5 : T.x - 5;
-    c.beginPath();
-    c.arc(cx, 1362, 37, side ? Math.PI / 2 : -Math.PI / 2, side ? -Math.PI / 2 : Math.PI / 2);
-    c.closePath();
-    c.fillStyle = bg;
-    c.fill();
-    c.lineWidth = 10;
-    c.beginPath();
-    c.arc(cx, 1362, 37, side ? Math.PI / 2 : -Math.PI / 2, side ? -Math.PI / 2 : Math.PI / 2);
-    c.stroke();
-  }
-
-  c.fillStyle = ink;
-  fit(w.ask, 72, 540, disp);
-  c.fillText(w.ask, 680, 1462);
-  c.drawImage(host, 60, 1320, 330, 330);
-
-  // the address, big enough to read and type
-  c.font = disp(62);
-  const uw = c.measureText('fanfrenzy.tech').width + 104;
-  const ux = 985 - uw;
-  c.fillStyle = ink;
-  box(ux - 4, 1604, uw + 8, 114, 57);
-  c.fill();
-  c.fillStyle = '#ffd23f';
-  box(ux, 1595, uw, 106, 53);
-  c.fill();
-  c.lineWidth = 9;
-  c.stroke();
-  c.fillStyle = ink;
-  c.fillText('fanfrenzy.tech', ux + uw / 2, 1669);
-
-  return new Promise((ok, no) => cv.toBlob((x) => (x ? ok(x) : no(new Error('png'))), 'image/png'));
+  return finish(w.ask);
 }

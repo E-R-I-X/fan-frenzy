@@ -8,7 +8,7 @@ import { useEffect, useReducer, useRef, type CSSProperties } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import BadgeToast from './BadgeToast';
 import HostBubble from './HostBubble';
-import ShareBar from './ShareBar';
+import BattlePicture from './BattlePicture';
 import Switch from './Switch';
 import Options from './Options';
 import TimerFrame, { RING } from './TimerFrame';
@@ -28,7 +28,9 @@ import { sfx } from '@/lib/sfx';
 import { hush, preloadVoicePacks, say, setVoicePack } from '@/lib/speech';
 import { load, save } from '@/lib/storage';
 import { BackIcon, WhatsAppIcon } from './Icons';
-import { onlyFamily } from '@/lib/battlepicks';
+import { findBattle, openDoor } from '@/lib/battlefind';
+import type { BattlePicData } from '@/lib/battlepic';
+import { cleanBattleCode, joinHref, onlyFamily } from '@/lib/battlepicks';
 import { familyInfo } from '@/lib/families';
 import { copyText, nativeShare, whatsappLink } from '@/lib/share';
 import { shortName } from '@/lib/streaks';
@@ -189,6 +191,7 @@ function setBattleParam(code: string | null) {
     const url = new URL(window.location.href);
     if (code) url.searchParams.set('battle', code);
     else url.searchParams.delete('battle');
+    url.searchParams.delete('join');
     window.history.replaceState(window.history.state, '', url);
   } catch {
     /* not available */
@@ -231,6 +234,8 @@ export default function Battle({
   const timer = useCountdown(ringRef, RING);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const chRef = useRef<RealtimeChannel | null>(null);
+  /** The host's side of joining by code alone (lib/battlefind.ts). */
+  const doorRef = useRef<RealtimeChannel | null>(null);
   const qStart = useRef(0);
   const joinCheck = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -407,6 +412,8 @@ export default function Battle({
       void ch.unsubscribe();
       battleClient()?.removeChannel(ch);
     }
+    if (doorRef.current) void battleClient()?.removeChannel(doorRef.current);
+    doorRef.current = null;
   }
 
   /** After a dropped connection: try again (only while the page is on screen). */
@@ -707,6 +714,15 @@ export default function Battle({
       }
     });
 
+    // a code from a different quiz's battle: go to that one instead of saying there's nothing there
+    if (!asHost && !resume)
+      void findBattle(sb, code, 5500).then((found) => {
+        if (mine() && !s.hostSeen && typeof found === 'object' && found.room !== room) {
+          forgetBattle();
+          window.location.assign(joinHref(found.room, code));
+        }
+      });
+
     ch.subscribe((status) => {
       if (!mine()) return;
       if (status === 'SUBSCRIBED') {
@@ -719,6 +735,7 @@ export default function Battle({
         void keepAwake();
         if (s.phase === 'connecting') s.phase = 'lobby';
         if (s.isHost) {
+          doorRef.current ??= openDoor(sb, code, room);
           if (!first || resume) hostResume();
         } else send('sync-please', { pid: s.pid });
         if (first && !asHost) {
@@ -1026,6 +1043,8 @@ export default function Battle({
       }
       connect(saved.code, saved.isHost, true);
     }
+    // typed the code on the home page: straight in, for a player who already has a name
+    else if (initialCode?.length === 4 && s.name.trim() && !getSettings().autoName && new URLSearchParams(window.location.search).has('join')) connect(initialCode.toUpperCase(), false);
     // a new room opens at once, unless friends wouldn't know who it is: then the name is asked for first
     if (start && s.name.trim() && !getSettings().autoName) connect(makeCode(), true);
 
@@ -1152,6 +1171,19 @@ export default function Battle({
               >
                 Open the battle room
               </button>
+            ) : initialCode?.length === 4 && !s.error ? (
+              // came from a friend's invite: one button, not a choice
+              <button
+                type="button"
+                className="btn btn-sun big"
+                disabled={s.phase === 'connecting' || !s.name.trim()}
+                onClick={() => {
+                  updateSettings({ autoName: false });
+                  connect(initialCode.toUpperCase(), false);
+                }}
+              >
+                Join battle {initialCode.toUpperCase()}
+              </button>
             ) : (
               <div className="split">
                 <div>
@@ -1183,7 +1215,7 @@ export default function Battle({
                       autoCapitalize="characters"
                       placeholder="ABCD"
                       onChange={(e) => {
-                        s.codeInput = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+                        s.codeInput = cleanBattleCode(e.target.value);
                         rerender();
                       }}
                     />
@@ -1354,14 +1386,15 @@ export default function Battle({
     const top = ranked[0];
     const teams = teamScores(s.spec, s.totals);
     const winTeam: Team | null = teams && teams.red !== teams.blue ? (teams.red > teams.blue ? 'red' : 'blue') : null;
-    const medal = (n: number) => ['🥇', '🥈', '🥉'][n] ?? `${n + 1}.`;
-    const shareLines = teams
-      ? [
-          `⚔️ Fan Frenzy team battle · ${title}`,
-          `🟥 ${TEAMS.red.name} ${teams.red.toLocaleString('en-US')} · 🟦 ${TEAMS.blue.name} ${teams.blue.toLocaleString('en-US')}`,
-          winTeam ? `${TEAMS[winTeam].name} wins!` : "It's a draw!",
-        ]
-      : [`⚔️ Fan Frenzy battle · ${title}`, ...ranked.slice(0, 5).map((p, n) => `${medal(n)} ${p.name} ${(s.totals[p.pid] || 0).toLocaleString('en-US')}`)];
+    const played = ranked.filter((p) => p.pid in s.totals);
+    const names = (t: Team) => played.filter((p) => s.spec?.teams?.[p.pid] === t).map((p) => p.name).join(', ');
+    const result: BattlePicData = {
+      title: family ? family.name.replace(/ Movies$/, '') : isMix ? 'Mixed' : shortName(show.name),
+      teams: !!teams,
+      faces: teams
+        ? (['red', 'blue'] as Team[]).sort((x, y) => teams[y] - teams[x]).map((t) => ({ name: TEAMS[t].name, score: teams[t], color: TEAMS[t].color, who: names(t) }))
+        : played.map((p) => ({ name: p.name, score: s.totals[p.pid] || 0, color: p.color, av: p.av })),
+    };
     const wanting = s.players.filter((p) => s.wants.has(p.pid));
     return (
       <section className="band">
@@ -1481,7 +1514,7 @@ export default function Battle({
                 Leave battle
               </button>
             </div>
-            <ShareBar text={shareLines.join('\n')} path={`/${room}`} label="Share the result" />
+            <BattlePicture show={home()} data={result} page={`/${family ? family.id : room}`} />
           </div>
         </div>
       </section>

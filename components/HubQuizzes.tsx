@@ -1,26 +1,26 @@
 'use client';
-// The list of every quiz (/quizzes), in A to Z order: a search bar and category chips that stay at the top while you scroll,
-// and two tickets a row on phones. The address keeps the category (/quizzes#anime), so the back button finds it again. Each family (football, the Barbie movies) sits behind one folder ticket (see lib/hublist.ts).
+// Every quiz (/quizzes): a search bar and category chips that stay at the top while you scroll, and a row that slides
+// sideways for each category. Searching, a chip or "See all" gives the full A to Z list, two tickets across on phones.
+// The address keeps the category (/quizzes#anime), so the back button finds it again. Each family (football, the Barbie
+// movies) sits behind one folder ticket (see lib/hublist.ts).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import Ticket from './Ticket';
+import { Chips, Rows, SearchBox, Tickets } from './Finder';
 import VotePanel from './VotePanel';
 import { dayKey } from '@/lib/daily';
 import { freshOn } from '@/lib/fresh';
-import { fold } from '@/lib/fold';
-import { byName, foldFamilies, isFolder, type QuizCard } from '@/lib/hublist';
+import { chipSlug, findQuizzes, quizRows, searchIndex, type Chip, type QuizCard } from '@/lib/hublist';
 import { replaceUrl } from '@/lib/nav';
 import type { Group } from '@/lib/shows';
 
 export type { QuizCard };
 
-type Chip = Group | 'All' | 'New';
-const slug = (c: Chip) => c.toLowerCase().replace(/[^a-z]+/g, '-');
-
-export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; groups: Group[] }) {
+export default function HubQuizzes({ quizzes, groups, day }: { quizzes: QuizCard[]; groups: Group[]; day: string }) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Chip>('All');
-  const [fresh, setFresh] = useState<string[]>([]);
+  // the page is made when the site is built, so what's new is worked out again on the player's own day
+  const [today, setToday] = useState(day);
+  const fresh = useMemo(() => freshOn(today), [today]);
   const [ask, setAsk] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const edge = useRef<HTMLDivElement>(null);
@@ -35,39 +35,37 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
     return () => io.disconnect();
   }, []);
 
-  // the page is made when the site is built, so what's new is worked out here; then open what the address asks for
+  useEffect(() => setToday(dayKey()), []);
+  // open what the address asks for, now and when "See all" or the back button changes it
   useEffect(() => {
-    const isNew = freshOn(dayKey());
-    setFresh(isNew);
-    const open = () => {
+    const open = (moved: boolean) => {
       const want = window.location.hash.slice(1);
       if (want === 'search') return input.current?.focus();
       if (want === 'vote') return setAsk(true);
-      const chip = (['All', ...(isNew.length ? ['New'] : []), ...groups] as Chip[]).find((c) => slug(c) === want);
-      setGroup(chip ?? 'All');
+      const known = ['All', ...(freshOn(dayKey()).length ? ['New'] : []), ...groups] as Chip[];
+      setGroup(known.find((c) => chipSlug(c) === want) ?? 'All');
+      if (!moved) return;
+      setQuery('');
+      if (want) window.scrollTo(0, 0);
     };
-    open();
-    window.addEventListener('hashchange', open);
-    return () => window.removeEventListener('hashchange', open);
+    open(false);
+    const onHash = () => open(true);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, [groups]);
   useEffect(() => {
     if (ask) document.getElementById('ask')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [ask]);
 
-  const index = useMemo(() => quizzes.map((q) => ({ q, text: ` ${fold(`${q.name} ${q.kind} ${q.group} ${q.words}`)} ` })), [quizzes]);
-  const words = fold(query).split(' ').filter(Boolean);
-  const shown = index
-    .filter(({ q, text }) => (group === 'All' || (group === 'New' ? fresh.includes(q.id) || fresh.includes(q.family ?? '') : q.group === group)) && words.every((w) => text.includes(` ${w}`)))
-    .map(({ q }) => q);
-  const counts = useMemo(() => Object.fromEntries(groups.map((g) => [g, quizzes.filter((q) => q.group === g).length])), [groups, quizzes]);
-  const searching = words.length > 0 || group !== 'All';
-  const folded = foldFamilies(shown, words.length > 0, group !== 'All' && group !== 'New');
-  // newest first in New; football keeps its own order (the biggest competitions first); everything else is A to Z
-  const listed = group === 'New' ? [...folded].sort((a, b) => fresh.indexOf(a.id) - fresh.indexOf(b.id)) : group === 'Football' ? folded : [...folded].sort(byName);
+  const index = useMemo(() => searchIndex(quizzes), [quizzes]);
+  const typed = query.trim();
+  const rows = !typed && group === 'All';
+  const listed = rows ? [] : findQuizzes(index, query, group, fresh);
+  const chips = (['All', 'New', ...groups] as Chip[]).filter((g) => g === 'All' || (g === 'New' ? fresh.length : quizzes.some((q) => q.group === g)));
 
   const pick = (g: Chip) => {
     setGroup(g);
-    replaceUrl(`/quizzes${g === 'All' ? '' : `#${slug(g)}`}`);
+    replaceUrl(`/quizzes${g === 'All' ? '' : `#${chipSlug(g)}`}`);
     document.getElementById('quizzes')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
@@ -75,65 +73,31 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
     <section id="quizzes" className="finder-wrap listpage" aria-label="Quizzes">
       <div ref={edge} className="finder-edge" aria-hidden="true" />
       <div className={`finder${stuck ? ' stuck' : ''}`}>
-        <form
-          className="search"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            input.current?.blur();
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
-            <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-          <label className="sr-only" htmlFor="quiz-search">
-            Search quizzes
-          </label>
-          <input
-            ref={input}
-            id="quiz-search"
-            type="search"
-            placeholder="Search quizzes"
-            autoComplete="off"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query ? (
-            <button type="button" className="clear" aria-label="Clear search" onClick={() => setQuery('')}>
-              ×
-            </button>
-          ) : null}
-        </form>
-        <div className="groupchips" role="group" aria-label="Categories">
-          {(['All', 'New', ...groups] as Chip[])
-            .filter((g) => g === 'All' || (g === 'New' ? fresh.length : counts[g]))
-            .map((g) => (
-              <button key={g} type="button" aria-pressed={group === g} onClick={() => pick(g)}>
-                {g}
-              </button>
-            ))}
+        <SearchBox id="quiz-search" value={query} onChange={setQuery} inputRef={input} />
+        <Chips chips={chips} on={group} pick={pick}>
           <Link className="mixchip" prefetch={false} href="/mix">
             Mixed round ↗
           </Link>
-        </div>
+        </Chips>
       </div>
 
-      <div className="pickrow">
-        <h1 className="pick">{searching ? (shown.length ? `${group === 'All' ? 'Quizzes' : group}${words.length ? ` matching “${query.trim()}”` : ''}` : 'No quiz found') : 'All quizzes'}</h1>
-        {group === 'New' || group === 'Football' || !shown.length ? null : <small>A to Z</small>}
-      </div>
-      {shown.length ? (
-        <div className="tickets mini">
-          {listed.map((s) => (
-            <Ticket key={s.id} id={s.id} name={s.name} kind={s.kind} theme={s.theme} folder={isFolder(s.id)} fresh={fresh.includes(s.id)} />
-          ))}
+      {rows ? (
+        <>
+          <h1 className="sr-only">All quizzes</h1>
+          <Rows rows={quizRows(quizzes, groups, fresh)} fresh={fresh} />
+        </>
+      ) : (
+        <div className="pickrow">
+          <h1 className="pick">{listed.length ? `${group === 'All' ? 'Quizzes' : group}${typed ? ` matching “${typed}”` : ''}` : 'No quiz found'}</h1>
+          {group === 'New' || group === 'Football' || !listed.length ? null : <small>A to Z</small>}
         </div>
+      )}
+      {rows ? null : listed.length ? (
+        <Tickets list={listed} fresh={fresh} />
       ) : (
         <div className="card panel empty-search">
           <p>
-            Nothing called <b>“{query.trim()}”</b>
+            Nothing called <b>“{typed}”</b>
             {group !== 'All' ? ` in ${group}` : ''} yet.
           </p>
           <div className="row">
@@ -151,7 +115,7 @@ export default function HubQuizzes({ quizzes, groups }: { quizzes: QuizCard[]; g
       <div id="ask">
         {ask ? (
           <VotePanel />
-        ) : shown.length ? (
+        ) : rows || listed.length ? (
           <div className="card panel askrow">
             <b>Can&apos;t find your show?</b>
             <button type="button" className="btn btn-sun" onClick={() => setAsk(true)}>

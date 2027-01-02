@@ -5,6 +5,7 @@ import BottomNav from '@/components/BottomNav';
 import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
 import JsonLd from '@/components/JsonLd';
 import SiteHeader from '@/components/SiteHeader';
+import { dayKey } from '@/lib/daily';
 import { listData } from '@/lib/jsonld';
 import { LIST_DESCRIPTION, LIST_TITLE } from '@/lib/seo';
 import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
@@ -25,7 +26,7 @@ export default function QuizzesPage() {
       <SiteHeader />
       <main className="band hub2">
         <div className="wrap">
-          <HubQuizzes quizzes={quizzes} groups={GROUPS} />
+          <HubQuizzes quizzes={quizzes} groups={GROUPS} day={dayKey()} />
         </div>
       </main>
       <BottomNav on="quizzes" />

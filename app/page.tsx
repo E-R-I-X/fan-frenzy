@@ -15,18 +15,16 @@ import SiteHeader from '@/components/SiteHeader';
 import Welcome from '@/components/Welcome';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { battleHref, type BattlePick } from '@/lib/battlepicks';
 import { dailyQuizzes } from '@/lib/dailylist';
 import { CONTACT_EMAIL, HOME_FAQ } from '@/lib/homefaq';
 import { ADDED } from '@/lib/fresh';
 import { HOT } from '@/lib/hot';
 import { dayKey } from '@/lib/daily';
-import { foldFamilies, isFolder, type QuizCard } from '@/lib/hublist';
+import { foldFamilies, type QuizCard } from '@/lib/hublist';
 import { homeData } from '@/lib/jsonld';
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
-import { shortName } from '@/lib/streaks';
 import type { PickCard } from '@/lib/picks';
-import { groupOf, SHOWS } from '@/lib/shows';
+import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -49,12 +47,9 @@ function withEmailLink(text: string): ReactNode {
 }
 
 export default function Hub() {
-  const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: '', family: s.family?.id }));
-  // the same tickets as the quiz list, with football near the top; a family is one choice
+  // the battle sheet and Jump back in get the very same list, so it's only sent once
+  const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '', family: s.family?.id }));
   const tickets = foldFamilies(quizzes, false, false);
-  const football = tickets.filter((c) => c.id === 'football');
-  const others = tickets.filter((c) => c.id !== 'football');
-  const battlePicks: BattlePick[] = [...others.slice(0, 3), ...football, ...others.slice(3)].map((c) => ({ href: battleHref(c.id, isFolder(c.id)), name: shortName(c.name).replace(/ Movies$/, ''), theme: c.theme }));
   // pictures for the two rows: any quiz (or family) that could show in them
   const slim = ({ id, name, kind, theme }: PickCard): PickCard => ({ id, name, kind, theme });
   const rowIds = new Set([...ADDED.map((a) => a.id), ...HOT.map((t) => t.href.slice(1))]);
@@ -72,14 +67,14 @@ export default function Hub() {
               <h1 className="mark">Fan Frenzy</h1>
               <p className="tag2">Trivia for cartoon, anime, TV, movie and football fans</p>
               <PlayNow />
-              <BattleNow picks={battlePicks} />
+              <BattleNow quizzes={quizzes} groups={GROUPS} />
             </div>
             <div className="hero-side">
               <HubDailies quizzes={dailyQuizzes()} />
             </div>
           </div>
           <InstallApp place="top" />
-          <JumpBack cards={quizzes.map(slim)} />
+          <JumpBack cards={quizzes} />
           <HotRow cards={rowCards} day={dayKey()} />
           <Link className="btn btn-sun seeall" prefetch={false} href="/quizzes">
             See all quizzes

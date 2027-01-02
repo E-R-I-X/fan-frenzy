@@ -1,11 +1,11 @@
 'use client';
 // "Show your score": a picture of the result, ready for a WhatsApp Status or a Story (drawn by lib/scorepic.ts).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HostAvatar } from './HostBubble';
 import ShowScene from './ShowScene';
 import { logEvent } from '@/lib/analytics';
 import { copyText, nativeShare, whatsappLink } from '@/lib/share';
-import { drawScorePic, type ScorePic } from '@/lib/scorepic';
+import { drawScorePic, type PicLook, type ScorePic } from '@/lib/scorepic';
 import type { ShowConfig } from '@/lib/types';
 
 const FILE = 'fan-frenzy-score.png';
@@ -25,33 +25,46 @@ function svgText(el: Element | null | undefined, w: number, h: number, outline: 
   return new XMLSerializer().serializeToString(svg);
 }
 
-export default function ScorePicture({
-  show,
-  pic,
-  link,
-  what,
-  page,
-  main = false,
-  simple = false,
-}: {
+interface CardProps {
   show: ShowConfig;
-  pic: ScorePic;
+  /** Anything that changes when the picture should be drawn again. */
+  id: string;
+  draw: (look: PicLook, art: { scene: string; host: string; faces: (string | null)[] }) => Promise<Blob>;
   /** The message and link that go with it. A solo round makes its challenge link here, the first time it's needed. */
   link: () => Promise<{ text: string; url: string } | null>;
-  what: 'score' | 'daily';
+  alt: string;
+  heading?: string;
+  /** What's shared when no picture can be made: "Share score". */
+  button?: string;
+  /** Hidden drawings of the players, one box each (empty for a player without one). */
+  faces?: ReactNode[];
+  what: 'score' | 'daily' | 'battle';
   page: string;
   /** The yellow button, when there's no "Challenge a friend" above it. */
   main?: boolean;
   /** No WhatsApp or Copy links, when there's a WhatsApp button just above it. */
   simple?: boolean;
-}) {
+}
+
+export default function ScorePicture({ pic, ...rest }: Pick<CardProps, 'show' | 'link' | 'what' | 'page' | 'main' | 'simple'> & { pic: ScorePic }) {
+  return (
+    <PictureCard
+      {...rest}
+      id={JSON.stringify(pic)}
+      draw={(look, art) => drawScorePic(pic, look, art)}
+      alt={`Your result picture: ${pic.title}, ${pic.correct}${pic.survival ? ' right' : ` out of ${pic.total}`}`}
+    />
+  );
+}
+
+/** A small preview of the picture with its Share button (a solo score here, a battle in components/BattlePicture.tsx). */
+export function PictureCard({ show, id, draw, link, alt, heading = 'Show your score', button = 'score', faces = [], what, page, main = false, simple = false }: CardProps) {
   const art = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<{ file: File; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
-  const key = JSON.stringify(pic);
 
   useEffect(() => {
     let alive = true;
@@ -62,8 +75,7 @@ export default function ScorePicture({
         const css = getComputedStyle(box);
         const v = (n: string, or: string) => css.getPropertyValue(n).trim() || or;
         const hub = box.closest('.app')?.getAttribute('data-theme') === 'hub';
-        const blob = await drawScorePic(
-          pic,
+        const blob = await draw(
           {
             ink: v('--ink', '#2b1035'),
             hi: v('--hi', '#0b74bd'),
@@ -71,7 +83,7 @@ export default function ScorePicture({
             display: v('--font-display', "'Lilita One'"),
             text: v('--font-text', 'Nunito'),
           },
-          { scene: svgText(box.children[0], 960, 640, v('--sprink', '#0e2a47')), host: svgText(box.children[1], 480, 480, v('--sprink', '#0e2a47')) },
+          { scene: svgText(box.children[0], 960, 640, v('--sprink', '#0e2a47')), host: svgText(box.children[1], 480, 480, v('--sprink', '#0e2a47')), faces: [...box.children].slice(2).map((f) => (f.querySelector('svg') ? svgText(f, 360, 360, v('--sprink', '#0e2a47')) : null)) },
         );
         if (!alive) return;
         const file = new File([blob], FILE, { type: 'image/png' });
@@ -87,7 +99,7 @@ export default function ScorePicture({
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [id]);
   useEffect(() => () => void (ready && URL.revokeObjectURL(ready.url)), [ready]);
 
   const logged = (via: string) => logEvent('share', { show: show.id, info: { via, what: via === 'picture' || via === 'save' ? 'picture' : what, page } });
@@ -146,18 +158,19 @@ export default function ScorePicture({
         <div>
           <HostAvatar avatar={show.host.avatar} />
         </div>
+        {faces}
       </div>
       {failed ? null : ready ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={ready.url} width={104} height={185} alt={`Your result picture: ${pic.title}, ${pic.correct}${pic.survival ? ' right' : ` out of ${pic.total}`}`} />
+        <img src={ready.url} width={104} height={185} alt={alt} />
       ) : (
         <span className="so-wait" />
       )}
       <div>
-        <h2>Show your score</h2>
+        <h2>{heading}</h2>
         {failed ? null : <p>Made for WhatsApp Status and Stories.</p>}
         <button type="button" className={`btn${main ? ' btn-sun' : ''}`} disabled={busy || (!ready && !failed)} onClick={failed ? shareText : canShare ? sharePicture : savePicture}>
-          {busy ? 'One moment…' : failed ? 'Share score' : canShare || !ready ? 'Share picture' : 'Save picture'}
+          {busy ? 'One moment…' : failed ? `Share ${button}` : canShare || !ready ? 'Share picture' : 'Save picture'}
         </button>
         <div className="so-links">
           {canShare && ready ? (
