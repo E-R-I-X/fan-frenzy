@@ -1,0 +1,47 @@
+import type { ShowConfig } from '../../types';
+import { NIB } from './host';
+import { MERLIN_QUESTIONS } from './questions';
+
+export const merlin: ShowConfig = {
+  id: 'merlin',
+  name: 'Merlin',
+  kind: 'TV series',
+  place: "Camelot",
+  theme: 'lake',
+  questions: MERLIN_QUESTIONS,
+  host: NIB,
+  ranks: [
+    { title: "Champion of Camelot", line: "Every quest finished. The whole hall is cheering." },
+    { title: "Knight of the Table", line: "So close to the crown. One more quest!" },
+    { title: "Loyal Squire", line: "Good work. Polish your shield and go again." },
+    { title: "New Page", line: "Every knight started here. Try again!" },
+  ],
+  medals: ["sword", "crown", "wand"],
+  pronounce: {
+    "Camelot": "Kam-uh-lot",
+    "Gaius": "Guy-us",
+    "Guinevere": "Gwin-uh-veer",
+    "Gwaine": "Gwayne",
+    "Uther": "Yoo-ther",
+    "Kilgharrah": "Kil-gah-rah",
+    "Aithusa": "Eye-thoo-suh",
+    "Balinor": "Bal-ih-nor",
+    "Hunith": "Hoo-nith",
+    "Nimueh": "Nim-oo-ay",
+    "Igraine": "Ee-grayn",
+    "Elyan": "Ell-ee-an",
+    "Ealdor": "Ell-dor",
+    "Emrys": "Em-riss",
+    "Morgause": "Mor-gohz",
+    "Cenred": "Ken-red",
+    "Sidhe": "Shee",
+    "Dorocha": "Doh-roh-kuh",
+    "Cailleach": "Kal-yukh",
+    "Agravaine": "Ag-ruh-vayn",
+    "Ismere": "Iz-meer",
+    "Camlann": "Kam-lan",
+    "Pierrefonds": "Pee-air-fon",
+    "Percival": "Per-sih-vul",
+    "Isolde": "Ih-zol-duh",
+  },
+};

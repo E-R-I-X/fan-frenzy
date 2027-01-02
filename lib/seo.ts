@@ -57,6 +57,8 @@ export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'
         `Free ${show.name} quiz with questions from ${show.place}, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz with questions from ${show.place}. ${play}`,
         `Free ${show.name} quiz, easy to expert, ${from}. ${play} No sign-up.`,
+        // for a short name and a short place, such as Merlin in Camelot
+        `Free ${show.name} quiz for fans, with questions from ${show.place}, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz, easy to expert. ${play} No sign-up.`,
         `Free ${show.name} quiz. ${play}`,
       ];
