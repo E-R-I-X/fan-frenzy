@@ -139,7 +139,8 @@ export function logSession(): void {
 }
 
 /**
- * Once per visit, the first time someone touches, scrolls or presses a key. Only real people do, so the
+ * Once per visit, the first time someone touches, clicks, turns the wheel or presses a key. Only real people do. A bare
+ * 'scroll' doesn't count: some bots scroll the page with code the moment it loads, and were counted as people. So the
  * admin dashboard counts a visitor once they've done this (or played), and leaves the rest out as bots.
  */
 export function logEngaged(): void {
@@ -149,7 +150,7 @@ export function logEngaged(): void {
   } catch {
     return;
   }
-  const kinds = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'] as const;
+  const kinds = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
   const once = () => {
     kinds.forEach((k) => window.removeEventListener(k, once, true));
     try {

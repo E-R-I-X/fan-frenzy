@@ -2,6 +2,8 @@ import type { RefObject } from 'react';
 import type { ThemeId } from '@/lib/types';
 import { Cabinet, Cupcake, Emblem, Fairylights, RoseWindow, Portal, Gauge, Locket, MacaronDial, LampDial, Marquee, Matchday, PizzaDial, PlateDial, PocketWatch, Radar, Spire } from './Dial';
 import { HoopDial, RingLightDial, UmbrellaDial } from './VoteWorlds';
+import { AtomDial, CupDial, LockDial, RoseDial, ShieldDial } from './ClassicWorlds';
+import { FlowerDial, GlowDial, SprinkleDial, TableDial, VaultDial } from './LegendWorlds';
 import { CompassDial, SunDial } from './SeaWorlds';
 import Medallion from './Medallion';
 import Porthole from './Porthole';
@@ -51,6 +53,26 @@ export default function TimerFrame(props: {
       return <PlateDial {...rest} />;
     case 'lantern':
       return <LampDial {...rest} />;
+    case 'cafe':
+      return <CupDial {...rest} />;
+    case 'frost':
+      return <ShieldDial {...rest} />;
+    case 'lab':
+      return <AtomDial {...rest} />;
+    case 'yard':
+      return <LockDial {...rest} />;
+    case 'gloom':
+      return <RoseDial {...rest} />;
+    case 'vault':
+      return <VaultDial {...rest} />;
+    case 'lake':
+      return <TableDial {...rest} />;
+    case 'road':
+      return <GlowDial {...rest} />;
+    case 'wisteria':
+      return <FlowerDial {...rest} />;
+    case 'diner':
+      return <SprinkleDial {...rest} />;
     case 'bamboo':
       return <UmbrellaDial {...rest} />;
     case 'webcam':

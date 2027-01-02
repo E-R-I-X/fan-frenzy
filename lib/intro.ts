@@ -10,7 +10,7 @@ export type IntroChoice = 'cartoons' | 'anime' | 'tv' | 'marvel' | 'barbie' | 'f
 export const INTRO_OPTIONS: { id: IntroChoice; label: string; hint: string; theme: ThemeId }[] = [
   { id: 'cartoons', label: 'Cartoons', hint: 'SpongeBob and more', theme: 'sea' },
   { id: 'anime', label: 'Anime', hint: 'Naruto and more', theme: 'wall' },
-  { id: 'tv', label: 'TV', hint: 'The Vampire Diaries', theme: 'night' },
+  { id: 'tv', label: 'TV', hint: 'Friends and more', theme: 'night' },
   { id: 'marvel', label: 'Marvel', hint: 'A quiz for every film', theme: 'cosmic' },
   { id: 'barbie', label: 'Barbie', hint: 'Every Barbie film', theme: 'dream' },
   { id: 'football', label: 'Football', hint: 'Premier League and more', theme: 'floodlit' },
@@ -21,7 +21,7 @@ export const INTRO_QUIZZES: Record<IntroChoice, string[]> = {
   // animated shows only: Nickelodeon's live-action shows are TV
   cartoons: ['spongebob', 'avatar', 'teen-titans-go', 'miraculous'],
   anime: ['attack-on-titan', 'naruto', 'one-piece'],
-  tv: ['the-vampire-diaries', 'emily-in-paris', 'stranger-things', 'henry-danger', 'the-thundermans', 'victorious', 'game-shakers', 'icarly', 'sam-and-cat'],
+  tv: ['the-vampire-diaries', 'friends', 'emily-in-paris', 'stranger-things', 'henry-danger', 'the-thundermans', 'victorious', 'game-shakers', 'icarly', 'sam-and-cat'],
   marvel: ['avengers-endgame', 'iron-man', 'the-avengers', 'spider-man-no-way-home', 'black-panther', 'thor-ragnarok', 'guardians-of-the-galaxy', 'deadpool-and-wolverine'],
   barbie: ['barbie-swan-lake', 'barbie-princess-charm-school', 'barbie-rapunzel', 'barbie-nutcracker', 'barbie-mermaidia', 'barbie-fairytopia'],
   football: ['premier-league', 'champions-league', 'la-liga', 'world-cup'],

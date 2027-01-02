@@ -21,6 +21,8 @@ import { iCarly } from './icarly';
 import { nba } from './nba';
 import { emilyInParis } from './emily';
 import { fromShow } from './from';
+import { friends } from './friends';
+import { gameOfThrones } from './gameofthrones';
 import { gameShakers } from './gameshakers';
 import { henryDanger } from './henrydanger';
 import { miraculous } from './miraculous';
@@ -34,7 +36,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, iCarly, nba, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, iCarly, nba, friends, gameOfThrones, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -79,6 +81,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   'emily-in-paris': 'emily in paris netflix emily cooper gabriel mindy sylvie camille alfie marcello savoir agence grateau rome fashion',
   from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'one-piece': 'one piece onepiece luffy zoro nami sanji usopp chopper straw hat pirates anime manga wano netflix',
+  friends: 'friends ross rachel monica chandler joey phoebe central perk new york sitcom classic',
+  'game-of-thrones': 'got game of thrones westeros stark lannister targaryen jon snow daenerys arya tyrion dragons winterfell hbo',
   naruto: 'naruto shippuden uzumaki sasuke sakura kakashi itachi hokage hidden leaf konoha ninja akatsuki gaara anime manga',
   icarly: 'icarly i carly shay sam puckett freddie benson spencer gibby nevel nickelodeon web show seattle',
   nba: 'nba basketball lakers warriors bulls celtics knicks lebron james jordan kobe curry giannis hoops finals america',

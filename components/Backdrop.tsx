@@ -1,4 +1,6 @@
 import { BambooMorning, StreetCourt, StudioWall } from './VoteWorlds';
+import { CafeEvening, FrostFall, GloomStorm, LabWall, YardNight } from './ClassicWorlds';
+import { LakeMorning, DinerNight, RoadNight, VaultRoom, WisteriaNight } from './LegendWorlds';
 import { LagoonEvening, OpenSea } from './SeaWorlds';
 import type { CSSProperties } from 'react';
 import type { FootballTheme, ThemeId } from '@/lib/types';
@@ -28,6 +30,16 @@ export default function Backdrop({ theme }: { theme: ThemeId | 'hub' }) {
   if (theme === 'bamboo') return <BambooMorning />;
   if (theme === 'webcam') return <StudioWall />;
   if (theme === 'court') return <StreetCourt />;
+  if (theme === 'cafe') return <CafeEvening />;
+  if (theme === 'frost') return <FrostFall />;
+  if (theme === 'lab') return <LabWall />;
+  if (theme === 'yard') return <YardNight />;
+  if (theme === 'gloom') return <GloomStorm />;
+  if (theme === 'vault') return <VaultRoom />;
+  if (theme === 'lake') return <LakeMorning />;
+  if (theme === 'road') return <RoadNight />;
+  if (theme === 'wisteria') return <WisteriaNight />;
+  if (theme === 'diner') return <DinerNight />;
   if (theme === 'lagoon') return <LagoonEvening />;
   if (theme === 'voyage') return <OpenSea />;
   if (FOOTBALL_THEMES.has(theme)) return <Stadium variant={theme as FootballTheme} />;

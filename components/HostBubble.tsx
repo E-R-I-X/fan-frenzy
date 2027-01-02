@@ -2,6 +2,8 @@ import type { HostPack } from '@/lib/types';
 import Ember from './Ember';
 import { Bea, Bitsy, Bola, Corvin, Encore, Gadget, Glimmer, Jules, Kestrel, Kix, Mimi, Pip, Quill, Spark, Sprinkles, Static, Zap } from './Hosts';
 import { Blip, Mochi, Stretch } from './VoteWorlds';
+import { Clank, Digby, Drizzle, Mugsy, Quark } from './ClassicWorlds';
+import { Ayame, Nib, Buttercup, Tick, Zib } from './LegendWorlds';
 import { Ayo, Pinch } from './SeaWorlds';
 import { Colette, Pep, Wick } from './WorldHosts';
 import Lumi from './Lumi';
@@ -35,6 +37,26 @@ export function HostAvatar({ avatar, talking = false }: { avatar: HostPack['avat
       return <Colette talking={talking} />;
     case 'wick':
       return <Wick talking={talking} />;
+    case 'mugsy':
+      return <Mugsy talking={talking} />;
+    case 'clank':
+      return <Clank talking={talking} />;
+    case 'quark':
+      return <Quark talking={talking} />;
+    case 'digby':
+      return <Digby talking={talking} />;
+    case 'drizzle':
+      return <Drizzle talking={talking} />;
+    case 'tick':
+      return <Tick talking={talking} />;
+    case 'nib':
+      return <Nib talking={talking} />;
+    case 'zib':
+      return <Zib talking={talking} />;
+    case 'ayame':
+      return <Ayame talking={talking} />;
+    case 'buttercup':
+      return <Buttercup talking={talking} />;
     case 'mochi':
       return <Mochi talking={talking} />;
     case 'blip':

@@ -2,6 +2,8 @@ import type { ThemeId } from '@/lib/types';
 import { ArcadeScene, CastleScene, CosmicScene, DreamScene, HeroScene, LairScene, NightScene, ParisScene, CandleScene, SitterScene, StadiumScene, StageScene, UpsideScene, WallScene } from './Scenes';
 import ScrollScene from './ScrollScene';
 import { BambooScene, CourtScene, WebcamScene } from './VoteWorlds';
+import { CafeScene, FrostScene, GloomScene, LabScene, YardScene } from './ClassicWorlds';
+import { CamperScene, LakeScene, DinerScene, VaultScene, WisteriaScene } from './LegendWorlds';
 import { LagoonScene, VoyageScene } from './SeaWorlds';
 import SeaScene from './SeaScene';
 import { BistroScene, LanternScene, PizzaScene } from './WorldScenes';
@@ -47,6 +49,26 @@ export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId
       return <WebcamScene uid={uid} />;
     case 'court':
       return <CourtScene uid={uid} />;
+    case 'cafe':
+      return <CafeScene uid={uid} />;
+    case 'frost':
+      return <FrostScene uid={uid} />;
+    case 'lab':
+      return <LabScene uid={uid} />;
+    case 'yard':
+      return <YardScene uid={uid} />;
+    case 'gloom':
+      return <GloomScene uid={uid} />;
+    case 'vault':
+      return <VaultScene uid={uid} />;
+    case 'lake':
+      return <LakeScene uid={uid} />;
+    case 'road':
+      return <CamperScene uid={uid} />;
+    case 'wisteria':
+      return <WisteriaScene uid={uid} />;
+    case 'diner':
+      return <DinerScene uid={uid} />;
     case 'lagoon':
       return <LagoonScene uid={uid} />;
     case 'voyage':
