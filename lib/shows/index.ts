@@ -24,6 +24,8 @@ import { naruto } from './naruto';
 import { iCarly } from './icarly';
 import { nba } from './nba';
 import { dragonBallZ } from './dbz';
+import { theOriginals } from './originals';
+import { myHeroAcademia } from './mha';
 import { brooklynNineNine } from './b99';
 import { gumball } from './gumball';
 import { bridgerton } from './bridgerton';
@@ -55,7 +57,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...DC_QUIZZES, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, dragonBallZ, pokemon, ben10, gumball, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, squidGame, greysAnatomy, bridgerton, brooklynNineNine, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...DC_QUIZZES, ...HARRY_POTTER_FILMS, tvd, theOriginals, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, myHeroAcademia, dragonBallZ, pokemon, ben10, gumball, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, squidGame, greysAnatomy, bridgerton, brooklynNineNine, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -109,6 +111,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   bridgerton: 'bridgerton netflix lady whistledown daphne simon duke anthony kate penelope colin polin benedict sophie eloise queen charlotte regency',
   'brooklyn-nine-nine': 'brooklyn nine nine 99 b99 jake peralta amy santiago holt rosa diaz terry boyle gina cheddar heist police andy samberg sitcom',
   'the-amazing-world-of-gumball': 'amazing world of gumball watterson darwin anais nicole richard penny elmore rob carrie tobias cartoon network',
+  'the-originals': 'the originals klaus elijah rebekah mikaelson hayley hope marcel davina new orleans hybrid vampire diaries spin off legacies',
+  'my-hero-academia': 'my hero academia mha bnha boku no hero deku izuku midoriya bakugo todoroki all might uraraka quirk ua plus ultra',
   wwe: 'wwe wwf wrestling wrestlemania royal rumble smackdown raw john cena undertaker roman reigns the rock cody rhodes sport',
   'kpop-demon-hunters': 'kpop k-pop demon hunters huntrix huntr x rumi mira zoey jinu saja boys golden movie film',
   merlin: 'merlin bbc arthur morgana gwen gaius uther camelot kilgharrah dragon excalibur knights colin morgan bradley james',

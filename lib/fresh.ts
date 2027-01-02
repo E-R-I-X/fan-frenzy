@@ -6,6 +6,8 @@ export const FRESH_DAYS = 10;
 
 /** Newest first: the quiz or family id, and the day it was added. */
 export const ADDED: { id: string; day: string }[] = [
+  { id: 'the-originals', day: '2027-01-02' },
+  { id: 'my-hero-academia', day: '2027-01-02' },
   { id: 'the-amazing-world-of-gumball', day: '2027-01-02' },
   { id: 'brooklyn-nine-nine', day: '2027-01-02' },
   { id: 'squid-game', day: '2027-01-02' },

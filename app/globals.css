@@ -525,6 +525,34 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --k4: #c8baff;
   --sprink: #2b2352;
 }
+.app[data-theme='jazz'] {
+  --ink: #231033;
+  --soft: #fbf3ff;
+  --mute: #5f4a72;
+  --card: #ffffff;
+  --hi: #a8284f;
+  --medal: #ffe08a;
+  --scene: #a04a78;
+  --k1: #ffb0c4;
+  --k2: #ffdf7a;
+  --k3: #a8e6bd;
+  --k4: #c9b5ff;
+  --sprink: #231033;
+}
+.app[data-theme='academy'] {
+  --ink: #16284f;
+  --soft: #eef7ff;
+  --mute: #45587f;
+  --card: #ffffff;
+  --hi: #b8321f;
+  --medal: #ffe08a;
+  --scene: #3fa2f5;
+  --k1: #ffb39c;
+  --k2: #ffe07a;
+  --k3: #a6e8b8;
+  --k4: #a8d4fa;
+  --sprink: #16284f;
+}
 .app[data-theme='diner'] {
   --ink: #26143a;
   --soft: #fdf0f7;
@@ -670,6 +698,8 @@ body:has(.app[data-theme='lake']) { background: #3a9bd1; }
 body:has(.app[data-theme='road']) { background: #3d4756; }
 body:has(.app[data-theme='wisteria']) { background: #3a2f7a; }
 body:has(.app[data-theme='diner']) { background: #a84a7c; }
+body:has(.app[data-theme='academy']) { background: #e8804f; }
+body:has(.app[data-theme='jazz']) { background: #2a1452; }
 body:has(.app[data-theme='silly']) { background: #c9b8ff; }
 body:has(.app[data-theme='station']) { background: #5a6478; }
 body:has(.app[data-theme='garden']) { background: #8fd48a; }
@@ -864,7 +894,7 @@ button, input { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 /* white on the dark quizzes' backdrops, where a dark ring can't be seen; back to dark on their white cards */
-.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='pizza'], .app[data-theme='lantern'], .app[data-theme='lagoon'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'], .app[data-theme='charm'], .app[data-theme='metro'], .app[data-theme='arena'], .app[data-theme='concert'] { --focus: #fff; }
+.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='pizza'], .app[data-theme='lantern'], .app[data-theme='lagoon'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'], .app[data-theme='charm'], .app[data-theme='metro'], .app[data-theme='jazz'], .app[data-theme='arena'], .app[data-theme='concert'] { --focus: #fff; }
 .card > *, .setpanel > *, .sheet > * { --focus: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 h1, h2, h3 { margin: 0; letter-spacing: -0.01em; font-weight: 400; }
@@ -958,7 +988,7 @@ p { margin: 0 0 12px; }
 .lake-bg { background: linear-gradient(180deg, #5bb7ea 0%, #cfeaf2 46%, #ffeec2 78%); }
 .road-bg { background: linear-gradient(180deg, #0f2f4a 0%, #1f8f6a 58%, #b9ec6a 92%); }
 .wisteria-bg { background: radial-gradient(circle at 50% 14%, rgba(255, 243, 207, 0.4) 0, transparent 34%), linear-gradient(180deg, #1f2464 0%, #6a4fb0 62%, #d98a9f 100%); }
-.charm-bg, .crater-bg, .metro-bg, .play-bg, .trail-bg, .ward-bg, .garden-bg, .station-bg, .silly-bg, .arena-bg, .concert-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.charm-bg, .crater-bg, .metro-bg, .play-bg, .trail-bg, .ward-bg, .garden-bg, .station-bg, .silly-bg, .jazz-bg, .academy-bg, .arena-bg, .concert-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .arena-bg { background: linear-gradient(180deg, #2b1152 0%, #b3245f 58%, #ff8a3d 100%); }
 .concert-bg { background: linear-gradient(180deg, #26115c 0%, #9a2fb8 58%, #ff86c0 100%); }
 .charm-bg { background: linear-gradient(180deg, #171c52 0%, #3f63c9 62%, #ffb7a0 100%); }
@@ -970,6 +1000,8 @@ p { margin: 0 0 12px; }
 .garden-bg { background: linear-gradient(180deg, #86bdf0 0%, #d6e6fb 60%, #ffe6f0 100%); }
 .station-bg { background: linear-gradient(180deg, #3f9fd8 0%, #bfe3f5 60%, #ffeabc 100%); }
 .silly-bg { background: linear-gradient(180deg, #56c0fb 0%, #c4eeff 60%, #eaffd6 100%); }
+.jazz-bg { background: linear-gradient(180deg, #2a1452 0%, #7a3a78 62%, #e0703f 100%); }
+.academy-bg { background: linear-gradient(180deg, #3f9ff2 0%, #bfe6ff 60%, #eaffd8 100%); }
 .diner-bg { background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 50%, transparent 50%) 0 0 / 60px 100%, linear-gradient(180deg, #46b9b1 0%, #7fd8cc 52%, #ff9fc0 100%); }
 .sprinkle-rain span { position: absolute; top: -30px; height: 17px !important; border-radius: 9px; background: #7b5cf0; opacity: 0.75; animation: fall linear infinite; }
 .sprinkle-rain span:nth-child(3n) { background: #ffe34d; }
@@ -998,6 +1030,8 @@ p { margin: 0 0 12px; }
 .lumi.duchess.talking .mouth { transform-origin: 60px 88px; }
 .lumi.glaze.talking .mouth { transform-origin: 60px 90px; }
 .lumi.oddie.talking .mouth { transform-origin: 54px 90px; }
+.lumi.remy.talking .mouth { transform-origin: 60px 72px; }
+.lumi.tiffin.talking .mouth { transform-origin: 60px 86px; }
 .lagoon-bg, .voyage-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .lagoon-bg { background: radial-gradient(circle at 50% 12%, rgba(255, 224, 138, 0.5) 0, transparent 34%), linear-gradient(180deg, #d5467a 0%, #ff8f45 26%, #a8327c 58%, #3b1760 100%); }
 .voyage-bg { background: linear-gradient(180deg, #2fa4f0 0%, #a9e1ff 62%, #dff5ff 100%); }

@@ -3,9 +3,9 @@ import Ember from './Ember';
 import { Bea, Bitsy, Bola, Corvin, Encore, Gadget, Glimmer, Jules, Kestrel, Kix, Mimi, Pip, Quill, Spark, Sprinkles, Static, Zap } from './Hosts';
 import { Blip, Mochi, Stretch } from './VoteWorlds';
 import { Clank, Digby, Drizzle, Mugsy, Quark } from './ClassicWorlds';
-import { Beam, Dinger, Mamo, Bao, Rollo, Pulse, Duchess, Glaze, Oddie } from './PartyWorlds';
+import { Beam, Dinger, Mamo, Bao, Rollo, Pulse, Duchess, Glaze, Oddie, Remy } from './PartyWorlds';
 import { Ledge } from './MetroWorld';
-import { Ruck } from './SundayWorlds';
+import { Ruck, Tiffin } from './SundayWorlds';
 import { Ayame, Nib, Buttercup, Tick, Zib } from './LegendWorlds';
 import { Ayo, Pinch } from './SeaWorlds';
 import { Colette, Pep, Wick } from './WorldHosts';
@@ -82,6 +82,10 @@ export function HostAvatar({ avatar, talking = false }: { avatar: HostPack['avat
       return <Glaze talking={talking} />;
     case 'oddie':
       return <Oddie talking={talking} />;
+    case 'remy':
+      return <Remy talking={talking} />;
+    case 'tiffin':
+      return <Tiffin talking={talking} />;
     case 'mochi':
       return <Mochi talking={talking} />;
     case 'blip':

@@ -1,9 +1,10 @@
-// More worlds: a grassy trail into a little town (Pokemon).
+// More worlds: a grassy trail into a little town (Pokemon) and a hero school's running track (My Hero Academia).
 // All original drawings: no characters, creatures, balls, badges or logos from any of the shows.
 import type { ReactNode } from 'react';
 import { at, Dial, type DialProps } from './Dial';
 
 const TRAIL = '#173b2e';
+const HERO = '#16284f';
 
 const J = { strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const Sky = ({ id, a, b, c }: { id: string; a: string; b: string; c?: string }) => (
@@ -42,6 +43,32 @@ export function TrailScene({ uid }: S) {
   );
 }
 
+/** A big school with a running track. Somebody has been through the gym wall again. */
+export function AcademyScene({ uid }: S) {
+  return (
+    <svg {...box}>
+      <Sky id={`ac-${uid}`} a="#3fa2f5" b="#d9f4ff" />
+      <g fill="#fff" stroke={HERO} strokeWidth="5" {...J}><path d="M22 78q4-20 24-16 10-20 34-10 24-8 28 14 20 2 18 18-4 10-18 10H38q-16 0-16-16zM352 56q4-14 20-12 8-14 26-8 18-4 22 10 16 2 14 14-2 10-14 10h-54q-14 0-14-14z" /></g>
+      <g stroke={HERO} strokeWidth="5" {...J}>
+        {[[6, 150, 44, 90], [54, 126, 36, 112], [392, 130, 40, 108], [436, 152, 52, 86]].map(([x, y, w, h], i) => <g key={x}><path d={`M${x} ${y}h${w}v${h}h-${w}z`} fill={i % 2 ? '#7fb4ea' : '#98c6f2'} /><path d={`M${x + 12} ${y + 18}v.1M${x + w - 12} ${y + 18}v.1M${x + 12} ${y + 42}v.1M${x + w - 12} ${y + 42}v.1`} stroke="#fff" strokeWidth="8" /></g>)}
+        {/* school */}
+        <path d="M104 236v-76h272v76z" fill="#fff6e4" /><path d="M176 236V92h128v144z" fill="#fff" /><path d="M164 78h152v18H164z" fill="#ff5a3d" /><path d="M96 150h80v14H96zM304 150h80v14h-80z" fill="#ff5a3d" />
+        <circle cx="240" cy="124" r="19" fill="#fff6c9" /><path d="M240 112v12l9 6" fill="none" strokeWidth="4.4" />
+        {[[190, 156], [222, 156], [254, 156], [284, 156], [116, 176], [144, 176], [318, 176], [346, 176], [116, 206], [144, 206], [318, 206], [346, 206]].map(([x, y]) => <path key={`${x}${y}`} d={`M${x - 4} ${y}h20v18h-20z`} fill="#8fd6f5" strokeWidth="4" />)}
+        <path d="M204 236v-46h72v46z" fill="#2f6fd0" /><path d="M240 190v46" strokeWidth="4" /><path d="M214 204h14M252 204h14" stroke="#bfe6ff" strokeWidth="5" />
+        {[[176, 78, '#ffd23f'], [304, 78, '#ffd23f']].map(([x, y, c]) => <path key={x as number} d={`M${x} ${y}V44l26 9-26 10`} fill={c as string} strokeWidth="4.4" />)}
+        {/* track */}
+        <path d="M-10 236h500v94H-10z" fill="#7fd07a" /><path d="M-10 258q250-26 500 0v72H-10z" fill="#e8804f" /><path d="M-10 282q250-26 500 0M-10 306q250-26 500 0" fill="none" stroke="#fff6e4" strokeWidth="4.4" />
+        {/* a hole in the gym wall, again */}
+        <path d="M22 262l6-26 14 8 8-18 12 14 16-8-2 20 10 10z" fill="#c9d3dc" /><path d="M96 262l6-10 12 2-2 10zM8 276l8-8 10 6-6 8z" fill="#c9d3dc" strokeWidth="4" />
+        {/* hurdles */}
+        {[330, 404].map((x) => <g key={x}><path d={`M${x} 292v-32M${x + 46} 292v-32`} strokeWidth="7" /><path d={`M${x - 4} 254h54v13h-54z`} fill="#ffd23f" /><path d={`M${x + 10} 254v13M${x + 34} 254v13`} strokeWidth="4" /></g>)}
+      </g>
+      <g stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".9"><path d="M120 286h46M104 300h34M182 298h28" /></g>
+    </svg>
+  );
+}
+
 // ---------- hosts ----------
 
 type P = { talking?: boolean };
@@ -65,6 +92,22 @@ export function Ruck({ talking = false }: P) {
   );
 }
 
+/** Tiffin: a lunch box in a cape. Small, but very, very brave. */
+export function Tiffin({ talking = false }: P) {
+  return (
+    <svg {...wrap('tiffin', talking)}>
+      <g stroke={HERO} {...G}>
+        <path d="M24 46Q4 76 8 110q12-8 20-2 8-8 18 0h40q10-8 16 0 6-6 12 0 2-36-18-64z" fill="#ff5a3d" />
+        <path d="M42 24q0-14 18-14t18 14" fill="none" strokeWidth="12" /><path d="M42 24q0-14 18-14t18 14" fill="none" stroke="#ffd23f" strokeWidth="5" />
+        <path d="M20 36q0-12 12-12h56q12 0 12 12v10H20z" fill="#2fb872" /><path d="M20 46h80v44q0 12-12 12H32q-12 0-12-12z" fill="#5fe08f" /><path d="M52 40h16v13H52z" fill="#ffd23f" strokeWidth="3" /><path d="M28 54v24" stroke="#c9ffd8" strokeWidth="5" />
+        <path d="M36 102v10M84 102v10" strokeWidth="9" /><path d="M36 58l13 4M84 58l-13 4" strokeWidth="4" />
+        <path className="mouth" d="M47 83q13 8 26 0-1 12-13 12T47 83z" fill="#8f2f1f" strokeWidth="2.6" />
+      </g>
+      <Eyes y={72} ink={HERO} /><circle cx="33" cy="84" r="4.6" fill="#ffb3a0" /><circle cx="87" cy="84" r="4.6" fill="#ffb3a0" />
+    </svg>
+  );
+}
+
 // ---------- page backgrounds ----------
 
 export function TrailMorning() {
@@ -84,6 +127,24 @@ export function TrailMorning() {
   );
 }
 
+export function AcademyDay() {
+  const side = (c: string) => (
+    <g stroke={HERO} strokeWidth="6" {...J}>
+      <path d="M10 430V180h104v250z" fill="#fff6e4" /><path d="M-4 180h132v-22H-4z" fill="#ff5a3d" />
+      <path d="M44 158V60l52 20-52 20" fill={c} /><circle cx="44" cy="54" r="7" fill="#fff" strokeWidth="4.6" />
+      {[206, 268, 330].map((y) => <path key={y} d={`M26 ${y}h28v36H26zM72 ${y}h28v36H72z`} fill="#8fd6f5" strokeWidth="5" />)}
+    </g>
+  );
+  return (
+    <div className="academy-bg" aria-hidden="true">
+      <div className="puffs">{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ left: `${(i * 37 + 9) % 100}%`, width: 90 + (i % 3) * 80, height: 90 + (i % 3) * 80, animationDelay: `${-i * 2.3}s`, animationDuration: `${34 + (i % 4) * 4}s` }} />)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 48q300-44 600-10t600-12v110H0z" fill="#7fd07a" stroke={HERO} strokeWidth="5" /><path d="M0 84q300-34 600-4t600-6v60H0z" fill="#e8804f" stroke={HERO} strokeWidth="5" /><path d="M0 108q300-30 600-4t600-6" fill="none" stroke="#fff6e4" strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side('#ffd23f')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side('#5fe08f')}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -96,4 +157,9 @@ const ring = (n: number, draw: (i: number) => ReactNode) =>
 /** Trail theme: a walker's compass, with blades of grass round the rim. */
 export function TrailDial(props: DialProps) {
   return <Dial {...props} look={{ id: 'trail', ink: TRAIL, rim: '#2f8f55', face: ['#ffffff', '#efffdc'], trim: <>{ring(16, (i) => <path d={i % 4 ? 'M-5 7q1-9 5-13 4 4 5 13z' : 'M-5.5 7L0-10 5.5 7z'} fill={i % 4 ? '#9be07a' : '#ffc94a'} stroke={TRAIL} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
+}
+
+/** Academy theme: bright bursts, like a punch landing. */
+export function BurstDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'burst', ink: HERO, rim: '#2f7fe0', face: ['#ffffff', '#e6f6ff'], trim: <>{ring(12, (i) => <path d="M0-10L2.8-4 9-5.4 5.4 0 9 5.4 2.8 4 0 10-2.8 4-9 5.4-5.4 0-9-5.4-2.8-4z" fill={i % 2 ? '#ffd23f' : '#ff6a4d'} stroke={HERO} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
 }

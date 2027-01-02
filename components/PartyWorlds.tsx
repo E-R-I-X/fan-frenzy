@@ -317,6 +317,23 @@ const wrap = (name: string, talking: boolean) => ({ className: `lumi ${name}${ta
 const G = { strokeWidth: 3.8, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 type P = { talking?: boolean };
 
+/** Remy: a small bat in a bow tie. Terribly polite, mostly upside down. */
+export function Remy({ talking = false }: P) {
+  return (
+    <svg {...wrap('remy', talking)}>
+      <g stroke={JAZZ} {...G}>
+        <path d="M36 66Q20 38 3 42q7 9 4 20 8 0 10 11 8-3 12 7 5-4 10 0zM84 66q16-28 33-24-7 9-4 20-8 0-10 11-8-3-12 7-5-4-10 0z" fill="#5a3a9c" />
+        <path d="M34 34L26 6l22 16zM86 34l8-28-22 16z" fill="#7a55c4" /><path d="M36 26l-5-12 10 8zM84 26l5-12-10 8z" fill="#ff9fc0" strokeWidth="2.4" />
+        <path d="M34 82q-4 24 26 32 30-8 26-32z" fill="#7a55c4" /><path d="M38 84l22 28 22-28q4 22-22 30-26-8-22-30z" fill="#c9304f" strokeWidth="3" /><path d="M50 84l10 14 10-14z" fill="#fff" strokeWidth="2.8" /><path d="M60 92l-10-6v12zM60 92l10-6v12z" fill="#ffc933" strokeWidth="2.8" />
+        <path d="M26 52q0-34 34-34t34 34-34 34-34-34z" fill="#7a55c4" /><path d="M33 42q5-14 17-17" fill="none" stroke="#b39af0" strokeWidth="5" />
+        <circle cx="46" cy="50" r="12.5" fill="#fff" strokeWidth="3" /><circle cx="74" cy="50" r="12.5" fill="#fff" strokeWidth="3" /><path d="M57 60h6l-3 4z" fill={JAZZ} strokeWidth="2" />
+        <path className="mouth" d="M47 68q13 7 26 0-2 12-13 12T47 68z" fill="#8f2f1f" strokeWidth="2.6" /><path d="M51 70l2.6 6 3-4.8zM63.4 71.2l3 4.8 2.6-6z" fill="#fff" strokeWidth="1.6" />
+      </g>
+      <Eyes y={51} ink={JAZZ} l={48} r={72} />
+    </svg>
+  );
+}
+
 /** Dinger: the ring bell. Everything starts when he says so. */
 export function Dinger({ talking = false }: P) {
   return (
@@ -611,6 +628,24 @@ export function SillyDay() {
   );
 }
 
+export function JazzNight() {
+  const house = (c: string, t: string) => (
+    <g stroke={JAZZ} strokeWidth="6" {...J}>
+      <path d="M8 430V140h108v290z" fill={c} /><path d="M-4 140h132v-20H-4z" fill={t} />
+      {[172, 300].map((y) => <g key={y}><path d={`M26 ${y}h28v62H26zM72 ${y}h28v62H72z`} fill="#ffe08a" strokeWidth="5" /><path d={`M-6 ${y + 62}h136v12H-6z`} fill="#3a1d55" strokeWidth="5" /><path d={`M-6 ${y + 38}h136`} strokeWidth="6" /><path d={`M4 ${y + 38}v24M20 ${y + 38}v24M36 ${y + 38}v24M52 ${y + 38}v24M68 ${y + 38}v24M84 ${y + 38}v24M100 ${y + 38}v24M118 ${y + 38}v24`} strokeWidth="3.6" /></g>)}
+      <path d="M12 246h36q0 20-18 24-18-4-18-24zM78 246h36q0 20-18 24-18-4-18-24z" fill="#5fc46a" strokeWidth="5" />
+    </g>
+  );
+  return (
+    <div className="jazz-bg" aria-hidden="true">
+      <div className="sparks">{float(14, 9, 10, 20)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 130V74h90V48h80v30h100V40h70v36h90V54h80V34l24-26 24 26v44h90V46h90v32h80V38h80v38h100V50h90v28h90v52z" fill="#4a2a6a" stroke={JAZZ} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{house('#c9486a', '#3f8f7a')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{house('#8a5fd0', '#e0a03f')}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -666,4 +701,10 @@ export function IcingDial(props: DialProps) {
 export function OddDial(props: DialProps) {
   const C = ['#ff7d4d', '#ffe34d', '#ff8fb4', '#5fe0c8'];
   return <Dial {...props} look={{ id: 'odd', ink: TOWN, rim: '#8f6cf0', face: ['#ffffff', '#f1ffdf'], trim: <>{ring(16, (i) => <path d={['M0-8.5L7.5 6h-15z', 'M-6-6H6V6H-6z', 'M0-7.5A7.5 7.5 0 1 1-.1-7.5z', 'M-8 0Q-4-9 0 0T8 0Q4 9 0 2T-8 0z'][i % 4]} fill={C[(i * 3) % 4]} stroke={TOWN} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
+}
+
+/** Jazz theme: a string of party beads. */
+export function BeadDial(props: DialProps) {
+  const C = ['#ffd23f', '#a88cff', '#5fe08f'];
+  return <Dial {...props} look={{ id: 'bead', ink: JAZZ, rim: '#5a3a9c', face: ['#ffffff', '#fff0df'], trim: <>{ring(18, (i) => <><circle r="7.2" fill={C[i % 3]} stroke={JAZZ} strokeWidth="2.2" /><circle cx="-2.2" cy="-2.4" r="1.9" fill="#fff" /></>)}</> }} />;
 }
