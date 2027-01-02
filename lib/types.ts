@@ -14,6 +14,8 @@ export interface Question {
   p: string;
   f?: string;
   t?: 0;
+  /** The day a question was added to a quiz that was already live ('2027-01-09'): it goes to the front of the daily's queue. */
+  since?: string;
 }
 
 export interface Rank {

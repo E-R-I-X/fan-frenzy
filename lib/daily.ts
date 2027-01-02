@@ -1,7 +1,7 @@
 // Daily challenge: the same 10 questions, in the same order, for everyone on the same (UTC) day.
-// They come from the daily set (a third of each show, see lib/deck.ts), which no other mode uses.
-// The set is worked through without repeats; when it runs out it's reshuffled and starts again.
-import { eligible } from './deck';
+// The whole quiz takes turns (see dailyTurns in lib/deck.ts), so a question only comes back when every other
+// question at its difficulty has been used. Normal play leaves out the coming week's daily questions.
+import { DAILY_TURNS, dailyTurns, dayNumber, eligible } from './deck';
 import { hashString, mulberry32, shuffle } from './random';
 import { PER_ROUND } from './scoring';
 import { load, save } from './storage';
@@ -11,16 +11,14 @@ export function dayKey(date: Date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Days since 1 January 1970 (UTC). */
-export function dayNumber(day: string): number {
-  return Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
-}
+export { dayNumber };
 
-/** `from` is 'daily' for one quiz, or 'all' when every question passed in is a daily question already (a family's pool). */
+/** `from` only matters for days before DAILY_TURNS: 'daily' for one quiz, or 'all' for a family's pool. */
 export function dailyRound(showId: string, questions: Question[], day: string, from: 'daily' | 'all' = 'daily'): { ids: number[]; opts: string[][] } {
   const n = dayNumber(day);
   const ids: number[] = [];
-  ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
+  if (n >= DAILY_TURNS) ids.push(...dailyTurns(questions, n).flat());
+  else ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
     const pool = eligible(questions, 'mcq', d, from);
     const need = PER_ROUND[i];
     // how many days one pass through this difficulty's daily questions lasts

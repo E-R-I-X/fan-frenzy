@@ -4,11 +4,10 @@
 // play, survival and battles, but they share one daily challenge and one daily leaderboard. That daily
 // draws from every member's daily-only questions (a third of each, see lib/deck.ts), so it lasts for
 // months and normal play still never shows a daily question.
-import { dailySet } from './deck';
+import { DAILY_MIN, dailySet } from './deck';
 import type { Question, ShowConfig } from './types';
 
-/** A quiz outside a family needs at least this many questions before it gets a daily challenge. */
-export const DAILY_MIN = 240;
+export { DAILY_MIN };
 
 /** A family's name inside a sentence: common words in lower case ("football"), names as they are ("Marvel"). */
 export function familyWord(name: string): string {
