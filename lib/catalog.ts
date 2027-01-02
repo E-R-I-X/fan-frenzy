@@ -133,6 +133,8 @@ export const QUIZ_LIST: QuizName[] = [
   { id: "game-of-thrones", name: "Game of Thrones" },
   { id: "prison-break", name: "Prison Break" },
   { id: "money-heist", name: "Money Heist" },
+  { id: "the-big-bang-theory", name: "The Big Bang Theory" },
+  { id: "wednesday", name: "Wednesday" },
   { id: "game-shakers", name: "Game Shakers" },
   { id: "the-thundermans", name: "The Thundermans" },
   { id: "victorious", name: "Victorious" },

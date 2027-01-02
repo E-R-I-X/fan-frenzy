@@ -5,7 +5,7 @@ import { SHOWS } from './shows';
 import { shortName, type DailyQuiz } from './streaks';
 
 /** Most played first (from the dashboard), so new players see the popular dailies before the rest. */
-const POPULAR = ['spongebob', 'game-shakers', 'avatar', 'attack-on-titan', 'one-piece', 'naruto', 'friends', 'game-of-thrones', 'money-heist', 'prison-break', 'teen-titans-go', 'the-vampire-diaries', 'emily-in-paris', 'from', 'football', 'nba', 'icarly', 'henry-danger', 'the-thundermans', 'victorious', 'miraculous', 'barbie', 'marvel', 'harry-potter', 'stranger-things', 'sam-and-cat'];
+const POPULAR = ['spongebob', 'game-shakers', 'avatar', 'attack-on-titan', 'one-piece', 'naruto', 'friends', 'wednesday', 'game-of-thrones', 'money-heist', 'the-big-bang-theory', 'prison-break', 'teen-titans-go', 'the-vampire-diaries', 'emily-in-paris', 'from', 'football', 'nba', 'icarly', 'henry-danger', 'the-thundermans', 'victorious', 'miraculous', 'barbie', 'marvel', 'harry-potter', 'stranger-things', 'sam-and-cat'];
 
 let cache: DailyQuiz[] | null = null;
 
