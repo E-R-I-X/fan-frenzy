@@ -38,6 +38,8 @@ const COLOURS: Record<ThemeId | 'hub', { bg: string; ink: string }> = {
   diner: { bg: '#58c9c0', ink: '#26143a' },
   arena: { bg: '#b3245f', ink: '#1c1030' },
   concert: { bg: '#9a2fb8', ink: '#1d0f3d' },
+  charm: { bg: '#3f63c9', ink: '#161a3a' },
+  crater: { bg: '#1f8fe0', ink: '#3a1d12' },
   bamboo: { bg: '#7fd6d0', ink: '#1d2a33' },
   webcam: { bg: '#7a3ff0', ink: '#26104a' },
   court: { bg: '#f58aa0', ink: '#2a1630' },

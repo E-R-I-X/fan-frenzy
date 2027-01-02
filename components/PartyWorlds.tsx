@@ -497,6 +497,31 @@ export function ConcertNight() {
   );
 }
 
+export function CharmNight() {
+  const slip = (x: number, y: number, r: number) => <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(${r})`}><path d="M-16 0h32v62h-32z" fill="#fff3dc" /><path d="M-7 12h14l-13 11h13l-13 11M-7 47q7 7 14 0" fill="none" stroke="#d8433a" strokeWidth="4" /></g>;
+  const side = <g stroke={CHARM} strokeWidth="6" {...J}><path d="M-10 40q70 30 140-20" fill="none" strokeWidth="11" />{slip(28, 46, 5)}{slip(86, 36, -6)}<path d="M28 420V300h46v120z" fill="#aab2cf" /><path d="M14 300v-50h74v50z" fill="#8ff0ff" /><path d="M0 250q51-16 102 0l-22-34H22z" fill="#4c5590" /></g>;
+  return (
+    <div className="charm-bg" aria-hidden="true">
+      <div className="sparks">{float(14, 9, 10, 20)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 70q160-90 330-20 150-70 300 0 170-80 330 10 130-50 240 10v70H0z" fill="#2c4a9c" stroke={CHARM} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side}</svg>
+    </div>
+  );
+}
+
+export function CraterDay() {
+  const rock = (c: string) => <g stroke={DUST} strokeWidth="6" {...J}><path d="M-10 430l8-210q36-44 84-10l40 220z" fill={c} /><path d="M10 270q34-14 74 0M4 330q44-16 92 2" fill="none" strokeWidth="5" /><path d="M-10 224q40-58 96-16l-8 22q-44-26-88 6z" fill="#f2b46a" /></g>;
+  return (
+    <div className="crater-bg" aria-hidden="true">
+      <div className="puffs">{float(6, 90, 80, 34)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 46q300-44 600-10t600-12v110H0z" fill="#f2b46a" stroke={DUST} strokeWidth="5" /><path d="M0 92q300-30 600-4t600-6v50H0z" fill="#e89a4f" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{rock('#e0793f')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{rock('#d0683a')}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -514,4 +539,14 @@ export function RopeDial(props: DialProps) {
 /** Concert theme: the bouncing bars of a music player. */
 export function BeatDial(props: DialProps) {
   return <Dial {...props} look={{ id: 'beat', ink: NEON, rim: '#5a2a94', face: ['#ffffff', '#f6e4ff'], trim: <>{ring(24, (i) => { const h = [5, 8, 6, 9][i % 4]; return <path d={`M-3.4-${h}h6.8v${h * 2}h-6.8z`} fill={['#8ff4ea', '#ff5da8', '#ffe34d'][i % 3]} stroke={NEON} strokeWidth="2" strokeLinejoin="round" />; })}</> }} />;
+}
+
+/** Charm theme: a ring of paper charms. */
+export function CharmDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'charm', ink: CHARM, rim: '#39406e', face: ['#ffffff', '#e2ebff'], trim: <>{ring(12, (i) => <><path d="M-5.5-8h11V8h-11z" fill="#fff3dc" stroke={CHARM} strokeWidth="2.2" strokeLinejoin="round" /><path d="M-2.4-4h5L-2.4 0h5L-2.4 4h5" fill="none" strokeLinejoin="round" stroke={i % 2 ? '#d8433a' : '#3f63c9'} strokeWidth="2.2" strokeLinecap="round" /></>)}</> }} />;
+}
+
+/** Crater theme: spikes of energy, all the way round. */
+export function PowerDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'power', ink: DUST, rim: '#c9501f', face: ['#ffffff', '#fff0cf'], trim: <>{ring(18, (i) => <path d={`M-6 8L0-${i % 2 ? 11 : 7}L6 8z`} fill={i % 2 ? '#ffe34d' : '#ff9a3d'} stroke={DUST} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
 }

@@ -16,11 +16,13 @@ import { MARVEL_FILMS } from './marvel';
 import { HARRY_POTTER_FILMS } from './harrypotter';
 import { childrenOfBloodAndBone } from './cobab';
 import { onePiece } from './onepiece';
+import { jujutsuKaisen } from './jjk';
 import { kpopDemonHunters } from './kpop';
 import { merlin } from './merlin';
 import { naruto } from './naruto';
 import { iCarly } from './icarly';
 import { nba } from './nba';
+import { dragonBallZ } from './dbz';
 import { emilyInParis } from './emily';
 import { fromShow } from './from';
 import { ben10 } from './ben10';
@@ -46,7 +48,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, dragonBallZ, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -92,6 +94,8 @@ export const SEARCH_WORDS: Record<string, string> = {
   from: 'from tv series horror mystery boyd fromville tabitha jade victor talisman creatures colony house man in yellow smiley mgm netflix',
   'one-piece': 'one piece onepiece luffy zoro nami sanji usopp chopper straw hat pirates anime manga wano netflix',
   'the-big-bang-theory': 'big bang theory tbbt sheldon cooper leonard penny howard raj amy bernadette bazinga sitcom science',
+  'jujutsu-kaisen': 'jujutsu kaisen jjk yuji itadori gojo satoru sukuna megumi nobara nanami todo shibuya culling game mappa manga',
+  'dragon-ball-z': 'dragon ball z dbz dragonball goku vegeta gohan frieza freeza cell buu piccolo saiyan kamehameha toriyama manga',
   wwe: 'wwe wwf wrestling wrestlemania royal rumble smackdown raw john cena undertaker roman reigns the rock cody rhodes sport',
   'kpop-demon-hunters': 'kpop k-pop demon hunters huntrix huntr x rumi mira zoey jinu saja boys golden movie film',
   merlin: 'merlin bbc arthur morgana gwen gaius uther camelot kilgharrah dragon excalibur knights colin morgan bradley james',

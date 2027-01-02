@@ -3,7 +3,7 @@ import type { ThemeId } from '@/lib/types';
 import { Cabinet, Cupcake, Emblem, Fairylights, RoseWindow, Portal, Gauge, Locket, MacaronDial, LampDial, Marquee, Matchday, PizzaDial, PlateDial, PocketWatch, Radar, Spire } from './Dial';
 import { HoopDial, RingLightDial, UmbrellaDial } from './VoteWorlds';
 import { AtomDial, CupDial, LockDial, RoseDial, ShieldDial } from './ClassicWorlds';
-import { BeatDial, RopeDial } from './PartyWorlds';
+import { BeatDial, RopeDial, CharmDial, PowerDial } from './PartyWorlds';
 import { FlowerDial, GlowDial, SprinkleDial, TableDial, VaultDial } from './LegendWorlds';
 import { CompassDial, SunDial } from './SeaWorlds';
 import Medallion from './Medallion';
@@ -78,6 +78,10 @@ export default function TimerFrame(props: {
       return <RopeDial {...rest} />;
     case 'concert':
       return <BeatDial {...rest} />;
+    case 'charm':
+      return <CharmDial {...rest} />;
+    case 'crater':
+      return <PowerDial {...rest} />;
     case 'bamboo':
       return <UmbrellaDial {...rest} />;
     case 'webcam':

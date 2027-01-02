@@ -128,6 +128,8 @@ export const QUIZ_LIST: QuizName[] = [
   { id: "children-of-blood-and-bone", name: "Children of Blood and Bone" },
   { id: "naruto", name: "Naruto" },
   { id: "demon-slayer", name: "Demon Slayer" },
+  { id: "jujutsu-kaisen", name: "Jujutsu Kaisen" },
+  { id: "dragon-ball-z", name: "Dragon Ball Z" },
   { id: "ben-10", name: "Ben 10" },
   { id: "icarly", name: "iCarly" },
   { id: "nba", name: "NBA" },
