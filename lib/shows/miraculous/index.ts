@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { MIMI } from './host';
 import { MIRACULOUS_S1, MIRACULOUS_S2, MIRACULOUS_S3, MIRACULOUS_S4, MIRACULOUS_S5 } from './episodes';
 import { MIRACULOUS_QUESTIONS } from './questions';
+import { MIRACULOUS_MORE } from './more';
 
 export const miraculous: ShowConfig = {
   id: 'miraculous',
@@ -9,7 +10,7 @@ export const miraculous: ShowConfig = {
   kind: 'Animated series',
   place: 'Paris',
   theme: 'paris',
-  questions: [...MIRACULOUS_QUESTIONS, ...MIRACULOUS_S1, ...MIRACULOUS_S2, ...MIRACULOUS_S3, ...MIRACULOUS_S4, ...MIRACULOUS_S5],
+  questions: [...MIRACULOUS_QUESTIONS, ...MIRACULOUS_S1, ...MIRACULOUS_S2, ...MIRACULOUS_S3, ...MIRACULOUS_S4, ...MIRACULOUS_S5, ...MIRACULOUS_MORE],
   host: MIMI,
   ranks: [
     { title: 'Guardian', line: 'Keeper of every Miraculous. Magnifique!' },

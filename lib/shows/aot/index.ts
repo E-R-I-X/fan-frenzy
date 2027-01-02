@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { KESTREL } from './host';
 import { AOT_QUESTIONS } from './questions';
 import { AOT_S1, AOT_S2, AOT_S3, AOT_FINAL } from './episodes';
+import { AOT_MORE } from './more';
 
 export const aot: ShowConfig = {
   id: 'attack-on-titan',
@@ -9,7 +10,7 @@ export const aot: ShowConfig = {
   kind: 'Anime',
   place: 'inside the Walls and beyond',
   theme: 'wall',
-  questions: [...AOT_QUESTIONS, ...AOT_S1, ...AOT_S2, ...AOT_S3, ...AOT_FINAL],
+  questions: [...AOT_QUESTIONS, ...AOT_S1, ...AOT_S2, ...AOT_S3, ...AOT_FINAL, ...AOT_MORE],
   host: KESTREL,
   ranks: [
     { title: 'Commander', line: 'You could lead the Survey Corps.' },

@@ -19,7 +19,7 @@ export function dailyRound(showId: string, questions: Question[], day: string, f
   const ids: number[] = [];
   if (n >= DAILY_TURNS) ids.push(...dailyTurns(questions, n, from === 'all' ? 'all' : 'own').flat());
   else ([1, 2, 3] as Difficulty[]).forEach((d, i) => {
-    const pool = eligible(questions, 'mcq', d, from);
+    const pool = eligible(questions, 'mcq', d, from).filter((i) => !questions[i].since); // so adding questions didn't change a daily that had already started
     const need = PER_ROUND[i];
     // how many days one pass through this difficulty's daily questions lasts
     const days = Math.max(1, Math.floor(pool.length / need));

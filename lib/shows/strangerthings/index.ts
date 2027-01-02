@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { STATIC } from './host';
 import { ST_S1, ST_S2, ST_S3, ST_S4, ST_S5 } from './seasons';
 import { STRANGER_THINGS_QUESTIONS } from './questions';
+import { STRANGERTHINGS_MORE } from './more';
 
 export const strangerThings: ShowConfig = {
   id: 'stranger-things',
@@ -9,7 +10,7 @@ export const strangerThings: ShowConfig = {
   kind: 'TV series',
   place: 'Hawkins',
   theme: 'upside',
-  questions: [...STRANGER_THINGS_QUESTIONS, ...ST_S1, ...ST_S2, ...ST_S3, ...ST_S4, ...ST_S5],
+  questions: [...STRANGER_THINGS_QUESTIONS, ...ST_S1, ...ST_S2, ...ST_S3, ...ST_S4, ...ST_S5, ...STRANGERTHINGS_MORE],
   host: STATIC,
   ranks: [
     { title: 'Hero of Hawkins', line: 'You saved the town. The whole party salutes you.' },

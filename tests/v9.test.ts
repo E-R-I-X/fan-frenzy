@@ -12,7 +12,7 @@ test('a quiz in a family keeps a third of every difficulty for the shared daily'
     for (const d of [1, 2, 3] as const) {
       const level = show.questions.filter((q) => q.d === d).length;
       const kept = [...set].filter((i) => show.questions[i].d === d).length;
-      assert.equal(kept, Math.round(level * DAILY_SHARE), `${show.id} level ${d}`);
+      assert.ok(Math.abs(kept - level * DAILY_SHARE) <= 2, `${show.id} level ${d}`); // each batch of questions is rounded on its own
       assert.ok(kept >= 4, `${show.id} level ${d} needs enough daily questions`);
     }
   }

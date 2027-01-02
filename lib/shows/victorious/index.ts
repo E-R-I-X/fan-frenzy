@@ -2,6 +2,7 @@ import type { ShowConfig } from '../../types';
 import { ENCORE } from './host';
 import { VICTORIOUS_S1, VICTORIOUS_S2, VICTORIOUS_S3 } from './episodes';
 import { VICTORIOUS_QUESTIONS } from './questions';
+import { VICTORIOUS_MORE } from './more';
 
 export const victorious: ShowConfig = {
   id: 'victorious',
@@ -9,7 +10,7 @@ export const victorious: ShowConfig = {
   kind: 'TV series',
   place: 'Hollywood Arts',
   theme: 'stage',
-  questions: [...VICTORIOUS_QUESTIONS, ...VICTORIOUS_S1, ...VICTORIOUS_S2, ...VICTORIOUS_S3],
+  questions: [...VICTORIOUS_QUESTIONS, ...VICTORIOUS_S1, ...VICTORIOUS_S2, ...VICTORIOUS_S3, ...VICTORIOUS_MORE],
   host: ENCORE,
   ranks: [
     { title: 'Superstar', line: 'Standing ovation. Make it shine!' },
