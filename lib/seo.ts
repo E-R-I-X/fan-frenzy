@@ -24,11 +24,10 @@ export function quizDescription(show: Pick<ShowConfig, 'name' | 'place' | 'kind'
   const basketball = show.kind.startsWith('Basketball');
   const book = show.kind.startsWith('Book');
   const film = /\bmovie\b/i.test(show.kind);
-  const family = show.kind.startsWith('Marvel movie') ? 'Marvel' : show.kind.startsWith('Harry Potter movie') ? 'Harry Potter' : 'Barbie';
   const play = football
     ? "Take today's football daily, play solo or battle a friend live."
-    : film && show.family
-    ? `Take today's ${family} daily, play solo or battle a friend live.`
+    : show.family
+    ? `Take today's ${show.family.name} daily, play solo or battle a friend live.`
     : hasDaily(show)
     ? "Take today's daily challenge, play solo or battle a friend live."
     : 'Play solo, mix it with other quizzes or battle a friend live.';

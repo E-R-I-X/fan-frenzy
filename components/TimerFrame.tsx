@@ -4,6 +4,7 @@ import { Cabinet, Cupcake, Emblem, Fairylights, RoseWindow, Portal, Gauge, Locke
 import { HoopDial, RingLightDial, UmbrellaDial } from './VoteWorlds';
 import { AtomDial, CupDial, LockDial, RoseDial, ShieldDial } from './ClassicWorlds';
 import { BeatDial, RopeDial, CharmDial, PowerDial } from './PartyWorlds';
+import { WindowDial } from './MetroWorld';
 import { FlowerDial, GlowDial, SprinkleDial, TableDial, VaultDial } from './LegendWorlds';
 import { CompassDial, SunDial } from './SeaWorlds';
 import Medallion from './Medallion';
@@ -82,6 +83,8 @@ export default function TimerFrame(props: {
       return <CharmDial {...rest} />;
     case 'crater':
       return <PowerDial {...rest} />;
+    case 'metro':
+      return <WindowDial {...rest} />;
     case 'bamboo':
       return <UmbrellaDial {...rest} />;
     case 'webcam':

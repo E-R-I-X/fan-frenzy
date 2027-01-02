@@ -166,6 +166,7 @@ export default function MixApp({ quizzes }: { quizzes: MixQuiz[] }) {
     { title: 'Cartoons, anime & TV', shows: quizzes.filter((s) => !s.family && s.theme !== 'court') },
     { title: 'Barbie movies', shows: quizzes.filter((s) => s.family === 'barbie') },
     { title: 'Marvel movies', shows: quizzes.filter((s) => s.family === 'marvel') },
+    { title: 'DC films and series', shows: quizzes.filter((s) => s.family === 'dc') },
     { title: 'Harry Potter films', shows: quizzes.filter((s) => s.family === 'harry-potter') },
     { title: 'Football', shows: quizzes.filter((s) => s.family === 'football') },
     { title: 'Basketball', shows: quizzes.filter((s) => s.theme === 'court') },

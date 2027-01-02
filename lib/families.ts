@@ -32,6 +32,10 @@ export interface FamilyInfo {
   /** A short name and a picture for each quiz on the family page (otherwise its full name and kind). */
   cards?: Record<string, { short: string; note: string; icon: string }>;
   foot: string;
+  /** What its quizzes are called: 'films' unless the family has series too. */
+  noun?: string;
+  /** Quizzes shown on the page that belong to themselves: they keep their own daily (Teen Titans Go! on /dc). */
+  guests?: string[];
   /** Page title and description for search engines. */
   seoTitle: string;
   seoDescription: string;
@@ -210,6 +214,47 @@ const MARVEL: FamilyInfo = {
     'Free quizzes for the Marvel movies, from The Avengers and Infinity War to Endgame, with every round easy to expert, plus a daily Marvel challenge.',
 };
 FAMILIES.push(MARVEL);
+
+/** The DC page is grouped by hero, films and series together. Like Marvel's, a group can run ahead of its quizzes. */
+const DC_CARDS: Record<string, { short: string; note: string; icon: string }> = {
+  'the-dark-knight': { short: "The Dark Knight", note: '2008', icon: 'car' },
+  'the-batman': { short: "The Batman", note: '2022', icon: 'moon' },
+  'superman-2025': { short: "Superman", note: '2025', icon: 'paw' },
+  'man-of-steel': { short: "Man of Steel", note: '2013', icon: 'cape' },
+  'wonder-woman': { short: "Wonder Woman", note: '2017', icon: 'shield' },
+  'justice-league': { short: "Justice League", note: '2017', icon: 'globe' },
+  'aquaman': { short: "Aquaman", note: '2018', icon: 'wave' },
+  'the-flash': { short: "The Flash", note: '2014', icon: 'bolt' },
+  'teen-titans': { short: "Teen Titans", note: '2003', icon: 'feather' },
+  'batman-the-animated-series': { short: "Batman: Animated Series", note: '1992', icon: 'mask' },
+  'teen-titans-go': { short: 'Teen Titans Go!', note: '2013', icon: 'pizza' },
+};
+
+const DC: FamilyInfo = {
+  id: 'dc',
+  name: 'DC Films and Series',
+  word: 'DC',
+  back: 'All DC quizzes',
+  blurb: 'Batman, Superman, The Flash and more',
+  theme: 'metro',
+  group: 'Movies',
+  intro: "Batman, Superman and the rest, film by film and series by series. Pick a favourite, or take today's DC daily: 10 questions from all of them.",
+  dailyFrom: 'from every film and series',
+  noun: 'quizzes',
+  guests: ['teen-titans-go'],
+  sections: [
+    { title: 'Batman', ids: ['the-dark-knight', 'the-batman', 'batman-the-animated-series'] },
+    { title: 'Superman', ids: ['superman-2025', 'man-of-steel'] },
+    { title: 'Justice League heroes', chip: 'Justice League', ids: ['justice-league', 'wonder-woman', 'aquaman', 'the-flash'] },
+    { title: 'The Titans', chip: 'Titans', ids: ['teen-titans', 'teen-titans-go'] },
+  ],
+  cards: DC_CARDS,
+  foot: 'Fan Frenzy is an unofficial fan trivia game. It is not affiliated with DC or Warner Bros.',
+  seoTitle: 'DC Quizzes: Batman, Superman, The Flash and More',
+  seoDescription:
+    'Free DC quizzes on The Dark Knight, The Batman, Superman, Wonder Woman, Aquaman, The Flash and Teen Titans, easy to expert, plus a daily DC challenge.',
+};
+FAMILIES.push(DC);
 
 const HARRY_POTTER_CARDS: Record<string, { short: string; note: string; icon: string }> = {
   'harry-potter-philosophers-stone': { short: "Philosopher's Stone", note: '2001', icon: 'gem' },

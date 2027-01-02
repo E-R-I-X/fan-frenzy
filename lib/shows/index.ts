@@ -13,6 +13,7 @@ import { aot } from './aot';
 import { avatar } from './avatar';
 import { BARBIE_FILMS } from './barbie';
 import { MARVEL_FILMS } from './marvel';
+import { DC_QUIZZES } from './dc';
 import { HARRY_POTTER_FILMS } from './harrypotter';
 import { childrenOfBloodAndBone } from './cobab';
 import { onePiece } from './onepiece';
@@ -48,7 +49,7 @@ import { tvd } from './tvd';
 import { victorious } from './victorious';
 
 export const SHOWS: ShowConfig[] = [
-  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, dragonBallZ, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
+  spongebob, avatar, aot, teenTitansGo, ...BARBIE_FILMS, ...MARVEL_FILMS, ...DC_QUIZZES, ...HARRY_POTTER_FILMS, tvd, emilyInParis, fromShow, onePiece, childrenOfBloodAndBone, naruto, demonSlayer, jujutsuKaisen, dragonBallZ, ben10, iCarly, nba, friends, gameOfThrones, prisonBreak, moneyHeist, bigBangTheory, wednesday, merlin, twoBrokeGirls, wwe, kpopDemonHunters, gameShakers, thundermans, victorious, henryDanger, miraculous, strangerThings, samAndCat, theBody,
   premierleague, championsleague, laliga, seriea, bundesliga, ligue1, npfl, europaleague, euros, worldcup
 ];
 
@@ -127,6 +128,7 @@ export const SEARCH_WORDS: Record<string, string> = {
 
 // every Barbie film can be found by "barbie", "princess" and the like, plus its own name's words
 for (const f of BARBIE_FILMS) SEARCH_WORDS[f.id] = `barbie movies movie film princess ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')}`;
+for (const f of DC_QUIZZES) SEARCH_WORDS[f.id] = `dc comics superhero heroes ${f.kind.includes('movie') ? 'movie film' : 'series show cartoon'} ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')} ${f.id.includes('bat') || f.id.includes('knight') ? 'batman gotham joker' : ''}`;
 // every Marvel film can be found by "marvel", "mcu", "superhero" and the like, plus its own name's words
 for (const f of MARVEL_FILMS) SEARCH_WORDS[f.id] = `marvel mcu movies movie film superhero heroes ${f.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ')}`;
 // every Harry Potter film can be found by "harry potter", "hogwarts", "wizard" and the like, plus its own name's words

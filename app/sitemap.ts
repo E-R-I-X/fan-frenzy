@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/football`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/barbie`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/marvel`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/dc`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/harry-potter`, changeFrequency: 'daily', priority: 0.9 },
     ...SHOWS.map((s) => ({ url: `${SITE_URL}/${s.id}`, changeFrequency: 'daily' as const, priority: 0.8 })),
     { url: `${SITE_URL}/mix`, changeFrequency: 'weekly', priority: 0.5 },

@@ -11,12 +11,15 @@ import SiteHeader from './SiteHeader';
 import Sprite from './Sprite';
 import { familyInfo } from '@/lib/families';
 import { familyData } from '@/lib/jsonld';
-import { familyOf } from '@/lib/shows';
+import { familyOf, getShow } from '@/lib/shows';
 
 export default function FamilyPage({ id }: { id: string }) {
   const info = familyInfo(id)!;
   const members = familyOf(id);
-  const byId = new Map(members.map((s) => [s.id, s]));
+  const guests = (info.guests ?? []).flatMap((sid) => getShow(sid) ?? []);
+  const shown = [...members, ...guests];
+  const byId = new Map(shown.map((s) => [s.id, s]));
+  const noun = info.noun ?? 'films';
   // a family's list can run ahead of its quizzes (Marvel): show only quizzes that exist, and no empty sections
   const sections = (info.sections ?? [{ title: '', ids: members.map((s) => s.id) }])
     .map((sec) => ({ ...sec, ids: sec.ids.filter((sid) => byId.has(sid)) }))
@@ -63,7 +66,8 @@ export default function FamilyPage({ id }: { id: string }) {
           {info.sections ? (
             <FamilyBrowse
               family={id}
-              placeholder={`Search ${members.length} films`}
+              placeholder={`Search ${shown.length} ${noun}`}
+              noun={noun}
               groups={sections.map((sec) => ({
                 title: sec.title,
                 chip: sec.chip ?? sec.title,

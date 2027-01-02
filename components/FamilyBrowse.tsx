@@ -16,7 +16,7 @@ export interface BrowseGroup {
   items: { id: string; words: string; card: ReactNode }[];
 }
 
-export default function FamilyBrowse({ family, placeholder, groups }: { family: string; placeholder: string; groups: BrowseGroup[] }) {
+export default function FamilyBrowse({ family, placeholder, noun, groups }: { family: string; placeholder: string; noun: string; groups: BrowseGroup[] }) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState(groups[0]?.chip ?? '');
   const [all, setAll] = useState(false);
@@ -128,7 +128,7 @@ export default function FamilyBrowse({ family, placeholder, groups }: { family: 
             </div>
             {!searching && !all && g.items.length > FIRST ? (
               <button type="button" className="btn fam-more" onClick={showAll}>
-                Show all {g.items.length} films
+                Show all {g.items.length} {noun}
               </button>
             ) : null}
           </section>

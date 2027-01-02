@@ -427,6 +427,20 @@ body:has(.app[data-theme='night']) { background: #0f1020; }
   --k4: #a5dcfa;
   --sprink: #3a1d12;
 }
+.app[data-theme='metro'] {
+  --ink: #141a33;
+  --soft: #eff2ff;
+  --mute: #4b5580;
+  --card: #ffffff;
+  --hi: #b32a2a;
+  --medal: #ffe08a;
+  --scene: #33479a;
+  --k1: #f5a59b;
+  --k2: #ffd66b;
+  --k3: #9fdcc0;
+  --k4: #b4c2ff;
+  --sprink: #141a33;
+}
 .app[data-theme='diner'] {
   --ink: #26143a;
   --soft: #fdf0f7;
@@ -572,6 +586,7 @@ body:has(.app[data-theme='lake']) { background: #3a9bd1; }
 body:has(.app[data-theme='road']) { background: #3d4756; }
 body:has(.app[data-theme='wisteria']) { background: #3a2f7a; }
 body:has(.app[data-theme='diner']) { background: #a84a7c; }
+body:has(.app[data-theme='metro']) { background: #26357a; }
 body:has(.app[data-theme='crater']) { background: #e89a4f; }
 body:has(.app[data-theme='charm']) { background: #1c2660; }
 body:has(.app[data-theme='arena']) { background: #3a1450; }
@@ -759,7 +774,7 @@ button, input { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 /* white on the dark quizzes' backdrops, where a dark ring can't be seen; back to dark on their white cards */
-.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='pizza'], .app[data-theme='lantern'], .app[data-theme='lagoon'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'], .app[data-theme='charm'], .app[data-theme='arena'], .app[data-theme='concert'] { --focus: #fff; }
+.app[data-theme='scroll'], .app[data-theme='cosmic'], .app[data-theme='castle'], .app[data-theme='night'], .app[data-theme='arcade'], .app[data-theme='hero'], .app[data-theme='stage'], .app[data-theme='lair'], .app[data-theme='upside'], .app[data-theme='candle'], .app[data-theme='pizza'], .app[data-theme='lantern'], .app[data-theme='lagoon'], .app[data-theme='floodlit'], .app[data-theme='starnight'], .app[data-theme='sunset'], .app[data-theme='crimson'], .app[data-theme='riviera'], .app[data-theme='amber'], .app[data-theme='continental'], .app[data-theme='charm'], .app[data-theme='metro'], .app[data-theme='arena'], .app[data-theme='concert'] { --focus: #fff; }
 .card > *, .setpanel > *, .sheet > * { --focus: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 h1, h2, h3 { margin: 0; letter-spacing: -0.01em; font-weight: 400; }
@@ -853,11 +868,12 @@ p { margin: 0 0 12px; }
 .lake-bg { background: linear-gradient(180deg, #5bb7ea 0%, #cfeaf2 46%, #ffeec2 78%); }
 .road-bg { background: linear-gradient(180deg, #0f2f4a 0%, #1f8f6a 58%, #b9ec6a 92%); }
 .wisteria-bg { background: radial-gradient(circle at 50% 14%, rgba(255, 243, 207, 0.4) 0, transparent 34%), linear-gradient(180deg, #1f2464 0%, #6a4fb0 62%, #d98a9f 100%); }
-.charm-bg, .crater-bg, .arena-bg, .concert-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.charm-bg, .crater-bg, .metro-bg, .arena-bg, .concert-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .arena-bg { background: linear-gradient(180deg, #2b1152 0%, #b3245f 58%, #ff8a3d 100%); }
 .concert-bg { background: linear-gradient(180deg, #26115c 0%, #9a2fb8 58%, #ff86c0 100%); }
 .charm-bg { background: linear-gradient(180deg, #171c52 0%, #3f63c9 62%, #ffb7a0 100%); }
 .crater-bg { background: linear-gradient(180deg, #1f8fe0 0%, #bff0ff 66%, #ffe6b8 100%); }
+.metro-bg { background: linear-gradient(180deg, #1f3f96 0%, #5a72cf 58%, #ffb27a 100%); }
 .diner-bg { background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 50%, transparent 50%) 0 0 / 60px 100%, linear-gradient(180deg, #46b9b1 0%, #7fd8cc 52%, #ff9fc0 100%); }
 .sprinkle-rain span { position: absolute; top: -30px; height: 17px !important; border-radius: 9px; background: #7b5cf0; opacity: 0.75; animation: fall linear infinite; }
 .sprinkle-rain span:nth-child(3n) { background: #ffe34d; }
@@ -879,6 +895,7 @@ p { margin: 0 0 12px; }
 .lumi.beam.talking .mouth { transform-origin: 60px 65px; }
 .lumi.mamo.talking .mouth { transform-origin: 60px 86px; }
 .lumi.bao.talking .mouth { transform-origin: 60px 82px; }
+.lumi.ledge.talking .mouth { transform-origin: 60px 62px; }
 .lagoon-bg, .voyage-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 .lagoon-bg { background: radial-gradient(circle at 50% 12%, rgba(255, 224, 138, 0.5) 0, transparent 34%), linear-gradient(180deg, #d5467a 0%, #ff8f45 26%, #a8327c 58%, #3b1760 100%); }
 .voyage-bg { background: linear-gradient(180deg, #2fa4f0 0%, #a9e1ff 62%, #dff5ff 100%); }
@@ -1992,6 +2009,8 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 .app[data-theme='dream'] .fb-head,
 .app[data-theme='dream'] .fb-head .title,
 .app[data-theme='dream'] .fb-wrap .foot { color: var(--ink); }
+/* the metro sky turns pale near the bottom, so the small print sits on a dark plate */
+.app[data-theme='metro'] .fb-wrap .foot { width: fit-content; margin-inline: auto; padding: 8px 16px; border-radius: 16px; background: #26357a; }
 .app[data-theme='dream'] .fb-head p { color: var(--mute); }
 .mixplay { width: 100%; margin-top: 4px; }
 /* the mix page's quiz chips: a long name wraps instead of pushing the page sideways */
@@ -2051,7 +2070,7 @@ button.ticket:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink
 @keyframes cosmo-sweep { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
 @media (prefers-reduced-motion: reduce) { .cosmos .stars span, .cosmos .beam { animation: none; } }
 /* the Marvel page sits on a dark sky, so its section headings are light */
-.app[data-theme='cosmic'] .fam-title { color: #fff6e6; }
+.app[data-theme='cosmic'] .fam-title, .app[data-theme='metro'] .fam-title { color: #fff6e6; }
 
 /* Play now: "Change" under the button (opens the welcome screen) */
 .intro-skip { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: 900 14px/1 var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -2226,7 +2245,7 @@ html[data-welcome] body { overflow: hidden; }
 .fam-browse .finder { margin-bottom: 6px; }
 .fam-browse .finder.stuck { background: #1b1140; }
 .app[data-theme='dream'] .fam-browse .finder.stuck { background: #ffc4dd; }
-.app[data-theme='cosmic'] .fam-browse .groupchips button[aria-pressed='true'] { background: var(--sun); color: var(--ink); }
+.app[data-theme='cosmic'] .fam-browse .groupchips button[aria-pressed='true'], .app[data-theme='metro'] .fam-browse .groupchips button[aria-pressed='true'] { background: var(--sun); color: var(--ink); }
 .fam-browse .groupchips { margin-right: -16px; padding-right: 28px; }
 .fam-browse .fam-section { margin-top: 10px; }
 /* a hidden ticket stays in the page for search engines */

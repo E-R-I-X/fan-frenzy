@@ -4,6 +4,7 @@ import ScrollScene from './ScrollScene';
 import { BambooScene, CourtScene, WebcamScene } from './VoteWorlds';
 import { CafeScene, FrostScene, GloomScene, LabScene, YardScene } from './ClassicWorlds';
 import { ArenaScene, EncoreScene, CharmScene, CraterScene } from './PartyWorlds';
+import { MetroScene } from './MetroWorld';
 import { CamperScene, LakeScene, DinerScene, VaultScene, WisteriaScene } from './LegendWorlds';
 import { LagoonScene, VoyageScene } from './SeaWorlds';
 import SeaScene from './SeaScene';
@@ -78,6 +79,8 @@ export default function ShowScene({ theme, uid, bare = false }: { theme: ThemeId
       return <CharmScene uid={uid} />;
     case 'crater':
       return <CraterScene uid={uid} />;
+    case 'metro':
+      return <MetroScene uid={uid} />;
     case 'lagoon':
       return <LagoonScene uid={uid} />;
     case 'voyage':
