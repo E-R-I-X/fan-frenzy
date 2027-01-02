@@ -51,6 +51,8 @@ const COLOURS: Record<ThemeId | 'hub', { bg: string; ink: string }> = {
   academy: { bg: '#3fa2f5', ink: '#16284f' },
   study: { bg: '#4a437a', ink: '#17162b' },
   kingdom: { bg: '#7fd0ff', ink: '#3b1f5c' },
+  street: { bg: '#4fb8c9', ink: '#2c2140' },
+  office: { bg: '#4f9fe0', ink: '#14273d' },
   bamboo: { bg: '#7fd6d0', ink: '#1d2a33' },
   webcam: { bg: '#7a3ff0', ink: '#26104a' },
   court: { bg: '#f58aa0', ink: '#2a1630' },

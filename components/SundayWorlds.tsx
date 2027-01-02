@@ -1,5 +1,6 @@
 // More worlds: a grassy trail into a little town (Pokemon) a hero school's running track (My Hero Academia),
-// a desk at midnight (Death Note) and a land of sweets (Adventure Time).
+// a desk at midnight (Death Note), a land of sweets (Adventure Time), a shared bedroom (Drake & Josh)
+// and an office in the clouds (Suits).
 // All original drawings: no characters, creatures, balls, badges or logos from any of the shows.
 import type { ReactNode } from 'react';
 import { at, Dial, type DialProps } from './Dial';
@@ -7,6 +8,8 @@ import { at, Dial, type DialProps } from './Dial';
 const TRAIL = '#173b2e';
 const HERO = '#16284f';
 const INK = '#17162b';
+const ROOM = '#2c2140';
+const DEAL = '#14273d';
 const SUGAR = '#3b1f5c';
 
 const J = { strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
@@ -129,6 +132,61 @@ export function KingdomScene({ uid }: S) {
   );
 }
 
+/** Two brothers, one room and absolutely no agreement about the decorations. */
+export function BedroomScene({ uid: _uid }: S) {
+  return (
+    <svg {...box}>
+      <path d="M0 0h240v320H0z" fill="#4fb8c9" /><path d="M240 0h240v320H240z" fill="#ffb454" />
+      <g fill="#fff" opacity=".2"><path d="M20 0h20v230H20zM80 0h20v230H80zM140 0h20v230h-20zM200 0h20v230h-20z" /></g>
+      <g stroke={ROOM} strokeWidth="5" {...J}>
+        <path d="M240 0v232" strokeWidth="6" /><path d="M-10 232h500v98H-10z" fill="#c98a5a" /><path d="M-10 262h500M-10 294h500M90 232v30M330 232v30M200 262v32M410 262v32" strokeWidth="3" opacity=".6" />
+        {/* left: tidy */}
+        <path d="M14 40h98v9H14z" fill="#8a5233" />{[[20, 8, 13, '#ff7d5a'], [35, 14, 12, '#ffe07a'], [49, 6, 14, '#8f7cf0'], [66, 16, 12, '#fff']].map(([x, y, w, c]) => <path key={x as number} d={`M${x} ${y}h${w}v${40 - (y as number)}h-${w}z`} fill={c as string} strokeWidth="4" />)}<path d="M90 40V24h16v16z" fill="#ffc933" strokeWidth="4" /><path d="M86 22h24" strokeWidth="5" />
+        <path d="M136 30h72v54h-72z" fill="#fff6e6" /><path d="M146 72l16-22 14 14 10-10 14 18z" fill="#7fd08a" strokeWidth="4" /><circle cx="190" cy="44" r="6" fill="#ffd23f" strokeWidth="3.4" />
+        <path d="M14 232V116M152 232v-70" strokeWidth="10" /><path d="M14 190q0-26 20-26h98q20 0 20 24v24H14z" fill="#5b7fe0" /><path d="M20 168q2-18 22-18t24 18-24 14-22-14z" fill="#fff" /><path d="M76 166v44M108 166v44" stroke="#a9c4ff" strokeWidth="5" /><path d="M14 212h138v10H14z" fill="#8a5233" />
+        {/* right: loud */}
+        <path d="M270 22l62-8 6 50-62 8z" fill="#8f3fd0" /><path d="M298 30l-8 16h14l-8 18 24-24H306l8-14z" fill="#ffe34d" strokeWidth="3.6" /><path d="M360 18l56 6-6 56-56-6z" fill="#e8305a" /><circle cx="386" cy="48" r="16" fill="#fff6e6" strokeWidth="4" /><circle cx="386" cy="48" r="5" fill={ROOM} />
+        <path d="M442 40v44M458 46v38M474 36v48" strokeWidth="4" />
+        <path d="M328 232V130M466 232v-70" strokeWidth="10" /><path d="M328 192q0-28 22-28h96q20 0 20 24v24H328z" fill="#e8305a" /><path d="M334 170q4-18 24-16 22 0 20 16-4 14-24 12-22 0-20-12z" fill="#ffe34d" /><path d="M378 186q22-24 40-8t48-8v30q-40 20-88 4z" fill="#7df0e4" /><path d="M328 212h138v10H328z" fill="#8a5233" />
+        {/* amp and guitar */}
+        <path d="M268 232v-60h46v60z" fill="#3a2f58" /><path d="M276 196h30v28h-30z" fill="#c9b8e8" strokeWidth="4" /><path d="M278 184v.1M290 184v.1M302 184v.1" stroke="#ffe34d" strokeWidth="7" />
+        {/* sofa */}
+        <path d="M128 292v-38q0-18 20-18h144q20 0 20 18v38z" fill="#58a85a" /><path d="M112 300v-32q0-14 16-14t16 14v16h152v-16q0-14 16-14t16 14v32z" fill="#7fcf6a" /><path d="M220 238v46" strokeWidth="4" /><path d="M120 300v14M320 300v14" strokeWidth="9" />
+        <path d="M156 276l8-24h32l-4 26z" fill="#ffd23f" /><path d="M250 282q-4-20 14-24t22 10-8 18z" fill="#ff8fb4" />
+        {/* snack and a runaway sock */}
+        <path d="M20 306l8-30h40l8 30z" fill="#ff5a3d" /><path d="M28 276q-2-12 10-12 4-9 14-5 12-4 14 7 8 2 4 10z" fill="#fff6c9" /><path d="M36 282l-3 22M58 282l3 22" stroke="#fff" strokeWidth="5" />
+        <path d="M390 306v-18h14v10q12 0 12 8z" fill="#fff" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+/** The top floor, a clean desk and the whole city underneath. */
+export function OfficeScene({ uid }: S) {
+  return (
+    <svg {...box}>
+      <Sky id={`of-${uid}`} a="#4f9fe0" b="#ffe3b8" />
+      <g stroke={DEAL} strokeWidth="5" {...J}>
+        {/* skyline */}
+        {[[6, 120, 42, '#8fb4d8'], [54, 84, 38, '#7aa2cc'], [98, 130, 40, '#9fc0de'], [146, 60, 34, '#6f98c4'], [188, 110, 44, '#8fb4d8'], [238, 76, 40, '#7aa2cc'], [286, 126, 40, '#9fc0de'], [334, 92, 42, '#6f98c4'], [384, 50, 36, '#8fb4d8'], [428, 112, 60, '#7aa2cc']].map(([x, y, w, c]) => <g key={x as number}><path d={`M${x} ${y}h${w}v180h-${w}z`} fill={c as string} strokeWidth="4.4" /><path d={`M${(x as number) + 11} ${(y as number) + 16}v.1M${(x as number) + (w as number) - 11} ${(y as number) + 16}v.1M${(x as number) + 11} ${(y as number) + 36}v.1M${(x as number) + (w as number) - 11} ${(y as number) + 36}v.1M${(x as number) + 11} ${(y as number) + 56}v.1`} stroke="#fff6d8" strokeWidth="7" /></g>)}
+        <path d="M163 60V28M402 50V22" strokeWidth="5" />
+        {/* window frame */}
+        <path d="M-10 6h500M118 6v200M240 6v200M362 6v200" strokeWidth="10" /><path d="M118 10v196M240 10v196M362 10v196" stroke="#d9e4ee" strokeWidth="3.4" />
+        <path d="M-10 206h500v124H-10z" fill="#5a4038" /><path d="M-10 206h500v12H-10z" fill="#d9e4ee" />
+        {/* desk */}
+        <path d="M110 250h260v16H110z" fill="#c98a52" /><path d="M128 266h224v54H128z" fill="#a8683c" /><path d="M150 278h76v30h-76zM254 278h76v30h-76z" fill="#c98a52" strokeWidth="4" />
+        <path d="M194 250v-38h74v38z" fill="#2b3a52" /><path d="M202 219h58v24h-58z" fill="#8fd6f5" strokeWidth="3.6" /><path d="M186 250h90" strokeWidth="8" />
+        <path d="M134 250v-10h42v10zM138 240v-9h34v9zM134 231v-8h40v8z" fill="#fff6e6" strokeWidth="4" /><path d="M300 250v-22h22v22zM322 232q10 0 9 7t-9 6" fill="#e8302f" strokeWidth="4.4" />
+        {/* chairs, plant, records, ball */}
+        <path d="M222 250q0-62 18-62t18 62" fill="none" strokeWidth="0" />
+        <path d="M30 306v-44q0-10 10-10h34q10 0 10 10v44z" fill="#2f4f80" /><path d="M20 290h74v22H20z" fill="#3f68a6" /><path d="M28 312v10M86 312v10" strokeWidth="7" />
+        <path d="M410 300h40l-6 24h-28z" fill="#e8b04a" /><path d="M430 300q-26-20-20-50 20 10 20 50 0-44 22-58 8 34-22 58 14-24 36-20-8 20-36 20z" fill="#4fae6a" strokeWidth="4" />
+        <path d="M384 218h86v10h-86z" fill="#c98a52" />{[[394, '#d8433a'], [408, '#ffd978'], [422, '#5b8fe0'], [436, '#8fd0a8']].map(([x, c]) => <path key={x as number} d={`M${x} 218v-30h11v30z`} fill={c as string} strokeWidth="3.6" />)}<circle cx="460" cy="207" r="10" fill="#ff8f3d" strokeWidth="4" /><path d="M450 207h20M460 197v20" strokeWidth="2.4" />
+      </g>
+    </svg>
+  );
+}
+
 // ---------- hosts ----------
 
 type P = { talking?: boolean };
@@ -195,6 +253,36 @@ export function Wobble({ talking = false }: P) {
         <path d="M8 58q-5 8 0 16M112 58q5 8 0 16" fill="none" strokeWidth="3.4" />
       </g>
       <Eyes y={68} ink={SUGAR} k={6} /><circle cx="35" cy="80" r="5" fill="#ffd0e6" /><circle cx="85" cy="80" r="5" fill="#ffd0e6" />
+    </svg>
+  );
+}
+
+/** Riff: a guitar who is always in the band and never does the washing up. */
+export function Riff({ talking = false }: P) {
+  return (
+    <svg {...wrap('riff', talking)}>
+      <g stroke={ROOM} {...G}>
+        <g transform="rotate(18 60 60)"><path d="M54 50V12h12v38z" fill="#8a5233" /><path d="M49 14l2-18h18l2 18z" fill="#e8302f" /><path d="M45-1h5M45 7h5M70-1h5M70 7h5" strokeWidth="5" /><path d="M54 22h12M54 31h12M54 40h12" strokeWidth="2.6" /></g>
+        <path d="M50 46q-22-12-32 2-6 12 2 20-16 12-12 30 8 20 38 18 32 2 50-10 14-14 2-34 4-22-14-28-16-2-20 10-8 2-14-8z" fill="#e8302f" /><path d="M20 58q2-9 12-9M14 92q-1-10 6-16" fill="none" stroke="#ff9a8a" strokeWidth="5.5" />
+        <path d="M34 62q20-8 38 2 14 6 12 22-4 16-26 18-26 0-30-16-2-18 6-26z" fill="#fff6e6" strokeWidth="3" />
+        <path className="mouth" d="M44 87q13 8 26 0-1 12-13 12T44 87z" fill="#8f2f1f" strokeWidth="2.6" /><circle cx="94" cy="82" r="4" fill="#ffd23f" strokeWidth="2.6" /><circle cx="95" cy="96" r="4" fill="#ffd23f" strokeWidth="2.6" />
+      </g>
+      <Eyes y={76} ink={ROOM} l={45} r={69} />
+    </svg>
+  );
+}
+
+/** Windsor: a silk tie who has never once been creased. */
+export function Windsor({ talking = false }: P) {
+  return (
+    <svg {...wrap('windsor', talking)}>
+      <g stroke={DEAL} {...G}>
+        <path d="M10 22l40-14 10 14 10-14 40 14-14 26-36-14-36 14z" fill="#fff" />
+        <path d="M46 16h28l-5 20H51z" fill="#2f4f9c" /><path d="M51 36h18l21 54-30 27-30-27z" fill="#3f6fd0" /><path d="M38 72l34-28M34 90l44-36M46 104l38-32" stroke="#8fb4ff" strokeWidth="5" opacity=".55" /><path d="M51 36h18l21 54-30 27-30-27z" fill="none" />
+        <circle cx="50" cy="68" r="10.5" fill="#fff" strokeWidth="3" /><circle cx="72" cy="68" r="10.5" fill="#fff" strokeWidth="3" /><path d="M41 54l13 3M80 54l-10 4" strokeWidth="4" />
+        <path className="mouth" d="M50 87q11 7 22-2 0 11-10 12-11 0-12-10z" fill="#8f2f1f" strokeWidth="2.6" />
+      </g>
+      <Eyes y={69} ink={DEAL} l={52} r={71} k={4.6} />
     </svg>
   );
 }
@@ -271,6 +359,41 @@ export function KingdomDay() {
   );
 }
 
+export function StreetDay() {
+  const palm = (x: number, y: number, k: number) => <g transform={`translate(${x} ${y}) scale(${k})`}><path d="M-5 0q8-60 0-118h12q8 60 6 118z" fill="#c98a52" /><path d="M2-116q-34-26-56 8 30-10 56-8zM2-116q34-26 56 8-30-10-56-8zM2-116q-14-44 20-54-10 30-20 54zM2-116q-44-2-44 38 20-28 44-38zM2-116q44-2 44 38-20-28-44-38z" fill="#3fae6a" /></g>;
+  const side = (a: string, b: string) => (
+    <g stroke={ROOM} strokeWidth="6" {...J}>
+      {palm(96, 300, 1.05)}
+      <path d="M-10 430V284h104v146z" fill={a} /><path d="M-24 288l66-62 66 62z" fill={b} /><path d="M12 318h34v34H12z" fill="#fff3c9" /><path d="M29 318v34M12 335h34" strokeWidth="4" /><path d="M58 430v-74h26v74z" fill="#8a5233" /><path d="M77 394v.1" strokeWidth="8" />
+    </g>
+  );
+  return (
+    <div className="street-bg" aria-hidden="true">
+      <div className="puffs">{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ left: `${(i * 37 + 9) % 100}%`, width: 90 + (i % 3) * 80, height: 90 + (i % 3) * 80, animationDelay: `${-i * 2.3}s`, animationDuration: `${34 + (i % 4) * 4}s` }} />)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 52q300-40 600-8t600-10v100H0z" fill="#7fcf6a" stroke={ROOM} strokeWidth="5" /><path d="M0 94h1200v40H0z" fill="#8a7fa8" stroke={ROOM} strokeWidth="5" /><path d="M40 114h90M240 114h90M440 114h90M640 114h90M840 114h90M1040 114h90" stroke="#fff3c9" strokeWidth="6" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{side('#4fb8c9', '#e8305a')}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{side('#ffb454', '#8f5fd0')}</svg>
+    </div>
+  );
+}
+
+export function OfficeDay() {
+  const tower = (c: string, h: number) => (
+    <g stroke={DEAL} strokeWidth="6" {...J}>
+      <path d={`M14 430V${h}l46-34 46 34v${430 - h}z`} fill={c} /><path d={`M60 ${h - 34}v-44`} /><path d={`M60 ${h - 30}V430`} strokeWidth="4" />
+      {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M14 ${h + 24 + i * 34}h92`} strokeWidth="4" />)}<path d={`M26 ${h + 14}l24-18M26 ${h + 82}l24-22M70 ${h + 150}l24-22`} stroke="#fff" strokeWidth="5" />
+    </g>
+  );
+  return (
+    <div className="office-bg" aria-hidden="true">
+      <div className="puffs">{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ left: `${(i * 37 + 9) % 100}%`, width: 90 + (i % 3) * 80, height: 90 + (i % 3) * 80, animationDelay: `${-i * 2.3}s`, animationDuration: `${34 + (i % 4) * 4}s` }} />)}</div>
+      <svg className="snowline" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 130V58h70V30h60v40h70V14h60v50h80V36h60v30h70V20h80v46h60V40h70v26h80V10h60v54h70V34h80v32h70V24h60v106z" fill="#7aa2cc" stroke={DEAL} strokeWidth="5" /></svg>
+      <svg className="roofs rl" viewBox="0 0 130 420">{tower('#9fd0ee', 150)}</svg>
+      <svg className="roofs rr" viewBox="0 0 130 420">{tower('#8fb4e8', 190)}</svg>
+    </div>
+  );
+}
+
 // ---------- timers ----------
 
 const ring = (n: number, draw: (i: number) => ReactNode) =>
@@ -299,4 +422,15 @@ export function InkDial(props: DialProps) {
 export function GumdropDial(props: DialProps) {
   const C = ['#ff8fb4', '#ffe07a', '#8fe6c8', '#a9b8ff'];
   return <Dial {...props} look={{ id: 'gumdrop', ink: SUGAR, rim: '#ff7db8', face: ['#ffffff', '#fff0fa'], trim: <>{ring(16, (i) => <><path d="M-7.6 6q0-14 7.6-14t7.6 14z" fill={C[i % 4]} stroke={SUGAR} strokeWidth="2.2" strokeLinejoin="round" /><path d="M-3.4-1q1-3.4 3.4-4" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" /></>)}</> }} />;
+}
+
+/** Street theme: a ring of guitar picks. */
+export function PickDial(props: DialProps) {
+  const C = ['#e8305a', '#ffe34d', '#7df0e4', '#ffffff'];
+  return <Dial {...props} look={{ id: 'pick', ink: ROOM, rim: '#4fb8c9', face: ['#ffffff', '#fff3dc'], trim: <>{ring(16, (i) => <path d="M0 8.6Q-8.6 1-7.4-4.4-6.4-7.6 0-7.6T7.4-4.4Q8.6 1 0 8.6z" fill={C[i % 4]} stroke={ROOM} strokeWidth="2.2" strokeLinejoin="round" />)}</> }} />;
+}
+
+/** Office theme: shirt buttons, all done up. */
+export function ButtonDial(props: DialProps) {
+  return <Dial {...props} look={{ id: 'button', ink: DEAL, rim: '#2f4f9c', face: ['#ffffff', '#eef5fc'], trim: <>{ring(14, (i) => <><circle r="7.6" fill={i % 2 ? '#ffffff' : '#ffd27a'} stroke={DEAL} strokeWidth="2.2" /><path d="M-2.4-2.4v.1M2.4-2.4v.1M-2.4 2.4v.1M2.4 2.4v.1" stroke={DEAL} strokeWidth="2.6" strokeLinecap="round" /></>)}</> }} />;
 }

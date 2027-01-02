@@ -1,0 +1,45 @@
+import type { ShowConfig } from '../../types';
+import { WINDSOR } from './host';
+import { SUITS_QUESTIONS } from './questions';
+
+export const suits: ShowConfig = {
+  id: 'suits',
+  name: 'Suits',
+  kind: 'TV series',
+  place: "Harvey, Mike, Louis and every case at the firm",
+  theme: 'office',
+  questions: SUITS_QUESTIONS,
+  host: WINDSOR,
+  ranks: [
+    { title: "Name on the Wall", line: "Every single one! The corner office is yours!" },
+    { title: "Senior Partner", line: "So nearly perfect. One more case!" },
+    { title: "Associate", line: "Solid work. Coffee, then again!" },
+    { title: "Post Room", line: "Everyone starts at the bottom. Try again!" },
+  ],
+  medals: ["trophy", "crown", "scroll"],
+  pronounce: {
+    "Litt": "Lit",
+    "Specter": "Speck-ter",
+    "Paulsen": "Pawl-sen",
+    "Zane": "Zayn",
+    "Sazs": "Saz",
+    "Gerard": "Juh-rard",
+    "Soloff": "Sol-off",
+    "Agard": "Ay-gard",
+    "Lipschitz": "Lip-sheets",
+    "Hessington": "Hess-ing-tun",
+    "Cahill": "Kay-hill",
+    "Mikado": "Mih-kah-doh",
+    "Nigel": "Ny-jul",
+    "Macht": "Mockt",
+    "Markle": "Mar-kul",
+    "Mea Culpa": "May-uh kool-puh",
+    "No Puedo Hacerlo": "No pway-doh ah-sair-loh",
+    "Buzzini": "Buh-zee-nee",
+    "Esther": "Ess-ter",
+    "Dulé": "Doo-lay",
+    "McKernon": "Muh-ker-nun",
+    "Sidwell": "Sid-wel",
+    "Gionopoulos": "Jon-op-uh-lus",
+  },
+};
