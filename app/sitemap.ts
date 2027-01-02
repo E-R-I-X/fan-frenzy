@@ -7,6 +7,7 @@ import { SHOWS } from '@/lib/shows';
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1 },
+    { url: `${SITE_URL}/quizzes`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/football`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/barbie`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/marvel`, changeFrequency: 'daily', priority: 0.9 },

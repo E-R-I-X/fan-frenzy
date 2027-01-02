@@ -75,6 +75,8 @@ interface Stats {
   wins: number;
   /** Rounds finished per quiz (a mixed round counts for each quiz in it). */
   per: Record<string, number>;
+  /** The last quizzes played, newest first (not mixed rounds). */
+  recent: string[];
   /** Straight answers (typed or said) that were right. */
   typed: number;
   /** Challenge links sent. */
@@ -100,6 +102,7 @@ function stats(): Stats {
     battles: s.battles ?? 0,
     wins: s.wins ?? (s.earned?.champion ? 1 : 0),
     per: s.per ?? {},
+    recent: s.recent ?? [],
     typed: s.typed ?? 0,
     challenges: s.challenges ?? 0,
   };
@@ -147,6 +150,7 @@ export function recordRound(r: RoundResult, questions: { d: number }[], played: 
   s.answered += r.log.length;
   s.bestStreak = Math.max(s.bestStreak, r.bestStreak);
   for (const id of played) s.per[id] = (s.per[id] || 0) + 1;
+  if (!mix) s.recent = [...new Set([...played, ...s.recent])].slice(0, 6);
   s.expert += r.log.filter((l) => l.ok && questions[l.qi]?.d === 3).length;
   if (r.mode === 'type') s.typed += r.correct;
   if (r.kind === 'daily' && r.day && !s.days.includes(r.day)) s.days = [...s.days, r.day].slice(-400);

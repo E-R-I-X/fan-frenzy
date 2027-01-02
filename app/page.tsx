@@ -2,28 +2,31 @@ import { Fragment, type ReactNode } from 'react';
 import AboutOpener from '@/components/AboutOpener';
 import Backdrop from '@/components/Backdrop';
 import BattleNow from '@/components/BattleNow';
+import BottomNav from '@/components/BottomNav';
 import EmailLink from '@/components/EmailLink';
 import HotRow from '@/components/HotRow';
 import HubDailies from '@/components/HubDailies';
-import HubQuizzes, { type QuizCard } from '@/components/HubQuizzes';
-import HubStats from '@/components/HubStats';
 import InstallApp from '@/components/InstallApp';
 import JsonLd from '@/components/JsonLd';
+import JumpBack from '@/components/JumpBack';
 import Socials from '@/components/Socials';
 import PlayNow from '@/components/PlayNow';
 import SiteHeader from '@/components/SiteHeader';
-import VotePanel from '@/components/VotePanel';
 import Welcome from '@/components/Welcome';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { battleHref, type BattlePick } from '@/lib/battlepicks';
 import { dailyQuizzes } from '@/lib/dailylist';
 import { CONTACT_EMAIL, HOME_FAQ } from '@/lib/homefaq';
-import { foldFamilies, isFolder } from '@/lib/hublist';
+import { ADDED } from '@/lib/fresh';
+import { HOT } from '@/lib/hot';
+import { dayKey } from '@/lib/daily';
+import { foldFamilies, isFolder, type QuizCard } from '@/lib/hublist';
 import { homeData } from '@/lib/jsonld';
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo';
 import { shortName } from '@/lib/streaks';
-import { GROUPS, groupOf, SEARCH_WORDS, SHOWS } from '@/lib/shows';
+import type { PickCard } from '@/lib/picks';
+import { groupOf, SHOWS } from '@/lib/shows';
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -46,17 +49,21 @@ function withEmailLink(text: string): ReactNode {
 }
 
 export default function Hub() {
-  const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: SEARCH_WORDS[s.id] ?? '', family: s.family?.id }));
+  const quizzes: QuizCard[] = SHOWS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, theme: s.theme, group: groupOf(s), words: '', family: s.family?.id }));
   // the same tickets as the quiz list, with football near the top; a family is one choice
   const tickets = foldFamilies(quizzes, false, false);
   const football = tickets.filter((c) => c.id === 'football');
   const others = tickets.filter((c) => c.id !== 'football');
   const battlePicks: BattlePick[] = [...others.slice(0, 3), ...football, ...others.slice(3)].map((c) => ({ href: battleHref(c.id, isFolder(c.id)), name: shortName(c.name).replace(/ Movies$/, ''), theme: c.theme }));
+  // pictures for the two rows: any quiz (or family) that could show in them
+  const slim = ({ id, name, kind, theme }: PickCard): PickCard => ({ id, name, kind, theme });
+  const rowIds = new Set([...ADDED.map((a) => a.id), ...HOT.map((t) => t.href.slice(1))]);
+  const rowCards = [...new Map([...tickets, ...quizzes].map((c) => [c.id, c])).values()].filter((c) => rowIds.has(c.id)).map(slim);
   return (
     <div className="app" data-theme="hub">
       <JsonLd data={homeData()} />
       <Backdrop theme="hub" />
-      <SiteHeader showLogo={false} />
+      <SiteHeader showLogo={false} search />
       <Welcome />
       <main className="band hub2">
         <div className="wrap">
@@ -72,13 +79,14 @@ export default function Hub() {
             </div>
           </div>
           <InstallApp place="top" />
-          <HubQuizzes quizzes={quizzes} groups={GROUPS} />
-          <HotRow />
+          <JumpBack cards={quizzes.map(slim)} />
+          <HotRow cards={rowCards} day={dayKey()} />
+          <Link className="btn btn-sun seeall" prefetch={false} href="/quizzes">
+            See all quizzes
+          </Link>
           <div className="hubtop">
-            <HubStats />
             <InstallApp place="bottom" />
           </div>
-          <VotePanel />
           <details className="features-more" id="about">
             <summary>About Fan Frenzy</summary>
             <div className="features">
@@ -120,6 +128,7 @@ export default function Hub() {
           <p className="foot">Fan Frenzy is an unofficial fan trivia game. It is not affiliated with the shows, studios or leagues mentioned. <Link prefetch={false} href="/privacy">Privacy</Link></p>
         </div>
       </main>
+      <BottomNav on="home" />
     </div>
   );
 }

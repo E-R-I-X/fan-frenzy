@@ -6,7 +6,7 @@ import ShareSite from './ShareSite';
 import { useProfile } from '@/lib/profile';
 import { updateSettings, useSettings } from '@/lib/settings';
 
-export default function SiteHeader({ showLogo = true }: { showLogo?: boolean }) {
+export default function SiteHeader({ showLogo = true, search = false }: { showLogo?: boolean; /** a search button (the home page, where the list isn't) */ search?: boolean }) {
   const { muted } = useSettings();
   const profile = useProfile();
   // the picture lives on this device, so only show it once we're in the browser
@@ -22,7 +22,18 @@ export default function SiteHeader({ showLogo = true }: { showLogo?: boolean }) 
         <span />
       )}
       <div className="toptools">
+      <Link className="toplink" prefetch={false} href="/quizzes">
+        All quizzes
+      </Link>
       <ShareSite />
+      {search ? (
+        <Link className="icon-btn searchbtn" prefetch={false} href="/quizzes#search" aria-label="Search quizzes">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="#ffd23f" stroke="currentColor" strokeWidth="2.6" />
+            <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
+        </Link>
+      ) : null}
       <Link className="me-btn" href="/me" aria-label="Your profile">
         {here ? <Avatar name={profile.avatar} color={profile.color} size="sm" /> : <span className="av av-sm" />}
       </Link>

@@ -8,6 +8,7 @@ import { BackIcon } from './Icons';
 import { MixBattle } from './Later';
 import Game from './Game';
 import Results from './Results';
+import BottomNav from './BottomNav';
 import SiteHeader from './SiteHeader';
 import { logEvent } from '@/lib/analytics';
 import { forgetBattle, savedBattle } from '@/lib/battlesave';
@@ -180,7 +181,7 @@ export default function MixApp({ quizzes }: { quizzes: MixQuiz[] }) {
         {screen.name === 'pick' ? (
           <section className="band">
             <div className="wrap narrow">
-              <Link className="pill back" href="/">
+              <Link className="pill back" href="/quizzes">
                 <BackIcon /> All quizzes
               </Link>
               {rejoin ? (
@@ -314,6 +315,7 @@ export default function MixApp({ quizzes }: { quizzes: MixQuiz[] }) {
           />
         ) : null}
       </main>
+      {screen.name === 'pick' ? <BottomNav /> : null}
     </div>
   );
 }

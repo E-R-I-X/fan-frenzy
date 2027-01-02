@@ -8,6 +8,7 @@ import HostBubble from './HostBubble';
 import { Battle, ChallengeIntro, Leaderboard } from './Later';
 import Results from './Results';
 import ShowMenu from './ShowMenu';
+import BottomNav from './BottomNav';
 import SiteHeader from './SiteHeader';
 import { logEvent } from '@/lib/analytics';
 import { cleanCode, roundSeed, seededOpts } from '@/lib/challenge';
@@ -228,6 +229,7 @@ export default function ShowApp({ show, daily: familyDaily, challengeCode, previ
         {screen.name === 'board' ? <Leaderboard show={show} dailyId={hasDaily(show) ? dshow.id : null} onBack={menu} start={screen.tab} /> : null}
         </div>
       </main>
+      {screen.name === 'menu' ? <BottomNav /> : null}
     </div>
   );
 }

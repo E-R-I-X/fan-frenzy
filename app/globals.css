@@ -2400,3 +2400,67 @@ html[data-welcome] body { overflow: hidden; }
 @media (min-width: 900px) { .battlenow { max-width: 470px; margin: 14px 0 0; } }
 @media (max-width: 380px) { .bpick .hotone { gap: 6px; padding: 8px 6px; } .bpick .hotone b { font-size: 15px; } .bpick .hotart { width: 36px; height: 36px; } }
 @media (max-width: 359px) { .bpick .hotone { gap: 6px; padding: 8px 5px; } .bpick .hotone b { font-size: 13.5px; } .bpick .hotart { width: 30px; height: 30px; } .bpick-head h2 { font-size: 22px; } }
+
+/* ===================== v78: a short home page, all the quizzes on /quizzes, a bar at the bottom on phones ===================== */
+/* the bar keeps the site's own cream and plum on every quiz's page, so it always looks like the same bar */
+.botnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: space-around; padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff4e0; border-top: 3px solid #2b1035; }
+.botnav a { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 88px; min-height: 52px; color: #2b1035; text-decoration: none; font: 900 13px/1.2 var(--text); border-radius: 12px; }
+.botnav i { display: grid; place-items: center; width: 58px; height: 32px; border-radius: 99px; border: 2.5px solid transparent; }
+.botnav a[aria-current='page'] i { background: #ffd23f; border-color: #2b1035; }
+.botnav a:focus-visible { outline: 3px solid #2b1035; outline-offset: -2px; }
+.botnav a:active i { transform: translateY(2px); }
+html[data-starting] .botnav { display: none; } /* a link that starts a round */
+.toplink { display: none; }
+@media (max-width: 899px) {
+  body:has(.botnav) .app { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.botnav) .me-btn { display: none; } /* it's in the bar */
+}
+@media (min-width: 900px) {
+  .botnav, .searchbtn { display: none; }
+  .toplink { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; box-shadow: 0 4px 0 var(--ink); color: var(--ink); font: 900 16px/1 var(--text); text-decoration: none; }
+  .toplink:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+}
+.searchbtn { display: grid; place-items: center; color: var(--ink); }
+@media (min-width: 900px) { .searchbtn { display: none; } }
+/* Play now's swap button sits inside the dark pill */
+.playnow { position: relative; }
+.playnow-btn { padding-right: 70px; }
+.swapbtn { position: absolute; right: 9px; top: 9px; bottom: 9px; width: 48px; height: 48px; margin: auto 0; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff4e0; background: transparent; color: #fff4e0; cursor: pointer; }
+.swapbtn:hover { background: #4a2159; }
+.swapbtn:active svg { transform: rotate(180deg); }
+.swapbtn svg { transition: transform 0.2s; }
+@media (prefers-reduced-motion: reduce) { .swapbtn svg { transition: none; } }
+/* rows that slide sideways */
+.homerow { margin: 22px 0 0; text-align: left; }
+.homerow h2 { margin: 0 0 10px; font: 400 21px/1.1 var(--display); }
+.slide { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(50% - 50vw) 0 -4px; padding: 2px max(16px, calc(50vw - 50%)) 14px 4px; }
+.slide::-webkit-scrollbar { display: none; }
+.tickets.mini.slide { display: flex; }
+.tickets.mini.slide .ticket { flex: 0 0 158px; margin-bottom: 0; }
+.tickets.mini.slide .ticket.folder { margin-right: 8px; margin-bottom: 7px; }
+.backs { padding-bottom: 8px; }
+.backs .hotone { flex: 0 0 auto; min-width: 140px; max-width: 220px; }
+.newtag { position: absolute; top: 7px; left: 7px; z-index: 2; padding: 4px 9px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--sun); color: var(--ink); font: 900 12px/1 var(--text); }
+.seeall { width: 100%; max-width: 560px; min-height: 56px; margin: 10px auto 26px; display: flex; justify-content: center; font-size: 21px; }
+.d2-more { display: none; }
+.listpage { margin-top: 0; }
+.pickrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pickrow h1.pick { font: 400 24px/1.1 var(--display); color: var(--ink); overflow-wrap: anywhere; }
+.pickrow small { flex: none; font: 800 13px/1 var(--text); }
+#ask { margin-top: 26px; scroll-margin-top: 130px; }
+#ask .vote { margin-top: 0; }
+.askrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.askrow b { font: 400 20px/1.1 var(--display); }
+@media (min-width: 900px) {
+  .hero-main .playnow { width: 470px; max-width: 100%; }
+  .hero-side .d2-row:not(.all) .d2:nth-child(n + 13) { display: none; }
+  .d2-more { display: inline-flex; margin-top: 14px; font-size: 16px; min-height: 44px; }
+  .slide { margin-right: -4px; padding-right: 4px; }
+  .tickets.mini.slide .ticket { flex-basis: 190px; }
+  .seeall { width: 320px; }
+}
+@media (min-width: 900px) { .listpage .finder { grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); } }
+/* two tickets a row on the smallest phones too */
+@media (max-width: 359px) { .listpage .tickets.mini { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; } .listpage .tickets.mini .tb { padding: 9px 9px 11px; } .listpage .tickets.mini .tb b { font-size: 17px; overflow-wrap: anywhere; } }
+.daystreak { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-weight: 900; }
+.daystreak .flame { width: 22px; height: 22px; }

@@ -4,6 +4,10 @@ import type { ShowConfig } from './types';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fan-frenzy-2.vercel.app').replace(/\/+$/, '');
 
+/** The page with every quiz. */
+export const LIST_TITLE = 'All Quizzes: Anime, Cartoon, TV, Movie and Football Trivia | Fan Frenzy';
+export const LIST_DESCRIPTION =
+  'Every free Fan Frenzy quiz in one place. Search by name or pick anime, cartoons, TV shows, movies or football, then play solo, daily or against friends.';
 export const HOME_TITLE = 'Free Fan Trivia Quizzes: Marvel, Barbie, SpongeBob, Anime and Football | Fan Frenzy';
 export const HOME_DESCRIPTION =
   'Free trivia for fans of cartoons, anime, TV, Marvel, Harry Potter, Barbie and football. A daily for every quiz, rounds from easy to expert, and live battles.';

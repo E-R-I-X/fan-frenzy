@@ -8,10 +8,12 @@ import Switch from './Switch';
 import Backdrop from './Backdrop';
 import { ProfileNumbers } from './ProfileCard';
 import SaveCard from './SaveCard';
+import BottomNav from './BottomNav';
+import { Flame } from './Icons';
 import SiteHeader from './SiteHeader';
 import Sprite from './Sprite';
 import { logEvent } from '@/lib/analytics';
-import { BADGES, earnedBadges, playerStats } from '@/lib/badges';
+import { BADGES, dailyStreak, earnedBadges, playerStats } from '@/lib/badges';
 import { challengePath, madeChallenges } from '@/lib/challenge';
 import { AVATAR_COLORS, AVATARS, favouriteShow, publicStats, queueSync, syncProfile, updateProfile, useProfile } from '@/lib/profile';
 import { updateSettings, useSettings } from '@/lib/settings';
@@ -252,6 +254,11 @@ export default function ProfileApp({ dailies = [] }: { dailies?: Pick<DailyQuiz,
 
           <div className="card panel">
             <h2 className="sub">Your numbers</h2>
+            {ready && dailyStreak() ? (
+              <p className="daystreak">
+                <Flame /> {dailyStreak()}-day streak on the dailies
+              </p>
+            ) : null}
             <ProfileNumbers stats={stats} />
             {ready && !stats.rounds ? <p className="note">Play a round and your numbers will start filling in.</p> : null}
           </div>
@@ -303,6 +310,7 @@ export default function ProfileApp({ dailies = [] }: { dailies?: Pick<DailyQuiz,
           ) : null}
         </div>
       </main>
+      <BottomNav on="me" />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // What each page is, in the form search engines and AI assistants read (schema.org). Only says things the page itself says.
 import type { FamilyInfo } from './families';
 import { HOME_FAQ } from './homefaq';
-import { HOME_DESCRIPTION, quizDescription, quizTitle, SITE_URL } from './seo';
+import { HOME_DESCRIPTION, LIST_DESCRIPTION, LIST_TITLE, quizDescription, quizTitle, SITE_URL } from './seo';
 import { SOCIALS } from './socials';
 import type { ShowConfig } from './types';
 
@@ -24,6 +24,29 @@ export function homeData(): Data {
       { '@type': 'WebSite', ...SITE, name: 'Fan Frenzy', url: `${SITE_URL}/`, description: HOME_DESCRIPTION, inLanguage: 'en', publisher: MAKER },
       { '@type': 'Organization', ...MAKER, name: 'Fan Frenzy', url: `${SITE_URL}/`, logo: `${SITE_URL}/icons/icon-512.png`, sameAs: SOCIALS.map((s) => s.url) },
       { '@type': 'FAQPage', mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    ],
+  };
+}
+
+/** /quizzes: the list of every quiz. */
+export function listData(shows: Pick<ShowConfig, 'id' | 'name'>[]): Data {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: LIST_TITLE.replace(' | Fan Frenzy', ''),
+        description: LIST_DESCRIPTION,
+        url: `${SITE_URL}/quizzes`,
+        inLanguage: 'en',
+        isPartOf: SITE,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: shows.length,
+          itemListElement: shows.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: `${m.name} quiz`, url: `${SITE_URL}/${m.id}` })),
+        },
+      },
+      crumbs([{ name: 'Fan Frenzy', path: '/' }, { name: 'All quizzes', path: '/quizzes' }]),
     ],
   };
 }

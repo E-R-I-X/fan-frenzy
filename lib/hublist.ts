@@ -1,4 +1,4 @@
-// The home page's quiz list: on the full list, each family of quizzes (the football competitions, the
+// The list of quizzes (/quizzes): on the full list, each family of quizzes (the football competitions, the
 // Barbie movies) sits behind one folder ticket that opens the family's page. Searching shows every
 // matching quiz on its own; picking a category opens small families but keeps big ones folded.
 import { FAMILIES, familyInfo } from './families';
@@ -18,6 +18,9 @@ export interface QuizCard {
 
 /** A family this size or smaller opens up when its category chip is picked and it is the whole category (football's ten do). */
 export const UNFOLD_MAX = 12;
+
+/** A to Z, without counting "The". */
+export const byName = (a: { name: string }, b: { name: string }) => a.name.replace(/^The /, '').localeCompare(b.name.replace(/^The /, ''), 'en', { numeric: true });
 
 /** Whether a ticket is a family's folder (it opens /<family> instead of a quiz). */
 export const isFolder = (id: string) => FAMILIES.some((f) => f.id === id);

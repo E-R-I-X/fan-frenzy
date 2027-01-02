@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Backdrop from './Backdrop';
 import FamilyBrowse from './FamilyBrowse';
 import FamilyDaily from './FamilyDaily';
+import BottomNav from './BottomNav';
 import { BackIcon } from './Icons';
 import JsonLd from './JsonLd';
 import ShowScene from './ShowScene';
@@ -55,7 +56,7 @@ export default function FamilyPage({ id }: { id: string }) {
       <SiteHeader />
       <main className="band">
         <div className="wrap fb-wrap">
-          <Link className="pill back" href="/">
+          <Link className="pill back" href="/quizzes">
             <BackIcon /> All quizzes
           </Link>
           <div className="fb-head">
@@ -86,6 +87,7 @@ export default function FamilyPage({ id }: { id: string }) {
           <p className="foot">{info.foot}</p>
         </div>
       </main>
+      <BottomNav />
     </div>
   );
 }

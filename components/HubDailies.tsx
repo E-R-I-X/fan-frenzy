@@ -23,6 +23,7 @@ export default function HubDailies({ quizzes }: { quizzes: DailyQuiz[] }) {
   const [list, setList] = useState<(DailyQuiz & Partial<DailyStatus>)[]>(quizzes);
   const [ready, setReady] = useState(false);
   const [bannerClosed, setBannerClosed] = useState(true);
+  const [all, setAll] = useState(false);
   const wait = useNextDaily();
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function HubDailies({ quizzes }: { quizzes: DailyQuiz[] }) {
           <h2 id="dailies-title">Today&apos;s dailies</h2>
           <small>{wait ? `new in ${wait}` : ''}</small>
         </div>
-        <div className="d2-row">
+        <div className={`d2-row${all ? ' all' : ''}`}>
           {list.map((d) => (
             <Link
               key={d.home}
@@ -101,6 +102,12 @@ export default function HubDailies({ quizzes }: { quizzes: DailyQuiz[] }) {
             </Link>
           ))}
         </div>
+        {/* laptops show the first twelve, so the box doesn't push everything else down; phones slide sideways */}
+        {list.length > 12 ? (
+          <button type="button" className="btn d2-more" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? 'Show fewer' : 'See all dailies'}
+          </button>
+        ) : null}
       </section>
     </>
   );

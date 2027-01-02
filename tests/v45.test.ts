@@ -21,7 +21,7 @@ test('battles, leaderboards and challenge pages load when opened; results are al
 });
 
 test('the home page only fetches ahead what is being pressed', () => {
-  for (const f of ['HubDailies', 'HubQuizzes', 'HubStats']) {
+  for (const f of ['HubDailies', 'HubQuizzes', 'JumpBack', 'Ticket']) {
     const s = read(`components/${f}.tsx`);
     assert.equal((s.match(/<Link/g) ?? []).length, (s.match(/prefetch=\{false\}/g) ?? []).length, f);
   }

@@ -135,7 +135,7 @@ export default function ShowMenu({
   return (
     <section className="band">
       <div className="wrap">
-        <Link className="pill back" href={family ? `/${family.id}` : '/'}>
+        <Link className="pill back" href={family ? `/${family.id}` : '/quizzes'}>
           <BackIcon /> {family ? family.back : 'All quizzes'}
         </Link>
         {invite && hasDaily(show) ? (

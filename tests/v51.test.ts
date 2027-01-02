@@ -12,8 +12,8 @@ test('the install box sits between the dailies and the quizzes for new players, 
     return home.indexOf(s);
   };
   assert.ok(at('<HubDailies ') < at('<InstallApp place="top" />'));
-  assert.ok(at('<InstallApp place="top" />') < at('<HubQuizzes '));
-  assert.ok(at('<HubQuizzes ') < at('<InstallApp place="bottom" />'));
+  assert.ok(at('<InstallApp place="top" />') < at('<HotRow '));
+  assert.ok(at('<HotRow ') < at('<InstallApp place="bottom" />'));
 });
 
 test('only one of the two ever shows, and closing the top one moves it down for good', () => {

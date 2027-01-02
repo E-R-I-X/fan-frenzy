@@ -1,29 +1,26 @@
 'use client';
-// "Big right now", under the dailies: what people are talking about this week (lib/hot.ts).
+// "Big right now" on the home page: what people are talking about this week (lib/hot.ts) and the newest
+// quizzes (lib/fresh.ts), in one row that slides sideways.
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import ShowScene from './ShowScene';
+import Ticket from './Ticket';
 import { dayKey } from '@/lib/daily';
-import { HOT, hotNow } from '@/lib/hot';
+import { freshOn } from '@/lib/fresh';
+import { isFolder } from '@/lib/hublist';
+import { bigNow, type PickCard } from '@/lib/picks';
 
-export default function HotRow() {
-  const [list, setList] = useState(() => HOT.filter((h) => !h.from));
+export default function HotRow({ cards, day }: { cards: PickCard[]; day: string }) {
   // the page is made when the site is built, so out-of-date ones are taken off here
-  useEffect(() => setList(hotNow(dayKey())), []);
+  const [today, setToday] = useState(day);
+  useEffect(() => setToday(dayKey()), []);
+  const fresh = freshOn(today);
+  const list = bigNow(today).flatMap((id) => cards.find((c) => c.id === id) ?? []);
   if (!list.length) return null;
   return (
-    <section className="hot" aria-labelledby="hot-title">
-      <h2 className="sub" id="hot-title">
-        Big right now
-      </h2>
-      <div className="hotgrid">
-        {list.map((h) => (
-          <Link key={h.href} prefetch={false} href={h.href} className="hotone">
-            <span className="hotart">
-              <ShowScene theme={h.theme} uid={`hot${h.href.slice(1)}`} />
-            </span>
-            <b>{h.name}</b>
-          </Link>
+    <section className="homerow" aria-labelledby="hot-title">
+      <h2 id="hot-title">Big right now</h2>
+      <div className="tickets mini slide">
+        {list.map((c) => (
+          <Ticket key={c.id} {...c} folder={isFolder(c.id)} fresh={fresh.includes(c.id)} />
         ))}
       </div>
     </section>

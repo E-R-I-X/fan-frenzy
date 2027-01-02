@@ -67,7 +67,7 @@ function reaches(start: string, target: string): string[] | null {
 
 test("the home page's browser code doesn't download the questions", () => {
   const target = join(ROOT, 'lib/shows/index.ts');
-  for (const c of ['HubDailies', 'HubQuizzes', 'HubStats', 'PlayNow', 'InstallApp', 'VotePanel', 'FamilyDaily']) {
+  for (const c of ['HubDailies', 'HubQuizzes', 'JumpBack', 'HotRow', 'PlayNow', 'InstallApp', 'VotePanel', 'FamilyDaily']) {
     const path = reaches(join(ROOT, `components/${c}.tsx`), target);
     assert.equal(path, null, `${c} pulls in the question banks via ${path?.join(' → ')}`);
   }
